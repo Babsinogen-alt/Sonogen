@@ -1762,6 +1762,7 @@
       <ul>
         <li><strong>RMI-I.</strong> Jacobs et al., <em>Br J Obstet Gynaecol</em> 1990; 97:922–9. U × M × CA-125. RCOG Green-top 34 commonly uses 200 as the specialist-referral cut-off.</li>
         <li><strong>ACR TI-RADS.</strong> Tessler et al., <em>JACR</em> 2017; 14:587–95. DOI 10.1016/j.jacr.2017.01.046. Points for composition, echogenicity, shape, margin, echogenic foci; TR1–TR5 size thresholds for FNA vs follow-up.</li>
+        <li><strong>Thyroid tracheal index.</strong> (right lobe width + left lobe width) / tracheal transverse width, measured at the isthmus. Andrade et al., <em>Radiol Bras</em> 2025;58:e20250045. The same ratio is used by Tuzcu et al. for newborns (<em>J Clin Res Pediatr Endocrinol</em> 2025;17:256–262). Adult comparison uses Prince and Stark, <em>J Comput Assist Tomogr</em> 2002;26:346–348: mean index 1.46, SD 0.39, on CT. More than 2 SD above that mean is about 2.24. Their goiter-series sentence that pairs 1.7–2.4 with a mean of 2.6 is not used as a cutoff, because those figures are not a single range. Adult tracheal width 1.5–2.5 cm is the range Andrade cites, not a diagnosis of compression. A mean lobe diameter, (width + AP) / 2, above 1.7 cm in adults was associated with a larger gland in that series. It is not a diagnosis of goiter. Child ranges are not applied.</li>
         <li><strong>Bosniak 2019.</strong> Silverman et al., <em>Radiology</em> 2019; 292:475–80 (renal cystic masses). Categories I–IV are entered as the published class; this tool does not invent a point score.</li>
 <li><strong>ACR BI-RADS Atlas 5th Edition (2013), ultrasound.</strong> Lexicon (shape, orientation, margin, echo, posterior features, special cases) plus an assessment category the reader assigns. Not a point score. Category 3 <2% malignancy; 5 ≥95%.</li>
 <li><strong>Scan-week windows.</strong> ISUOG first-trimester and midtrimester anatomy practice guidelines; FMF NT 11+0–13+6 (CRL 45–84 mm); SRU 2012/2024 early-pregnancy diagnostic criteria; ACOG Committee Opinion 700 redating; IUFD ≥20 weeks as used elsewhere in this app.</li>
@@ -1788,6 +1789,7 @@
     <div class="card ref-block" id="changelog-card">
       <h3>Changelog</h3>
       <ul>
+        <li><strong>3.27.0</strong> (1 Dec 2026) — Thyroid tracheal index on the thyroid card. The two lobe widths are divided by the tracheal width. Adult width and index ranges are shown. It does not diagnose goiter. TI-RADS is unchanged.</li>
         <li><strong>3.26.0</strong> (24 Nov 2026) — References now list every Hadlock 1984 age equation used here: each measurement, the four-parameter regression, the arithmetic mean, and the shorter combinations. The calculations are unchanged.</li>
         <li><strong>3.25.0</strong> (2 Nov 2026) — A public privacy page for the website and the Android download. Records stay on the device. Formulas unchanged.</li>
         <li><strong>3.24.0</strong> (1 Nov 2026) — Abdominal circumference now has a centile (Chitty 1994, 12–42 weeks). In a monochorionic pregnancy that centile counts toward the Delphi selective-growth items. It does not count in a dichorionic pregnancy, and it does not replace the Hadlock weight centile.</li>
@@ -1837,7 +1839,7 @@
   <footer class="footer">
     <p class="disclaimer">MEDICAL DISCLAIMER: Sonogen is decision support for qualified healthcare professionals. It does not replace clinical judgement, institutional protocol, or direct patient evaluation. It is not FDA-cleared or CE-marked as a medical device. Reference ranges come from published literature and may not fit every population. Verify critical measurements before acting. Use at professional risk.</p>
     <p>Sources for every formula and threshold live in the References section. No accounts, no tracking, no cloud — data stay on this device (HIPAA/GDPR-minded: clearing site data deletes them).</p>
-    <p class="note">Sonogen 3.26.0 · Clinical sonography companion. One menu. Singleton formulas unchanged.</p>
+    <p class="note">Sonogen 3.27.0 · Clinical sonography companion. One menu. Singleton formulas unchanged.</p>
     <button type="button" class="btn-ghost" id="ref-csv" style="width:auto;margin-top:8px;">Download thresholds CSV</button>
     <p class="note" id="ref-csv-msg">The CSV is the same published bands this app already uses — not a new table.</p>
     <p><button type="button" class="btn-ghost" id="err-open" style="width:auto;">Report an error</button></p>
@@ -4507,9 +4509,24 @@
         '<option value="isthmus">Isthmus</option>' +
         '</select></div></div>' +
         '<label class="check-row"><input type="checkbox" id="tr-nodes"> Regional lymph nodes reviewed (not part of the five-category point total)</label>' +
-        '<p class="note">Extra-thyroidal extension is scored under Margin (3 points). Nodes are not in the point total \u2014 document them separately. This is not a biopsy order.</p>';
+        '<p class="note">Extra-thyroidal extension is scored under Margin (3 points). Nodes are not in the point total \u2014 document them separately. This is not a biopsy order.</p>' +
+        '<div class="card-title" style="margin-top:16px">Thyroid tracheal index</div>' +
+        '<p class="subhead">Transverse widths, at the isthmus. The index is the two lobe widths added, then divided by the tracheal width.</p>' +
+        '<div class="field"><label>Age group for the range</label><div class="row"><select id="ti-age">' +
+        '<option value="adult" selected>Adult</option>' +
+        '<option value="child">Child or adolescent</option>' +
+        '</select></div></div>' +
+        '<div class="grid2">' +
+        '<div class="field"><label>Right lobe width</label><div class="row"><input id="ti-rw" type="number" inputMode="decimal" step="0.1" placeholder="\u2014"><span class="suffix">cm</span></div></div>' +
+        '<div class="field"><label>Right lobe AP (optional)</label><div class="row"><input id="ti-rap" type="number" inputMode="decimal" step="0.1" placeholder="\u2014"><span class="suffix">cm</span></div></div>' +
+        '</div>' +
+        '<div class="grid2">' +
+        '<div class="field"><label>Left lobe width</label><div class="row"><input id="ti-lw" type="number" inputMode="decimal" step="0.1" placeholder="\u2014"><span class="suffix">cm</span></div></div>' +
+        '<div class="field"><label>Left lobe AP (optional)</label><div class="row"><input id="ti-lap" type="number" inputMode="decimal" step="0.1" placeholder="\u2014"><span class="suffix">cm</span></div></div>' +
+        '</div>' +
+        '<div class="field"><label>Tracheal transverse diameter</label><div class="row"><input id="ti-td" type="number" inputMode="decimal" step="0.1" placeholder="\u2014"><span class="suffix">cm</span></div></div>';
       set("organ-inputs", html);
-      wireOrganInputs(["tr-comp", "tr-echo", "tr-shape", "tr-margin", "tr-foci", "tr-size", "tr-lobe", "tr-nodes"]);
+      wireOrganInputs(["tr-comp", "tr-echo", "tr-shape", "tr-margin", "tr-foci", "tr-size", "tr-lobe", "tr-nodes", "ti-age", "ti-rw", "ti-rap", "ti-lw", "ti-lap", "ti-td"]);
     } else if (organSection === "bosniak") {
       html = '<div class="card-title">Bosniak classification (2019 update)</div>' +
         '<p class="subhead">Enter the published class after you have applied Silverman / Radiology 2019 descriptors. This is not an auto-scorer of enhancement kinetics.</p>' +
@@ -4921,6 +4938,7 @@
         html += '<div class="badge ' + (action.indexOf("FNA size") !== -1 ? "danger" : (action.indexOf("follow-up") !== -1 ? "warn" : "ok")) + '">' + action + "</div>";
       }
       html += '<div class="note">ACR TI-RADS 2017 (Tessler et al.). 1 point does not occur as a total (TR levels skip 1). FNA vs follow-up also depends on extra-thyroidal extension, abnormal nodes, and local protocol \u2014 this is not a biopsy order.</div>';
+      html += thyroidTrachealHtml();
     } else if (organSection === "bosniak") {
       var bk = val("bk-class"), bksz = num(val("bk-size"));
       if (!bk) html += '<p class="empty">Select the Bosniak class after applying 2019 descriptors.</p>';
@@ -8236,6 +8254,7 @@
     { name: "Ovary / IOTA / RMI", hint: "adnexal mass, CA-125", tab: "organ", organ: "ovary" },
     { name: "PCOM (Rotterdam / AE-PCOS)", hint: "FNPO 12 vs 20, volume >10 mL, not PCOS", tab: "organ", organ: "ovary" },
     { name: "Thyroid TI-RADS", hint: "ACR 2017 points and FNA size", tab: "organ", organ: "tirads" },
+    { name: "Thyroid tracheal index", hint: "lobe widths divided by tracheal width", tab: "organ", organ: "tirads" },
     { name: "Bosniak renal cyst", hint: "2019 class I–IV", tab: "organ", organ: "bosniak" },
     { name: "Breast BI-RADS US", hint: "lexicon helper, not a point score", tab: "organ", organ: "birads" },
     { name: "Scan weeks", hint: "what to see and measure by GA", tab: "weeks" },
@@ -8941,7 +8960,7 @@
     "d-crl","d-msd","d-scandate","b-bpd","b-ofd","b-hc","b-ac","b-fl",
     "dp-uapi","dp-mcapi","dp-mcapsv","dp-wk","dp-d","dp-aedf","dp-redf","dp-dvpi","dp-dvaw","dp-utpi","dp-notch","dp-q-ua","dp-q-mca","dp-q-wave","dp-q-alara",
     "bpp-breath","bpp-move","bpp-tone","bpp-af","bpp-nst",
-    "tr-comp","tr-echo","tr-shape","tr-margin","tr-foci","tr-size","tr-lobe","tr-nodes",
+    "tr-comp","tr-echo","tr-shape","tr-margin","tr-foci","tr-size","tr-lobe","tr-nodes","ti-age","ti-rw","ti-rap","ti-lw","ti-lap","ti-td",
     "br-shape","br-orient","br-margin","br-echo","br-post","br-vasc","br-special","br-side","br-size","br-cat",
     "ut-stage","ut-len","ut-context","ut-endo",
     "ov-structure","ov-diam","ov-soliddiam","ov-shadows","ov-ascites","ov-papillary","ov-colorscore","ov-irregular","ov-ca125","ov-meno","ov-l","ov-w","ov-h","ov-cyst","ov-morph",
@@ -12206,6 +12225,73 @@
     reader.readAsText(file);
   }
 
+  function thyroidTrachealHtml() {
+    var adult = val("ti-age") !== "child";
+    var rw = num(val("ti-rw")), rap = num(val("ti-rap"));
+    var lw = num(val("ti-lw")), lap = num(val("ti-lap"));
+    var td = num(val("ti-td"));
+    if (rw == null && lw == null && td == null && rap == null && lap == null) return "";
+    var html = '<div class="hairline" style="margin:14px 0"></div><h3 style="margin:0 0 8px">Tracheal index</h3>';
+    function lobeLine(name, w, mean, sd) {
+      if (w == null) return;
+      var hi = mean + 2 * sd;
+      var words = adult
+        ? (w > hi ? "Wider than the usual adult transverse width. This is size, not a nodule category." : "Within the usual adult transverse width.")
+        : "The adult width range is not applied.";
+      html += organRow(name, w.toFixed(1) + " cm", words);
+      if (adult) html += '<div class="badge ' + (w > hi ? "warn" : "ok") + '">' + (w > hi ? "Above the adult range" : "Within the adult range") + "</div>";
+    }
+    lobeLine("Right lobe width", rw, 1.51, 0.35);
+    lobeLine("Left lobe width", lw, 1.37, 0.39);
+    if (td != null) {
+      var tw = "The adult tracheal range is not applied.";
+      var tb = "";
+      if (adult) {
+        if (td < 1.5) { tw = "Narrower than the 1.5–2.5 cm adult range. A narrow trachea raises the index. Narrowing is not proved by this number alone."; tb = "warn"; }
+        else if (td > 2.5) { tw = "Wider than the 1.5–2.5 cm adult range. A wide trachea lowers the index."; tb = "warn"; }
+        else { tw = "Within the 1.5–2.5 cm adult range. This width is the bottom of the index."; tb = "ok"; }
+      }
+      html += organRow("Tracheal width", td.toFixed(1) + " cm", tw);
+      if (tb) html += '<div class="badge ' + tb + '">' + (tb === "ok" ? "Within the adult range" : "Outside the adult range") + "</div>";
+    }
+    function half(w, ap) { return (w != null && ap != null) ? (w + ap) / 2 : null; }
+    var halves = [half(rw, rap), half(lw, lap)].filter(function (v) { return v != null; });
+    if (halves.length) {
+      var mt = Math.max.apply(null, halves);
+      var mw = adult
+        ? (mt > 1.7 ? "Above 1.7 cm. In the Andrade series this was associated with a larger thyroid volume. It is not a diagnosis of goiter." : "Not above the 1.7 cm adult figure in that series.")
+        : "The adult 1.7 cm figure is not applied.";
+      html += organRow("Mean diameter of the larger lobe", mt.toFixed(2) + " cm", mw);
+      if (adult) html += '<div class="badge ' + (mt > 1.7 ? "warn" : "ok") + '">' + (mt > 1.7 ? "Above 1.7 cm" : "Not above 1.7 cm") + "</div>";
+    }
+    if (rw != null && lw != null && td != null && td > 0) {
+      var index = (rw + lw) / td;
+      var hi = 1.46 + 2 * 0.39;
+      var lo = 1.46 - 2 * 0.39;
+      var words, badge, cls;
+      if (!adult) {
+        words = "Adult comparison is not applied. The number is still the two widths divided by the trachea.";
+        badge = "";
+      } else if (index > hi) {
+        words = "Above the adult range. The lobes are wide relative to the trachea. A goiter series had a mean near 2.6. This is not a diagnosis of goiter.";
+        badge = "Above the adult range";
+        cls = "warn";
+      } else if (index < lo) {
+        words = "Below the adult range. The lobes are narrow relative to the trachea, or the trachea was measured wide.";
+        badge = "Below the adult range";
+        cls = "warn";
+      } else {
+        words = "Within the adult range (mean 1.46, SD 0.39).";
+        badge = "Within the adult range";
+        cls = "ok";
+      }
+      html += organRow("Tracheal index", index.toFixed(2), words);
+      if (badge) html += '<div class="badge ' + cls + '">' + badge + "</div>";
+    } else html += '<p class="empty">Enter both lobe widths and the tracheal width to calculate the index.</p>';
+    html += '<div class="note">Index = (right width + left width) / tracheal width. Adult lobe widths and the index range are from Prince and Stark, chest CT, 2002. The tracheal width range and the 1.7 cm mean-diameter figure are from Andrade et al., Radiol Bras 2025. Neither is a TI-RADS point.</div>';
+    return html;
+  }
+
   function clinicalSelfTest() {
     var lines = [];
     function ok(name, cond, detail) { lines.push((cond ? "PASS " : "FAIL ") + name + (detail ? " — " + detail : "")); }
@@ -12217,6 +12303,8 @@
     var expectLog = 1.3596 + 0.0064 * 33 + 0.0424 * 32 + 0.174 * 7.2 + 0.00061 * 9.2 * 32 - 0.00386 * 32 * 7.2;
     var expectG = Math.pow(10, expectLog);
     ok("Hadlock IV", efw && Math.abs(efw.grams - expectG) < 0.5, efw ? Math.round(efw.grams) + " g" : "missing");
+    ok("Tracheal index arithmetic", Math.abs((1.5 + 1.4) / 2 - 1.45) < 0.001, "1.45");
+    ok("Tracheal index adult upper", (1.46 + 2 * 0.39) > 2.2 && (1.46 + 2 * 0.39) < 2.3, (1.46 + 2 * 0.39).toFixed(2));
     var artDays = 266 - 5;
     ok("ART day-5 remainder", artDays === 261, "transfer + 261 d");
     ok("CPR", Math.abs((1.10 / 1.25) - 0.88) < 0.005, "1.10/1.25");
@@ -12619,7 +12707,7 @@
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", function () {
     if (window.self !== window.top) return;
-    var reg = function () { navigator.serviceWorker.register("sw.js?v=62").catch(function () {}); };
+    var reg = function () { navigator.serviceWorker.register("sw.js?v=63").catch(function () {}); };
     if ("requestIdleCallback" in window) requestIdleCallback(reg, { timeout: 2500 });
     else setTimeout(reg, 800);
   });
