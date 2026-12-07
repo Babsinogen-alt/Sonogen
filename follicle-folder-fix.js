@@ -213,6 +213,13 @@
       });
       document.querySelectorAll(".log-entry.f-row").forEach(function (row) {
         row.addEventListener("click", function () { openFrom(row); });
+        // The row is a custom button: give it the keyboard behaviour too.
+        row.addEventListener("keydown", function (ev) {
+          if (ev.key === "Enter" || ev.key === " " || ev.key === "Spacebar") {
+            ev.preventDefault();
+            openFrom(row);
+          }
+        });
       });
     };
 

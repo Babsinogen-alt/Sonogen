@@ -1,0 +1,15 @@
+{
+  "devDependencies": {
+    "jsdom": "^31.0.1",
+    "playwright-core": "^1.65.2"
+  },
+  "name": "sonogen",
+  "private": true,
+  "description": "Local smoke-test harness for the Sonogen static PWA (not shipped to GitHub Pages).",
+  "scripts": {
+    "test": "node tools/harness.js",
+    "flow": "node tools/flow.js",
+    "a11y": "node tools/a11y.js",
+    "check": "node tools/harness.js && node tools/a11y.js && node tools/flow.js"
+  }
+}

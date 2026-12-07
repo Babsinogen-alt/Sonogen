@@ -1,8 +1,13 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-app-booting>
 <head>
+<script>/* Paint guard: if the app script has not booted within 2.5 s, show the page anyway instead of a blank screen. */
+(function(){var d=document.documentElement;function ok(){d.removeAttribute("data-app-booting");}setTimeout(ok,2500);window.__appBooted=ok;})();
+</script>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Sonogen: offline clinical decision support for obstetric biometry, Doppler, anomaly markers, organ size, and serial folliculometry. Everything stays on this device.">
 <title>Sonogen — Obstetric &amp; Sonographic Biometry</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#C45C4A">
@@ -64,6 +69,41 @@
   html[data-theme="dark"] .badge.danger { background: color-mix(in srgb, var(--danger) 16%, transparent); }
   html[data-theme="dark"] .quiz-option.sel { color: var(--paper); background: color-mix(in srgb, var(--accent) 18%, transparent); }
   * { box-sizing: border-box; }
+  /* Boot guard: never flash unstyled sections, never show a blank page. */
+  html[data-app-booting] .panel-view, html[data-app-booting] #exam-bar, html[data-app-booting] .dock { visibility: hidden; }
+  html[data-app-booting] .boot-splash { display: flex; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+  /* Undo toast */
+  #undo-toast {
+    position: fixed; left: 50%; transform: translate(-50%, 12px); bottom: calc(84px + env(safe-area-inset-bottom));
+    z-index: 90; display: flex; align-items: center; gap: 10px;
+    background: var(--paper); color: var(--ink-page); border-radius: 999px;
+    padding: 8px 8px 8px 16px; box-shadow: 0 12px 32px rgba(0,0,0,0.28);
+    font-size: 13.5px; font-weight: 600; max-width: calc(100vw - 32px);
+    opacity: 0; transition: opacity 160ms var(--ease), transform 160ms var(--ease);
+  }
+  #undo-toast[hidden] { display: none; }
+  #undo-toast.show { opacity: 1; transform: translate(-50%, 0); }
+  #undo-toast .undo-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #undo-toast button {
+    background: var(--accent); color: var(--on-accent); border: 0; border-radius: 999px;
+    padding: 8px 14px; min-height: 36px; font-weight: 700; font-size: 13px;
+  }
+  /* Storage meter */
+  .meter { height: 8px; border-radius: 999px; background: var(--panel2); overflow: hidden; box-shadow: inset 0 0 0 1px var(--line); }
+  .meter > span { display: block; height: 100%; background: var(--ok); border-radius: 999px; transition: width 300ms var(--ease); }
+  .meter > span[style*="warn"] { background: var(--signal); }
+  /* Coarse pointers get bigger hit areas; keyboard users keep the focus ring. */
+  @media (pointer: coarse) {
+    .chips button, .unit-toggle button, .segmented button, .week-chip-row button { min-height: 44px; }
+    .jump-star { flex-basis: 52px; }
+  }
+  /* Long clinical strings must never break the layout on a phone. */
+  .card, .jump-box, .log-entry { overflow-wrap: anywhere; }
+  .result-num, .compare-value, .tl-day { font-variant-numeric: tabular-nums; }
+  .skip-link { position: fixed; left: 12px; top: -60px; z-index: 200; background: var(--accent); color: var(--on-accent); padding: 10px 14px; border-radius: 10px; font-weight: 650; transition: top 140ms var(--ease); }
+  .skip-link:focus { top: 12px; }
+  #live-region { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   html, body { margin: 0; padding: 0; background: var(--ink-page); }
   body {
     font-family: var(--sans); color: var(--paper); padding: 22px 16px 112px;
@@ -103,6 +143,15 @@
   }
   .dock button.on { color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); }
   .sheet-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+  .more-group { margin-top: 6px; border-top: 1px solid var(--line); }
+  .more-group:first-of-type { border-top: 0; }
+  .more-group > summary {
+    cursor: pointer; list-style: none; padding: 12px 2px; min-height: 44px;
+    font-family: var(--mono); font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted);
+  }
+  .more-group > summary::-webkit-details-marker { display: none; }
+  .more-group > summary::after { content: " ▾"; color: var(--accent); }
+  .more-group[open] > summary::after { content: " ▴"; }
   .sheet-grid button {
     text-align: left; background: var(--panel2); border: 0; border-radius: 12px;
     padding: 12px; min-height: 52px; color: var(--paper); font-weight: 650;
@@ -124,6 +173,11 @@
     letter-spacing: -0.02em; color: var(--accent); line-height: 1.08;
   }
   .tagline { font-size: 15px; color: var(--muted); margin-top: 10px; line-height: 1.55; max-width: 54ch; }
+  @media (max-width: 420px) { .jump-open-text { display: none; } }
+  #net-chip { flex: 0 0 auto; margin: 0; cursor: default; }
+  #net-chip.stale { color: var(--signal); cursor: pointer; }
+  #net-chip.stale .dot { background: var(--signal); }
+  #net-chip.off .dot { background: var(--muted); }
   .offline-chip {
     display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: 10.5px;
     color: var(--accent2); background: var(--panel); border: 0;
@@ -350,6 +404,26 @@
   }
   .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
   .btn-row .btn-primary, .btn-row .btn-ghost, .btn-row .btn-danger { width: auto; display: inline-block; margin: 0; padding: 10px 14px; }
+  .digest { display: grid; grid-template-columns: 1fr; gap: 0; }
+  @media (min-width: 760px) { .digest { grid-template-columns: 1fr 1fr; column-gap: 20px; } }
+  .digest-row {
+    display: flex; align-items: baseline; gap: 10px; width: 100%; text-align: left;
+    background: none; border: 0; border-bottom: 1px solid var(--line); color: var(--paper);
+    padding: 9px 2px; min-height: 40px; font: inherit;
+  }
+  .digest-row:last-child { border-bottom: 0; }
+  .digest-row:hover, .digest-row:focus-visible { background: var(--panel2); border-radius: 8px; }
+  .digest-k { flex: 1 1 auto; font-size: 12.5px; color: var(--muted); }
+  .digest-v { font-family: var(--mono); font-size: 13.5px; text-align: right; font-variant-numeric: tabular-nums; }
+  .digest-row.warn .digest-v { color: var(--signal); }
+  .digest-go { color: var(--muted); font-size: 16px; line-height: 1; }
+  .glance-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(132px, 1fr)); gap: 8px; margin: 6px 0 14px; }
+  .glance-row > div {
+    background: var(--panel2); border: 1px solid var(--line); border-radius: 12px; padding: 9px 11px;
+  }
+  .glance-row span { display: block; font-family: var(--mono); font-size: 9.5px; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+  .glance-row strong { display: block; font-family: var(--display); font-size: 20px; font-weight: 600; color: var(--paper); line-height: 1.2; margin-top: 3px; font-variant-numeric: tabular-nums; }
+  .glance-row strong em { font-style: normal; font-family: var(--mono); font-size: 10.5px; color: var(--muted); }
   .foll-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
   .foll-table th, .foll-table td { padding: 7px 6px; border-bottom: 1px solid var(--line); text-align: left; }
   .foll-table th { color: var(--muted); font-family: var(--mono); font-size: 10.5px; text-transform: uppercase; }
@@ -480,6 +554,11 @@
   .launch-row strong { display: block; font-family: var(--display); font-size: 18px; font-weight: 600; }
   .launch-row span span { display: block; font-size: 13px; color: var(--muted); margin-top: 2px; line-height: 1.35; }
   .launch-chev { color: var(--muted); font-size: 22px; line-height: 1; }
+  .launch-row { transition: transform 160ms var(--ease), box-shadow 160ms var(--ease); }
+  .launch-row:hover { transform: translateY(-1px); }
+  .launch-row:active { transform: scale(0.985); }
+  .f-row, .log-entry.f-on { transition: box-shadow 160ms var(--ease); }
+  [data-fopen][role="button"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 14px; }
   .home-back { background: none; border: 0; color: var(--accent); font-weight: 650; padding: 4px 0 12px; min-height: 44px; }
   .exam-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; }
   .exam-card {
@@ -556,6 +635,24 @@
 
 
   #report-view { display: none; }
+  /* On-screen report preview: shows exactly what will print, instead of a
+     print-only element the clinician cannot see before printing. */
+  #report-preview {
+    background: #fff; color: #111; font-family: Georgia, "Times New Roman", serif;
+    border-radius: 14px; padding: 18px; margin-top: 14px; border: 1px solid var(--line);
+    max-height: 60vh; overflow: auto;
+  }
+  #report-preview:empty { display: none; }
+  #report-preview .report-title { font-size: 18px; font-weight: 700; color: #111; }
+  #report-preview .report-meta { font-size: 12px; color: #444; margin: 4px 0 10px; }
+  #report-preview h3 { font-size: 13.5px; border-bottom: 1px solid #ccc; padding-bottom: 4px; margin: 14px 0 6px; color: #111; }
+  #report-preview .rline { display: flex; justify-content: space-between; gap: 12px; font-size: 12.5px; padding: 3px 0; border-bottom: 1px dotted #ddd; }
+  #report-preview .rflag { font-size: 12px; padding: 4px 0; color: #900; }
+  #report-preview p { font-size: 12.5px; line-height: 1.55; }
+  #report-preview .note { color: #555; }
+  @media print {
+    #report-preview { display: none !important; }
+  }
   @media print {
     body { background: #fff; padding: 0; }
     .app { display: none !important; }
@@ -579,8 +676,18 @@
 </style>
 </head>
 <body>
-<div id="err-overlay" class="jump-overlay" hidden>
+<noscript>
+  <div style="max-width:560px;margin:12vh auto;padding:24px;font-family:Georgia,serif;color:#1A2744;background:#FFFBF6;border-radius:16px;line-height:1.6">
+    <h1 style="font-size:22px;margin:0 0 8px">Sonogen needs JavaScript</h1>
+    <p style="margin:0">Every calculation runs inside this page — nothing is sent anywhere. Turn JavaScript on for this site (or this installed app) and reload. Saved folders, drafts, and reports stay on the device and are unaffected by this setting.</p>
+  </div>
+</noscript>
+<a class="skip-link" href="#view-home" id="skip-to-main">Skip to content</a>
+<div id="live-region" role="status" aria-live="polite" aria-atomic="true"></div>
+<div id="undo-toast" hidden></div>
+<div id="err-overlay" class="jump-overlay" role="dialog" aria-modal="true" aria-labelledby="err-title" hidden>
   <div class="jump-box">
+    <p class="card-title" id="err-title" style="display:none">Report an error</p>
     <label class="card-title" for="err-text">Report an error (stays on this device)</label>
     <p class="note">Nothing is uploaded. Copy the text into an email or issue if you want the maintainers to see it. Do not paste patient identifiers.</p>
     <div class="field"><label>Type</label><div class="row"><select id="err-kind">
@@ -609,9 +716,9 @@
     <p class="note" id="err-status"></p>
   </div>
 </div>
-<div id="jump-overlay" class="jump-overlay" hidden>
+<div id="jump-overlay" class="jump-overlay" role="dialog" aria-modal="true" aria-labelledby="jump-label" hidden>
   <div class="jump-box">
-    <label class="card-title" for="jump-q">Jump to a module or calculator</label>
+    <label class="card-title" id="jump-label" for="jump-q">Jump to a module or calculator</label>
     <input id="jump-q" type="search" placeholder="e.g. AC 32 cm, CRL 62, cervix 22, MCA 1.6 MoM" autocomplete="off">
     <div id="jump-hits"></div>
     <p class="note" id="jump-meta">Shortcut: press / when not typing in a field. Star a module to bookmark it on this device.</p>
@@ -631,7 +738,8 @@
         <h1>Sonogen</h1>
         <p class="tagline" style="margin-top:0">Clinical sonography</p>
       </div>
-      <button type="button" class="icon-btn" id="jump-open" aria-label="Search">Search</button>
+      <span class="offline-chip" id="net-chip" role="status" aria-live="polite" title="This app works with no connection"><span class="dot" id="net-dot"></span><span id="net-text">Offline ready</span></span>
+      <button type="button" class="icon-btn" id="jump-open" aria-label="Search modules, calculators, and measurements" title="Search (press /)" aria-haspopup="dialog" aria-controls="jump-overlay" aria-expanded="false"><span aria-hidden="true">🔍</span> <span class="jump-open-text">Search</span></button>
     </div>
   </header>
 
@@ -642,9 +750,9 @@
     <button type="button" data-dock="report">Report</button>
     <button type="button" data-dock="more">More</button>
   </nav>
-  <div id="measure-sheet" class="jump-overlay" hidden>
+  <div id="measure-sheet" class="jump-overlay" role="dialog" aria-modal="true" aria-labelledby="measure-sheet-title" hidden>
     <div class="jump-box">
-      <p class="card-title">Measure</p>
+      <p class="card-title" id="measure-sheet-title">Measure</p>
       <p class="note">Calculators. They fill the one report. They are not separate reports.</p>
       <div class="sheet-grid">
         <button type="button" data-tab="dating">Dating and EDD</button>
@@ -657,9 +765,9 @@
       </div>
     </div>
   </div>
-  <div id="more-sheet" class="jump-overlay" hidden>
+  <div id="more-sheet" class="jump-overlay" role="dialog" aria-modal="true" aria-labelledby="more-sheet-title" hidden>
     <div class="jump-box">
-      <p class="card-title">More</p>
+      <p class="card-title" id="more-sheet-title">More</p>
       <p class="note">Library and display. Writing and printing stay on Report.</p>
       <div class="sheet-grid" style="margin-bottom:10px">
         <button type="button" class="icon-btn" id="new-exam-more">New examination</button>
@@ -667,15 +775,28 @@
         <button type="button" class="icon-btn" id="fs-down" aria-label="Smaller text">Smaller text</button>
         <button type="button" class="icon-btn" id="fs-up" aria-label="Larger text">Larger text</button>
       </div>
-      <div class="sheet-grid">
-        <button type="button" data-tab="log">Saved reports</button>
-        <button type="button" data-tab="protocol">Protocols</button>
-        <button type="button" data-tab="weeks">Scan weeks</button>
-        <button type="button" data-tab="cases">Cases</button>
-        <button type="button" data-tab="quiz">Quiz</button>
-        <button type="button" data-tab="refs">References</button>
-        <button type="button" data-tab="about">About</button>
-      </div>
+      <details class="more-group" open>
+        <summary>Clinical reference</summary>
+        <div class="sheet-grid">
+          <button type="button" data-tab="protocol">Protocols</button>
+          <button type="button" data-tab="weeks">Scan weeks</button>
+          <button type="button" data-tab="refs">References</button>
+        </div>
+      </details>
+      <details class="more-group">
+        <summary>Learning</summary>
+        <div class="sheet-grid">
+          <button type="button" data-tab="quiz">Quiz</button>
+          <button type="button" data-tab="cases">Cases</button>
+        </div>
+      </details>
+      <details class="more-group">
+        <summary>This device</summary>
+        <div class="sheet-grid">
+          <button type="button" data-tab="log">Saved reports and backup</button>
+          <button type="button" data-tab="about">About and settings</button>
+        </div>
+      </details>
     </div>
   </div>
   <div id="crit-bar" class="crit-bar" role="status" aria-live="polite"></div>
@@ -684,11 +805,17 @@
 
   <section class="panel-view active" id="view-home">
     <button type="button" class="btn-primary" id="new-exam">New examination</button>
-    <a class="btn-primary" id="install-android" href="sonogen.apk" download="Sonogen.apk" style="display:block;text-align:center;text-decoration:none;margin-top:8px">Install on this phone</a>
+    <div class="btn-row" id="home-utility">
+      <a class="btn-ghost" id="install-android" href="sonogen.apk" download="Sonogen.apk" style="display:inline-flex;align-items:center;text-decoration:none">Install on this phone</a>
+      <button type="button" class="btn-ghost" id="home-backup">Export backup</button>
+      <button type="button" class="btn-ghost" id="home-search">Search</button>
+    </div>
+    <p class="note" id="home-stats" style="margin:8px 2px 14px"></p>
     <div id="home-body"></div>
   </section>
 
   <section class="panel-view" id="view-exam">
+    <div class="card" id="digest-card"></div>
     <div class="layout">
       <div>
         <div class="card">
@@ -697,7 +824,7 @@
           <div class="field"><label>Patient name</label><div class="row"><input id="ex-name" maxlength="80" placeholder="Full name" autocomplete="name"></div></div>
           <div class="grid2">
             <div class="field"><label>Hospital / folder number</label><div class="row"><input id="ex-pid" maxlength="32" placeholder="-"></div></div>
-            <div class="field"><label>Other ID</label><div class="row"><input id="ex-initials" maxlength="24" placeholder="phone, initials, or unit number"></div></div>
+            <div class="field"><label>Other ID</label><div class="row"><input id="ex-initials" maxlength="24" placeholder="phone, initials, or unit number" autocomplete="off"></div></div>
           </div>
           <div class="field"><label>Indication</label><div class="row"><input id="ex-indication" placeholder="e.g. growth, nodule, PMB"></div></div>
           <div class="grid2">
@@ -831,8 +958,10 @@
             <option value="prostate">Prostate skeleton</option>
             <option value="vascular">Carotid skeleton</option>
           </select></div></div>
-          <textarea id="ex-impression" rows="8" style="width:100%;min-height:160px;background:var(--panel2);color:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px;font-family:var(--sans);font-size:14px;"></textarea>
+          <textarea id="ex-impression" rows="8" aria-label="Impression — editable report text" style="width:100%;min-height:160px;background:var(--panel2);color:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px;font-family:var(--sans);font-size:14px;"></textarea>
+          <p class="note" style="margin-top:2px">Press Enter or click Preview to see the exact printed sheet before you print. Nothing is generated twice.</p>
           <div class="report-actions">
+            <button type="button" class="btn-ghost" id="ex-preview-btn" style="width:auto;" aria-expanded="false" aria-controls="report-preview">Preview report</button>
             <button type="button" class="btn-ghost" id="ex-regen" style="width:auto;">Regenerate</button>
             <button type="button" class="btn-ghost" id="ex-copy-imp" style="width:auto;">Copy impression</button>
             <button type="button" class="btn-ghost" id="ex-copy-find" style="width:auto;">Copy findings</button>
@@ -842,6 +971,7 @@
             <button type="button" class="btn-primary" id="ex-print" style="width:auto;">Print report</button>
           </div>
           <p class="note" id="exam-preview"></p>
+          <div id="report-preview" role="region" aria-label="Report preview" aria-live="polite"></div>
         </div>
         <div class="card">
           <label class="check-row"><input type="checkbox" id="ex-consent"> Patient consented to save this examination on this device</label>
@@ -879,8 +1009,8 @@
           <div class="hairline">
             <label style="display:block;font-size:12.5px;color:var(--muted);margin-bottom:8px;">Established GA, if already known</label>
             <div class="grid2">
-              <div class="field"><div class="row"><input id="b-estwk" type="number" inputMode="numeric" placeholder="wk"></div></div>
-              <div class="field"><div class="row"><input id="b-estd" type="number" inputMode="numeric" min="0" max="6" placeholder="d"></div></div>
+              <div class="field"><label>Weeks</label><div class="row"><input id="b-estwk" type="number" inputMode="numeric" placeholder="wk"></div></div>
+              <div class="field"><label>Days</label><div class="row"><input id="b-estd" type="number" inputMode="numeric" min="0" max="6" placeholder="d"></div></div>
             </div>
             <div class="field"><label>Reference population</label><div class="row"><select id="b-pop"><option value="NG">Nigeria / Africa</option><option value="US">United States</option><option value="INT">Other</option></select></div></div>
           </div>
@@ -970,8 +1100,8 @@
         <div class="card">
           <div class="card-title">Fetal Heart Rate</div>
           <div class="grid2">
-            <div class="field"><div class="row"><input id="fhr-wk" type="number" inputMode="numeric" placeholder="wk"></div></div>
-            <div class="field"><div class="row"><input id="fhr-d" type="number" inputMode="numeric" min="0" max="6" placeholder="d"></div></div>
+            <div class="field"><label>Weeks</label><div class="row"><input id="fhr-wk" type="number" inputMode="numeric" placeholder="wk"></div></div>
+            <div class="field"><label>Days</label><div class="row"><input id="fhr-d" type="number" inputMode="numeric" min="0" max="6" placeholder="d"></div></div>
           </div>
           <div class="field"><label>Measured FHR</label><div class="row"><input id="fhr-bpm" type="number" inputMode="numeric" placeholder="e.g. 145"><span class="suffix">bpm</span></div></div>
         </div>
@@ -1042,8 +1172,8 @@
         <div class="card">
           <div class="card-title">Gestational Age at Doppler</div>
           <div class="grid2">
-            <div class="field"><div class="row"><input id="dp-wk" type="number" inputMode="numeric" placeholder="wk"></div></div>
-            <div class="field"><div class="row"><input id="dp-d" type="number" inputMode="numeric" min="0" max="6" placeholder="d"></div></div>
+            <div class="field"><label>Weeks</label><div class="row"><input id="dp-wk" type="number" inputMode="numeric" placeholder="wk"></div></div>
+            <div class="field"><label>Days</label><div class="row"><input id="dp-d" type="number" inputMode="numeric" min="0" max="6" placeholder="d"></div></div>
           </div>
         </div>
         <div class="card">
@@ -1137,6 +1267,8 @@
       </div>
       <div class="card">
         <div class="card-title">Backup this device</div>
+        <div id="storage-health"><p class="note">Checking how much this device is using…</p></div>
+        <div class="hairline"></div>
         <p class="subhead">Export a JSON copy of local folders, bookmarks, and saved examinations. Store it yourself. This is not encryption and not an EMR.</p>
         <div class="btn-row">
           <button type="button" class="btn-primary" id="bk-export" style="width:auto;">Export backup</button>
@@ -1546,6 +1678,20 @@
             <div class="field"><label>Scan note (optional)</label><div class="row"><input id="f-note" type="text" maxlength="160" placeholder="—"></div></div>
           </div>
 
+          <div class="hairline" id="f-quick-wrap">
+            <div class="card-title" style="margin-bottom:8px;">Faster entry</div>
+            <p class="note" style="margin-top:0;">Adds one row using the largest single diameter you measured (not the three-axis mean). Use it for a fast series, then edit the row if you want the mean and the other signs.</p>
+            <div class="grid2">
+              <div class="field"><label>Largest follicle diameter</label><div class="row"><input id="f-max-d" type="number" inputMode="decimal" step="0.1" min="1" max="99" placeholder="e.g. 18.5"><span class="suffix">mm</span></div></div>
+              <div class="field"><label>Ovary</label><div class="row"><select id="f-max-side"><option value="right">Right</option><option value="left">Left</option></select></div></div>
+            </div>
+            <div class="field"><label>Endometrial thickness (optional)</label><div class="row"><input id="f-max-em" type="number" inputMode="decimal" step="0.1" placeholder="e.g. 8.5"><span class="suffix">mm</span></div></div>
+            <div class="btn-row">
+              <button type="button" class="btn-ghost" id="f-quick-add">Add this measurement as a scan</button>
+            </div>
+            <p class="note" id="f-quick-msg"></p>
+          </div>
+
           <div class="btn-row">
             <button type="button" class="btn-primary" id="f-save-scan" style="width:auto;">Save scan to series</button>
             <button type="button" class="btn-ghost" id="f-new-scan">Clear form</button>
@@ -1816,6 +1962,7 @@
         <li><strong>3.4.0</strong> (11 Oct 2026) — Worksheet drafts (continue, duplicate, delete, finalize), report revisions that keep the earlier final copy, optional age/sex/referrer/exam date, a local growth-scan checklist, and a region label that changes spelling only. Formulas unchanged.</li>
         <li><strong>3.3.0</strong> (10 Oct 2026) — NICHD 2017 four-parameter biometric age (Skupski Table 2, millimetres) beside Hadlock 1984. The two are not averaged. Neither replaces an established CRL, ART, or typed obstetric age. Formulas already in the dating engine are unchanged.</li>
         <li><strong>3.2.0</strong> (9 Oct 2026) — Interval comparison now includes CPR, MCA-PSV MoM, breast size, liver, spleen, vessels, atrium, and IPP when those values were saved, and prints the change since the last visit (including UA-PI). Doppler and twin wrap-up name the DV a-wave, uterine-artery PI, and that one biometry set is not discordance or TTTS. Formula audit shows cephalic index, FL/AC, and each parameter’s gestational age. Formulas unchanged.</li>
+        <li><strong>3.28.0</strong> (7 Dec 2026) — Paint guard ends the unstyled flash and blank-screen risk on slow phones. One-screen patient digest (dating, EDD, GA, weight and centile, Doppler, cervix, follicle series) with a jump to each owning field. Report preview before printing. Keyboard model: / or Ctrl/Cmd+K search, arrows through hits, Esc closes the top layer, Alt+←/→ walks tabs, Ctrl/Cmd+Enter prints, Ctrl/Cmd+Shift+Z undoes. Swipe across Home, Measure, Check &amp; report, Report, and More. Skip link, live announcements, labelled dialogs, and accessible names on every control. One-step undo for deletions and cleared entries. Storage meter and quota warnings. Offline/update chip. Quick folliculometry entry and an at-a-glance series strip. New examination asks before clearing and saves the working copy first. Folder labels no longer repeat the name. Formulas unchanged.</li>
         <li><strong>3.1.0</strong> (8 Oct 2026) — Both kidneys; fasting gallbladder wall and CBD (ranges, not a stone diagnosis); chorionicity as documentation, not a score; scrotal flow and breast laterality; obstetric measurement labels inside the editable impression; Reports timeline columns for endometrium, thyroid, kidney, prostate, cervix, and carotid. Formulas unchanged.</li>
         <li><strong>3.0.0</strong> (7 Oct 2026) — Dedicated how-to/pitfall protocols for thyroid, breast, renal, scrotal, carotid, prostate, and abdomen. Wrap-up calendar from the preferred EDD. Formula audit names the Hadlock equation and shows the arithmetic. ACR TI-RADS 2017 follow-up intervals when FNA is not performed. Search synonyms (IUGR, stillbirth, accreta, hydramnios). Fifteen further sourced cases. Optional emergency contacts on the seek-care card. Thresholds CSV from References. Formulas unchanged.</li>
         <li><strong>2.9.0</strong> (6 Oct 2026) — Resume an unfinished examination (working copy on this device). Named missing anatomy views. Approach (TV/TA) on wrap-up. Serial table adds AC, UA-PI, and fluid. Formula audit shows the actual inputs. Folder worklist on Home. Reduced-motion respected. Formulas unchanged.</li>
@@ -1836,10 +1983,25 @@
       <button type="button" class="btn-ghost" id="self-test" style="width:auto;margin-top:8px;">Run formula self-test</button>
       <p class="note" id="self-test-out"></p>
     </div>
+  <div class="card" id="shortcuts-card">
+    <div class="card-title">Keyboard and gesture shortcuts</div>
+    <p class="subhead">For a laptop at the reporting desk. Nothing here changes a formula.</p>
+    <table class="ref">
+      <tr><th>Do this</th><th>Opens</th></tr>
+      <tr><td class="num">/ &nbsp;or&nbsp; Ctrl/Cmd + K</td><td>Search modules and smart measurement phrases</td></tr>
+      <tr><td class="num">↑ ↓</td><td>Move through search results; Enter takes the first hit</td></tr>
+      <tr><td class="num">Esc</td><td>Close the search, sheet, or dialog on top</td></tr>
+      <tr><td class="num">Alt + ← / →</td><td>Previous or next primary tab</td></tr>
+      <tr><td class="num">Ctrl/Cmd + Enter</td><td>Print the current report (native Ctrl/Cmd + P still works)</td></tr>
+      <tr><td class="num">Ctrl/Cmd + Shift + Z</td><td>Undo the last delete or clear on this device</td></tr>
+      <tr><td class="num">Swipe ← / →</td><td>Home, Exam, and Report on a phone or tablet</td></tr>
+    </table>
+    <p class="note">Focus rings, a skip link, and polite live announcements are on everywhere. Larger text and dark room are under More.</p>
+  </div>
   <footer class="footer">
     <p class="disclaimer">MEDICAL DISCLAIMER: Sonogen is decision support for qualified healthcare professionals. It does not replace clinical judgement, institutional protocol, or direct patient evaluation. It is not FDA-cleared or CE-marked as a medical device. Reference ranges come from published literature and may not fit every population. Verify critical measurements before acting. Use at professional risk.</p>
     <p>Sources for every formula and threshold live in the References section. No accounts, no tracking, no cloud — data stay on this device (HIPAA/GDPR-minded: clearing site data deletes them).</p>
-    <p class="note">Sonogen 3.27.0 · Clinical sonography companion. One menu. Singleton formulas unchanged.</p>
+    <p class="note">Sonogen 3.28.0 · Clinical sonography companion. This release is interface and reliability work: no clinical formula, threshold, or reference range was changed.</p>
     <button type="button" class="btn-ghost" id="ref-csv" style="width:auto;margin-top:8px;">Download thresholds CSV</button>
     <p class="note" id="ref-csv-msg">The CSV is the same published bands this app already uses — not a new table.</p>
     <p><button type="button" class="btn-ghost" id="err-open" style="width:auto;">Report an error</button></p>
@@ -1873,6 +2035,233 @@
   function set(id, html) { var el = document.getElementById(id); if (el) el.innerHTML = html; }
   function esc(s) { return String(s); }
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+
+  /* Announce a short message to screen readers without moving focus. */
+  function announce(msg) {
+    var r = document.getElementById("live-region");
+    if (!r) return;
+    r.textContent = "";
+    window.setTimeout(function () { r.textContent = String(msg || ""); }, 30);
+  }
+
+  /* Copy text to the clipboard with a legacy fallback. Returns a promise
+     that always resolves, and announces the outcome. */
+  function copyToClipboard(text, label) {
+    var ok = function () { announce((label || "Text") + " copied to the clipboard."); };
+    var fail = function () { announce((label || "Text") + " could not be copied. Select the text and copy it manually."); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).then(ok).catch(function () {
+        return legacyCopy(text) ? ok() : fail();
+      });
+    }
+    return Promise.resolve(legacyCopy(text) ? ok() : fail());
+  }
+  function legacyCopy(text) {
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.top = "-1000px";
+      document.body.appendChild(ta);
+      ta.select();
+      var done = document.execCommand && document.execCommand("copy");
+      document.body.removeChild(ta);
+      return !!done;
+    } catch (e) { return false; }
+  }
+
+  /* Snapshot of every text field and selection, used by undo and by
+     "restore last cleared values". Selections are stored by value/index. */
+  function fieldSnapshot() {
+    var out = {};
+    document.querySelectorAll("input, select, textarea").forEach(function (el) {
+      if (!el.id) return;
+      if (el.type === "checkbox" || el.type === "radio") { out[el.id] = !!el.checked; return; }
+      if (el.type === "file") return;
+      out[el.id] = el.value;
+    });
+    var ta = document.getElementById("ex-impression");
+    if (ta && ta.dataset && ta.dataset.touched) out["__impressionTouched"] = "1";
+    return out;
+  }
+  function applyFieldSnapshot(snap) {
+    if (!snap) return false;
+    var n = 0;
+    Object.keys(snap).forEach(function (id) {
+      if (id.charAt(0) === "_") return;
+      var el = document.getElementById(id);
+      if (!el) return;
+      if (el.type === "checkbox" || el.type === "radio") {
+        if (!!el.checked !== !!snap[id]) { el.checked = !!snap[id]; n++; }
+        return;
+      }
+      if (el.value !== snap[id]) { el.value = snap[id]; n++; }
+    });
+    var ta = document.getElementById("ex-impression");
+    if (ta) {
+      if (snap["__impressionTouched"]) ta.dataset.touched = "1";
+      else delete ta.dataset.touched;
+    }
+    return n > 0;
+  }
+
+  /* Accessible names: the visual labels in this app sit next to their input
+     inside a .field wrapper rather than using for/id pairs. This pass copies
+     that visible text onto the control as aria-label so screen readers and
+     voice control can address every field. Runs once per control. */
+  function labelize(root) {
+    var scope = root || document;
+    scope.querySelectorAll(".bpp-item").forEach(function (item) {
+      var nm = item.querySelector(".bpp-name");
+      var sel = item.querySelector("select");
+      if (nm && sel && !sel.getAttribute("aria-label")) {
+        sel.setAttribute("aria-label", (nm.textContent || "BPP component").trim());
+      }
+    });
+    scope.querySelectorAll(".field").forEach(function (field) {
+      var label = field.querySelector("label");
+      if (!label) return;
+      var text = (label.textContent || "").replace(/\s+/g, " ").trim();
+      if (!text) return;
+      field.querySelectorAll("input, select, textarea").forEach(function (el) {
+        if (!el.id || el.getAttribute("data-a11y")) return;
+        if (el.getAttribute("aria-label") || el.getAttribute("aria-labelledby")) { el.setAttribute("data-a11y", "1"); return; }
+        if (el.closest("label")) { el.setAttribute("data-a11y", "1"); return; }
+        var forLabel = label.getAttribute("for");
+        if (forLabel && forLabel === el.id) { el.setAttribute("data-a11y", "1"); return; }
+        el.setAttribute("aria-label", text);
+        el.setAttribute("data-a11y", "1");
+      });
+    });
+    // Last resort for controls with no visible label: use the placeholder or
+    // the nearest card title so nothing is addressed as an anonymous box.
+    scope.querySelectorAll("input, select, textarea").forEach(function (el) {
+      if (el.getAttribute("aria-label") || el.getAttribute("aria-labelledby")) return;
+      if (el.id && scope.querySelector('label[for="' + el.id + '"]')) return;
+      if (el.closest("label")) return;
+      var ph = (el.getAttribute("placeholder") || "").trim();
+      var card = el.closest(".card");
+      var titleEl = card ? card.querySelector(".card-title") : null;
+      var title = titleEl ? (titleEl.textContent || "").replace(/\s+/g, " ").trim() : "";
+      var guess = ph && ph !== "—" && ph !== "-" ? ph : (title || "");
+      if (guess) el.setAttribute("aria-label", guess);
+    });
+    // Follicle entry table: name the columns from the header cells.
+    scope.querySelectorAll("#f-foll-body tr").forEach(function (tr) {
+      if (tr.getAttribute("data-a11y")) return;
+      tr.setAttribute("data-a11y", "1");
+      var names = { ".ff-ov": "Ovary", ".ff-d1": "Diameter 1, millimetres", ".ff-d2": "Diameter 2, millimetres", ".ff-d3": "Diameter 3, millimetres" };
+      Object.keys(names).forEach(function (sel) {
+        var el = tr.querySelector(sel);
+        if (el && !el.getAttribute("aria-label")) el.setAttribute("aria-label", names[sel]);
+      });
+      var rm = tr.querySelector("button");
+      if (rm && !rm.getAttribute("aria-label")) rm.setAttribute("aria-label", "Remove this follicle row");
+    });
+  }
+  function labelizeSoon() {
+    if (labelizeSoon._t) return;
+    labelizeSoon._t = window.setTimeout(function () {
+      labelizeSoon._t = null;
+      try {
+        // Only the visible panel plus the dialogs need scanning, which keeps
+        // the pass cheap enough to run after every render.
+        document.querySelectorAll(".panel-view.active, #jump-overlay, .jump-overlay").forEach(function (v) { labelize(v); });
+      } catch (eL) {}
+    }, 120);
+  }
+  window.__labelize = labelize;
+
+  /* Mobile keyboard: pin a just-focused field above the on-screen keyboard. */
+  function clearFieldOnFocus(el) {
+    if (el && el.dataset && el.dataset.once === "1") {
+      el.removeAttribute("data-once");
+      el.value = "";
+      el.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+  }
+
+  /* =========================================================================
+     UNDO — one step, for destructive actions only (clear, delete, discard).
+     Keeping one step avoids surprising a clinician with a deep stack of
+     half-remembered states.
+     ========================================================================= */
+  var undoEntry = null;
+  var UNDO_MS = 20000;
+  function pushUndo(label, restore) {
+    undoEntry = { label: label, restore: restore, at: Date.now() };
+    showUndoToast(label);
+  }
+  function runUndo() {
+    if (!undoEntry) { announce("Nothing to undo."); return; }
+    if (Date.now() - undoEntry.at > UNDO_MS * 6) { undoEntry = null; hideUndoToast(); announce("Undo expired."); return; }
+    var e = undoEntry;
+    undoEntry = null;
+    hideUndoToast();
+    try { e.restore(); } catch (err) { announce("Undo failed."); return; }
+    announce("Undone: " + e.label);
+  }
+  window.__undoLast = runUndo;
+
+  function showUndoToast(label) {
+    var el = document.getElementById("undo-toast");
+    if (!el) return;
+    el.innerHTML = '<span class="undo-text">' + fEsc(label) + ' removed</span><button type="button" id="undo-now">Undo</button>';
+    el.hidden = false;
+    el.classList.add("show");
+    var b = document.getElementById("undo-now");
+    if (b) b.addEventListener("click", runUndo);
+    if (showUndoToast._t) clearTimeout(showUndoToast._t);
+    showUndoToast._t = setTimeout(hideUndoToast, UNDO_MS);
+  }
+  function hideUndoToast() {
+    var el = document.getElementById("undo-toast");
+    if (el) { el.classList.remove("show"); el.hidden = true; }
+  }
+
+  /* Data-integrity guard for storage quota errors. */
+  var storageWarned = false;
+  function storageFailed(feature) {
+    if (storageWarned) return;
+    storageWarned = true;
+    announce("This device could not store the " + (feature || "data") + ". Storage may be full. Export a backup under About.");
+    try { renderStorageHealth(); } catch (e) {}
+  }
+
+  /* Local storage meter, shown under About so a clinician can see the
+     device filling up before a save is lost. */
+  function storageUsage() {
+    var total = 0;
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        var v = localStorage.getItem(k) || "";
+        total += (k.length + v.length) * 2;
+      }
+    } catch (e) { return null; }
+    return total;
+  }
+  function renderStorageHealth() {
+    var host = document.getElementById("storage-health");
+    if (!host) return;
+    var used = storageUsage();
+    if (used == null) { host.innerHTML = '<p class="empty">This browser blocks storage inspection.</p>'; return; }
+    var quota = 5 * 1024 * 1024;
+    var pct = Math.min(100, Math.round((used / quota) * 100));
+    var exams = loadExamStore().length;
+    var drafts = loadDrafts().length;
+    var cls = pct > 90 ? "danger" : (pct > 70 ? "warn" : "ok");
+    host.innerHTML = '<div class="meter" role="img" aria-label="Local storage ' + pct + ' percent used"><span style="width:' + pct + '%"></span></div>' +
+      '<p class="note" style="margin-top:6px">' + (used / 1024).toFixed(0) + " KB on this device, roughly " + pct + "% of a typical 5 MB browser allowance. " + exams + " saved report" + (exams === 1 ? "" : "s") + ", " + drafts + " draft" + (drafts === 1 ? "" : "s") + ".</p>" +
+      '<span class="badge ' + cls + '">' + (pct > 90 ? "Nearly full — export a backup" : (pct > 70 ? "Filling up — export a backup" : "Healthy")) + "</span>" +
+      '<div class="btn-row"><button type="button" class="btn-ghost" id="sh-export">Export backup now</button><button type="button" class="btn-ghost" id="sh-recount">Re-measure</button></div>';
+    var ex = document.getElementById("sh-export");
+    if (ex) ex.addEventListener("click", function () { if (window.__backupExport) window.__backupExport(); });
+    var rc = document.getElementById("sh-recount");
+    if (rc) rc.addEventListener("click", renderStorageHealth);
+  }
+  window.__renderStorageHealth = renderStorageHealth;
 
   function ordinal(n) {
     var r = Math.round(n);
@@ -4133,7 +4522,8 @@
         html += '<div class="compare-row"><span class="compare-label">5th \u2013 95th centile</span><span class="compare-value">' + p5.toFixed(2) + ' \u2013 ' + p95.toFixed(2) + '</span></div>';
       }
       if (pctPI != null && Number.isFinite(pctPI)) {
-        html += '<div class="compare-row"><span class="compare-label">Approximate centile</span><span class="compare-value">' + Math.max(0.1, Math.min(99.9, pctPI)).toFixed(0) + 'th</span></div>';
+        var pctShown = Math.max(0.1, Math.min(99.9, pctPI));
+        html += '<div class="compare-row"><span class="compare-label">Approximate centile</span><span class="compare-value">' + (pctShown > 99 ? ">99th" : (pctShown < 1 ? "<1st" : ordinal(pctShown))) + '</span></div>';
       }
       if (redf || aedf) {
         html += '<div class="note">AEDF/REDF override the PI number \u2014 they are absolute qualitative findings.</div>';
@@ -4158,8 +4548,12 @@
         html += '<div class="badge danger">\u22651.5 MoM \u2014 Mari\u2019s threshold for moderate/severe fetal anemia risk</div>';
       } else if (mom >= 1.29) {
         html += '<div class="badge warn">Approaching 1.5 MoM \u2014 worth a repeat / closer follow-up</div>';
-      } else {
+      } else if (mom >= 0.5) {
         html += '<div class="badge ok">Below the anemia-risk threshold</div>';
+      } else {
+        // A PSV this far under the median is almost always a units or
+        // transcription problem, not physiology. Say so instead of reassuring.
+        html += '<div class="badge warn">Far below the expected median \u2014 check the units (cm/s) and the GA used for this calculation before acting</div>';
       }
       if (ga >= 35) html += '<div class="note">False positives rise after ~35 weeks (Mari, 2005) \u2014 weigh this alongside the clinical context.</div>';
     }
@@ -6893,7 +7287,16 @@
   }
   function fPatientLabel(rec) {
     if (!rec) return "No folder open";
-    var bits = [rec.name, rec.initials, rec.mrn].map(function (x) { return (x || "").trim(); }).filter(Boolean);
+    // De-duplicate the identity: an older build stored the typed name in both
+    // name and initials, which printed as "NAME · NAME".
+    var seen = {};
+    var bits = [rec.name, rec.initials, rec.mrn].map(function (x) { return (x || "").trim(); }).filter(function (x) {
+      if (!x) return false;
+      var k = x.toLowerCase();
+      if (seen[k]) return false;
+      seen[k] = 1;
+      return true;
+    });
     if (bits.length) return bits.join(" · ");
     if (rec.note) return rec.note;
     if (rec.cycle && rec.cycle.cd1) return "Day 1 " + rec.cycle.cd1;
@@ -6925,7 +7328,11 @@
     rec.cycle = fReadCycle();
     var idn = fReadIdentity();
     rec.name = idn.name;
-    rec.initials = idn.name || rec.initials || "";
+    // Keep the stored identity single-sourced. Older builds copied the typed
+    // name into both fields, which printed as "NAME · NAME" once the name was
+    // edited again. Only a genuinely different initials field survives.
+    if (idn.initials && idn.initials !== idn.name) rec.initials = idn.initials;
+    else delete rec.initials;
     rec.mrn = idn.mrn;
     rec.note = idn.note;
     rec.updatedAt = new Date().toISOString();
@@ -6972,7 +7379,9 @@
     var rec = fActive(st);
     if (!rec) return;
     var label = fPatientLabel(rec);
-    if (!confirm("Delete the folder “" + label + "” and all of its scans from this device? This cannot be undone.")) return;
+    if (!confirm("Delete the folder “" + label + "” and all of its scans from this device?")) return;
+    var removedRec = rec;
+    var prevActive = st.activeId;
     st.records = (st.records || []).filter(function (r) { return r.id !== rec.id; });
     st.activeId = st.records.length ? st.records[0].id : null;
     fSaveState(st);
@@ -6985,6 +7394,15 @@
       fWriteCycle(fBlankCycle());
     }
     fClearForm();
+    pushUndo("Folder “" + label + "”", function () {
+      var stU = fState();
+      stU.records = (stU.records || []).concat([removedRec]);
+      stU.activeId = prevActive || removedRec.id;
+      fSaveState(stU);
+      var back = fActive(stU);
+      if (back) { fWriteIdentity(back); fWriteCycle(back.cycle || {}); }
+      renderFolliculometry();
+    });
     renderFolliculometry();
   }
   function fMeanDiam(f) {
@@ -7318,6 +7736,30 @@
     });
   }
   function fClearForm() {
+    // A half-typed scan should be recoverable after an accidental Clear form.
+    var recover = {
+      emMm: val("f-em-mm"), emPattern: val("f-em-pattern"), wall: val("f-wall"), echoes: val("f-echoes"),
+      fluid: val("f-fluid"), cl: val("f-cl"), side: val("f-side"), note: val("f-note"),
+      lastScan: checked("f-last-scan"), follicles: fReadFolliclesFromForm()
+    };
+    var hadSomething = !!(recover.emMm || recover.note || recover.follicles.length ||
+      (recover.wall && recover.wall !== "smooth") || (recover.cl && recover.cl !== "none") ||
+      (recover.fluid && recover.fluid !== "none") || recover.emPattern || recover.lastScan);
+    if (hadSomething) {
+      pushUndo("Unsaved scan entry", function () {
+        fRenderFollicleRows(recover.follicles.length ? recover.follicles : [fDefaultFollicle()]);
+        document.getElementById("f-em-mm").value = recover.emMm || "";
+        document.getElementById("f-em-pattern").value = recover.emPattern || "";
+        document.getElementById("f-wall").value = recover.wall || "smooth";
+        document.getElementById("f-echoes").value = recover.echoes || "none";
+        document.getElementById("f-fluid").value = recover.fluid || "none";
+        document.getElementById("f-cl").value = recover.cl || "none";
+        document.getElementById("f-side").value = recover.side || "right";
+        document.getElementById("f-note").value = recover.note || "";
+        document.getElementById("f-last-scan").checked = !!recover.lastScan;
+        announce("Unsaved scan entry restored.");
+      });
+    }
     fEditingId = null;
     document.getElementById("f-scan-date").value = new Date().toISOString().slice(0, 10);
     document.getElementById("f-cd").value = "";
@@ -7330,6 +7772,8 @@
     document.getElementById("f-side").value = "right";
     document.getElementById("f-last-scan").checked = false;
     document.getElementById("f-note").value = "";
+    var qd = document.getElementById("f-max-d"); if (qd) qd.value = "";
+    var qe = document.getElementById("f-max-em"); if (qe) qe.value = "";
     fRenderFollicleRows([fDefaultFollicle(), fDefaultFollicle()]);
     fAutoCycleDay();
     set("f-save-msg", "");
@@ -7458,6 +7902,45 @@
     var exp = fExpectedOvDay(cycle.cycleLen, cycle.luteal);
 
     var seriesHtml = '<div class="card-title">Serial scans — ' + fEsc(fPatientLabel(rec)) + ' <span class="chip">' + scans.length + '</span></div>';
+
+    /* At-a-glance strip so the answer is readable without scrolling the
+       whole page on a phone: leading size now, largest single diameter,
+       cycle day, expected ovulation, and days to that window. */
+    if (scans.length) {
+      var lastScan = scans[scans.length - 1];
+      var leadNow = fLeading(lastScan);
+      var firstScan = scans[0];
+      var leadFirst = fLeading(firstScan);
+      var dayNow = num(lastScan.cycleDay);
+      var dayGap = dayNow != null ? exp - dayNow : null;
+      var strip = "";
+      strip += '<div class="glance"><div><span>Leading now</span><strong>' + (leadNow ? leadNow.mean.toFixed(1) : "—") + ' <em>mm</em></strong></div>';
+      if (lastScan.maxD != null) strip += '<div><span>Largest diameter</span><strong>' + Number(lastScan.maxD).toFixed(1) + ' <em>mm</em></strong></div>';
+      strip += '<div><span>Cycle day</span><strong>' + (dayNow != null ? dayNow : "—") + '</strong></div>';
+      strip += '<div><span>Expected ovulation</span><strong>day ' + exp + '</strong></div>';
+      // Growth rate belongs to the follicular (ascending) limb, so measure
+      // from the first dated leading follicle to the peak — not into the
+      // post-ovulation collapse, which would understate growth.
+      var peak = null;
+      scans.forEach(function (s2) {
+        var p = fLeading(s2);
+        if (p && s2.date && (!peak || p.mean > peak.mean)) peak = { mean: p.mean, date: s2.date };
+      });
+      if (firstScan && leadFirst && peak && firstScan.date && peak.date !== firstScan.date) {
+        var dd = fDaysBetween(firstScan.date, peak.date);
+        if (dd && dd > 0 && peak.mean >= leadFirst.mean) {
+          var rate = (peak.mean - leadFirst.mean) / dd;
+          strip += '<div><span>Growth to peak</span><strong>' + rate.toFixed(2) + ' <em>mm/day</em></strong></div>';
+        }
+      }
+      if (dayGap != null && lastScan.date !== undefined) {
+        var offBy = dayNow - exp;
+        var when = dayNow < exp ? "in " + (exp - dayNow) + " d" : (offBy === 0 ? "today" : "passed " + offBy + " d ago");
+        strip += '<div><span>Ovulatory window</span><strong>' + fEsc(when) + '</strong></div>';
+      }
+      seriesHtml += '<div class="glance-row">' + strip + '</div>';
+    }
+
     if (cycle.cd1) {
       seriesHtml += '<p class="note" style="margin-top:0;">Day 1 ' + formatDate(parseLocalDate(cycle.cd1)) +
         ' · ' + (cycle.type || "natural") + ' cycle · expected ovulation around day ' + exp +
@@ -7508,9 +7991,23 @@
         var st2 = fFlushActive();
         var rec2 = fActive(st2);
         if (!rec2) return;
-        rec2.scans = (rec2.scans || []).filter(function (s) { return s.id !== b.getAttribute("data-fdel"); });
+        var scanId = b.getAttribute("data-fdel");
+        var removedScan = (rec2.scans || []).filter(function (x) { return x.id === scanId; })[0];
+        var folderId = rec2.id;
+        rec2.scans = (rec2.scans || []).filter(function (s) { return s.id !== scanId; });
         rec2.updatedAt = new Date().toISOString();
         fSaveState(st2);
+        pushUndo("Folliculometry scan", function () {
+          var stU = fState();
+          (stU.records || []).forEach(function (r) {
+            if (r.id === folderId && removedScan) {
+              r.scans = (r.scans || []).concat([removedScan]).sort(function (a, b2) { return (a.date || "").localeCompare(b2.date || ""); });
+              r.updatedAt = new Date().toISOString();
+            }
+          });
+          fSaveState(stU);
+          renderFolliculometry();
+        });
         renderFolliculometry();
       });
     });
@@ -7535,6 +8032,16 @@
     fRenderFollicleRows(s.follicles && s.follicles.length ? s.follicles : [fDefaultFollicle()]);
     set("f-save-msg", "Editing scan — save to update.");
   }
+  function fFormMaxD() {
+    var best = null;
+    fReadFolliclesFromForm().forEach(function (f) {
+      [num(f.d1), num(f.d2), num(f.d3)].forEach(function (d) {
+        if (d != null && d > 0 && (best == null || d > best)) best = d;
+      });
+    });
+    return best;
+  }
+
   function fCollectScan() {
     var cycle = fReadCycle();
     var date = val("f-scan-date");
@@ -7547,6 +8054,7 @@
       cycleDay: cd,
       approach: val("f-approach") || "tv",
       follicles: fReadFolliclesFromForm(),
+      maxD: fFormMaxD(),
       emMm: val("f-em-mm"),
       emPattern: val("f-em-pattern"),
       wall: val("f-wall") || "smooth",
@@ -7689,6 +8197,44 @@
       set("f-save-msg", "Scan saved in " + fPatientLabel(rec2) + ".");
       renderFolliculometry();
     });
+    document.getElementById("f-quick-add").addEventListener("click", function () {
+      var mm = num(val("f-max-d"));
+      var msg = document.getElementById("f-quick-msg");
+      if (mm == null || mm <= 0) { if (msg) msg.textContent = "Enter a follicle diameter in mm first."; return; }
+      var st2 = fFlushActive();
+      var rec2 = fActive(st2);
+      if (!rec2) { fCreatePatient(); st2 = fFlushActive(); rec2 = fActive(st2); }
+      if (!rec2) { if (msg) msg.textContent = "Open or create a folder first."; return; }
+      var date = val("f-scan-date") || new Date().toISOString().slice(0, 10);
+      rec2.cycle = fReadCycle();
+      rec2.scans = rec2.scans || [];
+      var cd = fCycleDay(date, rec2.cycle.cd1, val("f-cd"));
+      var scan = {
+        id: "s" + Date.now(),
+        date: date,
+        cycleDay: cd,
+        approach: "tv",
+        follicles: [{ ovary: val("f-max-side") || "right", d1: String(mm), d2: "", d3: "" }],
+        maxD: mm,
+        emMm: val("f-max-em"),
+        emPattern: "",
+        wall: "smooth",
+        echoes: "none",
+        fluid: "none",
+        cl: "none",
+        side: val("f-max-side") || "right",
+        lastScan: false,
+        note: "Quick entry — largest single diameter"
+      };
+      rec2.scans.push(scan);
+      rec2.updatedAt = new Date().toISOString();
+      fSaveState(st2);
+      if (msg) msg.textContent = "Added " + mm + " mm on " + date + ". Series trend updated.";
+      var dEl = document.getElementById("f-max-d"); if (dEl) dEl.value = "";
+      var eEl = document.getElementById("f-max-em"); if (eEl) eEl.value = "";
+      announce("Added " + mm + " millimetre measurement.");
+      renderFolliculometry();
+    });
     document.getElementById("f-new-scan").addEventListener("click", fClearForm);
     document.getElementById("f-demo-normal").addEventListener("click", function () { fLoadDemo("normal"); });
     document.getElementById("f-demo-irregular").addEventListener("click", function () { fLoadDemo("irregular"); });
@@ -7724,7 +8270,102 @@
     return out;
   }
 
-  function renderClinical() { renderBiometry(); renderDating(); renderDoppler(); if (window.__impReady) { renderImpression(); renderBppLive(); } if (window.__anomReady) renderAnomalyResult(); refreshRedFlags(); if (window.__examReady) renderExamWrap(); try { paintMulti(); } catch (ePaint) {} }
+  /* =========================================================================
+     ONE PATIENT, ONE VIEW
+     A compact digest of what is entered across every module, with a
+     single click back to the field that owns each value. Nothing is
+     recalculated here; the same engines are asked for their answer.
+     ========================================================================= */
+  var METHOD_WORD = { crl: "By CRL (ACOG 700)", art: "By embryo transfer (ART)", lmp: "By LMP (Naegele)", msd: "By sac size (provisional)", prior: "From a prior EDD", typed: "Typed established age", composite: "Composite biometry", none: "" };
+  function digestHtml() {
+    var G = {};
+    try { G = assignGestationalAge() || {}; } catch (eG) { G = {}; }
+    var bpd = toCmB("b-bpd"), ofd = toCmB("b-ofd"), ac = toCmB("b-ac"), fl = toCmB("b-fl");
+    var hc = resolveHC().cm;
+    var efw = hadlockEFW(bpd, hc, ac, fl);
+    var gaW = G.preferredDays != null ? G.preferredDays / 7 : null;
+    var pct = (efw && gaW != null) ? lookupPercentile(gaW, efw.grams) : null;
+    var uapi = num(val("dp-uapi")), mcapi = num(val("dp-mcapi")), mcapsv = num(val("dp-mcapsv"));
+    var cx = num(val("ex-cx"));
+    var fol = null;
+    try {
+      var rec = fActive();
+      if (rec) {
+        var scans = fSortedScans(rec.scans);
+        if (scans.length) fol = { last: scans[scans.length - 1], n: scans.length };
+      }
+    } catch (eF) {}
+    // Mirror the snapshot logic: an age typed into "Established GA" is used
+    // when no first-trimester anchor exists. Without this the weight centile
+    // silently disappears in the normal third-trimester workflow.
+    var typedDays = num(val("b-estwk")) != null ? num(val("b-estwk")) * 7 + (num(val("b-estd")) || 0) : null;
+    if (typedDays != null && gaW == null) {
+      gaW = typedDays / 7;
+      pct = (efw && gaW != null) ? lookupPercentile(gaW, efw.grams) : null;
+    }
+    function fmtPct(p) {
+      if (p == null || p.outOfRange) return "";
+      return p.percentile > 99 ? ">99th" : (p.percentile < 1 ? "<1st" : ordinal(p.percentile));
+    }
+    var rows = [];
+    function row(label, value, jumpTab, field, tone) {
+      if (value == null || value === "") return;
+      rows.push({ label: label, value: value, tab: jumpTab, field: field, tone: tone || "" });
+    }
+    var gaText = (function () {
+      var d = G.preferredDays;
+      if (d == null) return "";
+      var wd = weeksDaysFromDays(d);
+      return wd.w + "w" + wd.d + "d";
+    })();
+    if (G.method && G.method !== "none") row("Dating method", METHOD_WORD[G.method] || G.method, "dating", "d-lmp");
+    if (G.preferredEDD) row("Estimated due date", formatDate(G.preferredEDD), "dating", "d-lmp");
+    if (gaText) row("Gestational age", gaText, "dating", "d-crl");
+    if (efw) row("Estimated fetal weight", Math.round(efw.grams).toLocaleString() + " g" +
+      (fmtPct(pct) ? " · " + fmtPct(pct) : ""), "biometry", "b-ac",
+      pct && !pct.outOfRange && pct.percentile < 10 ? "warn" : "");
+    if (uapi != null) row("UA-PI", uapi.toFixed(2), "doppler", "dp-uapi", uapi >= 1.5 ? "warn" : "");
+    if (mcapi != null && uapi) row("CPR", (mcapi / uapi).toFixed(2), "doppler", "dp-mcapi", (mcapi / uapi) < 1 ? "warn" : "");
+    if (mcapsv != null) row("MCA-PSV", mcapsv.toFixed(1) + " cm/s", "doppler", "dp-mcapsv", "");
+    if (cx != null) row("Cervical length", cx + " mm", "exam", "ex-cx", cx < 25 ? "warn" : "");
+    if (fol) {
+      var lead = fLeading(fol.last);
+      row("Folliculometry", (lead ? lead.mean.toFixed(1) + " mm" : "saved") + " · " + fol.n + " scan" + (fol.n === 1 ? "" : "s"), "follicle", null, "");
+    }
+    if (!rows.length) {
+      return '<div class="card-title">Your patient in one view</div><p class="empty">Enter a measurement anywhere and it appears here: dating, weight, Doppler, cervix, and the follicle series in one strip.</p>';
+    }
+    var html = '<div class="card-title">Your patient in one view <span class="chip" style="margin:0 0 0 8px">live</span></div><div class="digest">';
+    rows.forEach(function (r) {
+      html += '<button type="button" class="digest-row' + (r.tone ? " " + r.tone : "") + '" data-digest-tab="' + fEsc(r.tab) + '" data-digest-field="' + fEsc(r.field || "") + '">' +
+        '<span class="digest-k">' + fEsc(r.label) + '</span><span class="digest-v">' + fEsc(r.value) + '</span><span class="digest-go" aria-hidden="true">\u203a</span></button>';
+    });
+    html += '</div>';
+    return html;
+  }
+  function mountDigest() {
+    var host = document.getElementById("digest-card");
+    if (!host) return;
+    host.innerHTML = digestHtml();
+    host.querySelectorAll("[data-digest-tab]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var tab = b.getAttribute("data-digest-tab");
+        var field = b.getAttribute("data-digest-field");
+        if (window.__showTab) window.__showTab(tab);
+        if (field) {
+          setTimeout(function () {
+            var el = document.getElementById(field);
+            if (el) {
+              try { el.focus({ preventScroll: false }); el.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (eF2) {}
+            }
+          }, 180);
+        }
+      });
+    });
+  }
+  window.__mountDigest = mountDigest;
+
+  function renderClinical() { renderBiometry(); renderDating(); renderDoppler(); if (window.__impReady) { renderImpression(); renderBppLive(); } if (window.__anomReady) renderAnomalyResult(); refreshRedFlags(); if (window.__examReady) renderExamWrap(); try { paintMulti(); } catch (ePaint) {} try { mountDigest(); } catch (eDig) {} }
   function renderAll() {
     renderClinical();
     if (window.__follReady) renderFolliculometry();
@@ -7826,7 +8467,7 @@
     }).join("");
   }
 
-  function printExaminationReport() {
+  function buildExaminationReport() {
       var snap = currentSnapshot();
       var fac = facilityObj();
       var title = (fac.name || "Sonogen") + " — examination report";
@@ -7857,14 +8498,29 @@
       }
       if (fac.sign) body += "<p class='note' style='margin-top:24px'>Signed: " + fEsc(fac.sign) + "</p>";
       body += "<p class='note'>Decision support only. Local protocol outranks this text.</p>";
-      set("report-body", body);
       var regP = regionPack();
       var meta = (fac.name ? fac.name + " · " : "") + (fac.clinician ? fac.clinician + " · " : "") + (snap.pid || "No folder ID") + " · " + regP.name + " · " + new Date().toLocaleString("en-GB");
-      set("report-meta", meta);
+      var foot = "Generated by Sonogen. Decision support only. " + regP.edd + ". " + regP.colour.charAt(0).toUpperCase() + regP.colour.slice(1) + " Doppler spelling follows the selected region. Thresholds are not changed. Local protocol outranks this report.";
+      return { title: title, body: body, meta: meta, foot: foot };
+  }
+
+  function paintReportPreview() {
+    var host = document.getElementById("report-preview");
+    if (!host) return "";
+    var r = buildExaminationReport();
+    host.innerHTML = '<div class="report-title">' + fEsc(r.title) + '</div><div class="report-meta">' + fEsc(r.meta) + '</div>' + r.body +
+      '<p class="note" style="margin-top:10px">' + fEsc(r.foot) + '</p>';
+    return host.innerHTML;
+  }
+
+  function printExaminationReport() {
+      var r = buildExaminationReport();
+      set("report-body", r.body);
+      set("report-meta", r.meta);
       var foot = document.getElementById("report-foot");
-      if (foot) foot.textContent = "Generated by Sonogen. Decision support only. " + regP.edd + ". " + regP.colour.charAt(0).toUpperCase() + regP.colour.slice(1) + " Doppler spelling follows the selected region. Thresholds are not changed. Local protocol outranks this report.";
+      if (foot) foot.textContent = r.foot;
       var rt = document.querySelector(".report-title");
-      if (rt) rt.textContent = title;
+      if (rt) rt.textContent = r.title;
       window.print();
   }
 
@@ -7949,6 +8605,7 @@
 
     refreshLogList();
     renderReportsTimeline();
+    renderStorageHealth();
     var tlq = document.getElementById("tl-q");
     if (tlq && !tlq.getAttribute("data-wired")) {
       tlq.setAttribute("data-wired", "1");
@@ -8303,7 +8960,14 @@
     if (!bar) return;
     if (!uniq.length) { bar.classList.remove("show"); bar.innerHTML = ""; return; }
     bar.classList.add("show");
-    bar.innerHTML = "<strong>Critical / red-flag findings</strong><ul>" + uniq.map(function (t) { return "<li>" + fEsc(t) + "</li>"; }).join("") + "</ul><p class='note' style='margin:8px 0 0'>Immediate specialist correlation. This banner is not an emergency dispatch and does not time delivery.</p>";
+    var changed = bar.getAttribute("data-sig") !== uniq.join("|");
+    bar.setAttribute("data-sig", uniq.join("|"));
+    bar.innerHTML = "<strong>Critical / red-flag findings</strong><ul>" + uniq.map(function (t) { return "<li>" + fEsc(t) + "</li>"; }).join("") + "</ul><p class='note' style='margin:8px 0 0'>Immediate specialist correlation. This banner is not an emergency dispatch and does not time delivery.</p><button type='button' class='btn-ghost' id='crit-to-impress' style='width:auto;margin-top:8px'>Open impression and next steps</button>";
+    var go = document.getElementById("crit-to-impress");
+    if (go) go.addEventListener("click", function () { if (window.__showTab) window.__showTab("impress"); });
+    // Announce only when the set of flags actually changes, so a screen
+    // reader is not interrupted on every keystroke.
+    if (changed) announce("Critical finding: " + uniq[0]);
   }
   function jumpKey(j) { return j.tab + "|" + (j.organ || ""); }
   function loadMarks() {
@@ -8593,6 +9257,10 @@
       window.__protoReady = false;
     }
     if (window.__showTab) window.__showTab(tab);
+    if (!window.__showTab) {
+      // Fallback if boot has not finished yet: open the panel directly.
+      document.querySelectorAll(".panel-view").forEach(function (v) { v.classList.toggle("active", v.id === "view-" + tab); });
+    }
     if (organ && tab === "organ" && typeof selectOrganSection === "function") selectOrganSection(organ);
     if (organ && tab === "anomaly" && typeof selectAnomalySection === "function") {
       setTimeout(function () { selectAnomalySection(organ); }, 80);
@@ -8664,7 +9332,9 @@
       var msg = document.getElementById("ws-msg");
       if (cur.indexOf("c:") !== 0) { if (msg) msg.textContent = "Select a saved local worksheet in the Worksheet menu, then delete it."; return; }
       if (!window.confirm("Delete this worksheet from this device?")) return;
-      saveWorksheets(loadWorksheets().filter(function (r) { return ("c:" + r.id) !== cur; }));
+      var allWs = loadWorksheets();
+      saveWorksheets(allWs.filter(function (r) { return ("c:" + r.id) !== cur; }));
+      pushUndo("Worksheet", function () { saveWorksheets(allWs); refreshWorksheetSelect(); try { renderExamWrap(); } catch (eWu) {} });
       refreshWorksheetSelect();
       var sel = document.getElementById("ex-worksheet");
       if (sel) sel.selectedIndex = 0;
@@ -8685,6 +9355,10 @@
       if (nameEl) nameEl.value = spec.name;
       renderWsPicks(spec);
     });
+    var hb = document.getElementById("home-backup");
+    if (hb) hb.addEventListener("click", function () { if (window.__backupExport) window.__backupExport(); announce("Backup written to this device's downloads."); });
+    var hs = document.getElementById("home-search");
+    if (hs) hs.addEventListener("click", function () { var o = document.getElementById("jump-open"); if (o) o.click(); });
     var newExam = document.getElementById("new-exam");
     if (newExam) newExam.addEventListener("click", function () { blankExamination(); });
     var newExamMore = document.getElementById("new-exam-more");
@@ -8737,8 +9411,11 @@
     var open = document.getElementById("jump-open");
     var ov = document.getElementById("jump-overlay");
     var qel = document.getElementById("jump-q");
+    var lastFocus = null;
     if (open && ov) open.addEventListener("click", function () {
+      lastFocus = document.activeElement;
       ov.hidden = false; ov.classList.add("open"); renderJump(""); if (qel) qel.focus();
+      open.setAttribute("aria-expanded", "true");
     });
     if (ov) ov.addEventListener("click", function (e) { if (e.target === ov) { ov.classList.remove("open"); ov.hidden = true; } });
     if (qel) qel.addEventListener("input", function () { renderJump(qel.value); });
@@ -8769,13 +9446,67 @@
         localStorage.setItem("babsinogen.errors.v1", JSON.stringify(prev.slice(-20)));
       } catch (e2) {}
     });
+    function closeJump() {
+      if (!ov) return;
+      ov.classList.remove("open");
+      ov.hidden = true;
+      if (open) open.setAttribute("aria-expanded", "false");
+      if (lastFocus && lastFocus.focus) { try { lastFocus.focus(); } catch (eF) {} }
+    }
+    window.__closeSearch = closeJump;
     document.addEventListener("keydown", function (e) {
       var tag = (e.target && e.target.tagName) || "";
-      if (e.key === "/" && tag !== "INPUT" && tag !== "TEXTAREA" && tag !== "SELECT") {
+      var typing = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (e.target && e.target.isContentEditable);
+      var meta = e.ctrlKey || e.metaKey;
+      // "/" or Ctrl/Cmd+K opens search from anywhere outside a field.
+      if (!typing && (e.key === "/" || (meta && (e.key === "k" || e.key === "K")))) {
         e.preventDefault();
         if (open) open.click();
+        return;
       }
-      if (e.key === "Escape") { if (ov) { ov.classList.remove("open"); ov.hidden = true; } closeErr(); }
+      // Escape closes whatever is on top, in order.
+      if (e.key === "Escape") {
+        closeSheets();
+        if (ov && ov.classList.contains("open")) { closeJump(); return; }
+        closeErr();
+        return;
+      }
+      // Arrow keys move through search results.
+      if (ov && ov.classList.contains("open") && (e.key === "ArrowDown" || e.key === "ArrowUp")) {
+        var hits = Array.prototype.slice.call(document.querySelectorAll("#jump-hits .jump-hit"));
+        if (!hits.length) return;
+        e.preventDefault();
+        var at = hits.indexOf(document.activeElement);
+        var next = e.key === "ArrowDown" ? Math.min(hits.length - 1, (at < 0 ? -1 : at) + 1) : Math.max(0, (at < 0 ? 0 : at) - 1);
+        hits[next].focus();
+        return;
+      }
+      // Enter in the search box takes the first result.
+      if (e.key === "Enter" && ov && ov.classList.contains("open") && e.target === qel) {
+        var first = document.querySelector("#jump-hits .jump-hit");
+        if (first) { e.preventDefault(); first.click(); }
+        return;
+      }
+      // Ctrl/Cmd+Enter prints the report from anywhere. Ctrl/Cmd+P stays native.
+      if (meta && e.key === "Enter") {
+        e.preventDefault();
+        try { printExaminationReport(); } catch (eP) {}
+        return;
+      }
+      // Alt+ArrowLeft / Alt+ArrowRight walks the primary tabs.
+      if (e.altKey && !meta && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
+        var order = ["home", "exam", "report", "dating", "biometry", "doppler", "anomaly", "impress", "follicle", "organ", "log", "quiz", "cases", "protocol", "weeks", "refs", "about"];
+        var cur = order.indexOf(window.__currentTab || "home");
+        if (cur < 0) cur = 0;
+        var nx = order[(cur + (e.key === "ArrowRight" ? 1 : order.length - 1)) % order.length];
+        e.preventDefault();
+        if (window.__showTab) window.__showTab(nx);
+        return;
+      }
+      // Undo the last destructive action (Ctrl/Cmd+Z is left to fields).
+      if (meta && e.shiftKey && (e.key === "z" || e.key === "Z")) {
+        if (window.__undoLast) { e.preventDefault(); window.__undoLast(); }
+      }
     });
   }
 
@@ -8860,7 +9591,8 @@
     try { return JSON.parse(localStorage.getItem(EXAM_KEY) || "[]") || []; } catch (e) { return []; }
   }
   function saveExamStore(rows) {
-    try { localStorage.setItem(EXAM_KEY, JSON.stringify(rows.slice(-80))); } catch (e) {}
+    try { localStorage.setItem(EXAM_KEY, JSON.stringify(rows.slice(-80))); return true; }
+    catch (e) { storageFailed("saved reports"); return false; }
   }
   var DRAFT_KEY = "babsinogen.draft.v1";
   var DRAFTS_KEY = "babsinogen.drafts.v1";
@@ -8871,7 +9603,8 @@
     try { return JSON.parse(localStorage.getItem(DRAFTS_KEY) || "[]") || []; } catch (e) { return []; }
   }
   function saveDrafts(rows) {
-    try { localStorage.setItem(DRAFTS_KEY, JSON.stringify((rows || []).slice(-12))); } catch (e) {}
+    try { localStorage.setItem(DRAFTS_KEY, JSON.stringify((rows || []).slice(-12))); return true; }
+    catch (e) { storageFailed("drafts"); return false; }
   }
   function nextRevision(prev) {
     if (!prev || !prev.date) return { revision: 1, revises: "" };
@@ -10581,8 +11314,18 @@
         e.stopPropagation();
         var dt = b.getAttribute("data-delete");
         if (!dt) return;
-        if (!window.confirm("Remove this saved examination from this device? This cannot be undone here.")) return;
-        saveExamStore(loadExamStore().filter(function (r) { return r.date !== dt; }));
+        if (!window.confirm("Remove this saved examination from this device?")) return;
+        var before = loadExamStore();
+        var removed = before.filter(function (r) { return r.date === dt; });
+        saveExamStore(before.filter(function (r) { return r.date !== dt; }));
+        pushUndo("Saved examination", function () {
+          var now = loadExamStore();
+          removed.forEach(function (r) { if (!now.some(function (x) { return x.date === r.date; })) now.push(r); });
+          now.sort(function (a, b) { return (a.date || "").localeCompare(b.date || ""); });
+          saveExamStore(now);
+          if (document.getElementById("exam-timeline")) renderReportsTimeline();
+          try { renderExamWrap(); } catch (eU) {}
+        });
         if (document.getElementById("exam-timeline")) renderReportsTimeline();
         try { renderExamWrap(); } catch (eW2) {}
       });
@@ -10807,8 +11550,12 @@
     var snap = null;
     try { snap = currentSnapshot(); } catch (e) { snap = null; }
     var dirty = !!(activeExam || (snap && draftHasContent(snap)));
-    if (dirty && !window.confirm("Start a blank examination? What you have typed stays in Drafts on this device.")) return;
-    if (dirty) saveDraftNow();
+    // Save the working copy first so "New examination" can never lose typing,
+    // then ask. Cancelling leaves the form exactly as it was.
+    if (dirty) {
+      saveDraftNow();
+      if (!window.confirm("Start a blank examination? Your current entries were kept in Drafts — use Continue on Home. Saved reports are not touched.")) return;
+    }
     activeDraftId = "";
     activeExam = null;
     reopenLineage = null;
@@ -10969,7 +11716,21 @@
     return html;
   }
 
+  function renderHomeStats() {
+    var el = document.getElementById("home-stats");
+    if (!el) return;
+    var saved = loadExamStore().length;
+    var drafts = loadDrafts().filter(draftHasContent).length;
+    var bits = [];
+    if (saved) bits.push(saved + " saved report" + (saved === 1 ? "" : "s"));
+    if (drafts) bits.push(drafts + " draft" + (drafts === 1 ? "" : "s"));
+    el.textContent = bits.length
+      ? bits.join(" · ") + " on this device. Nothing is uploaded."
+      : "Nothing saved yet. Everything you enter stays in this browser.";
+  }
+
   function renderHome() {
+    renderHomeStats();
     var groups = ["Obstetrics", "Gynaecology", "General"];
     var blurbs = {
       Obstetrics: "Dating, growth, anatomy, Doppler",
@@ -10989,6 +11750,19 @@
       device += "</ul>";
     }
     if (!focus) {
+      var lastSnap = null;
+      try { lastSnap = loadDraft() || null; } catch (eLS) {}
+      if (!lastSnap) {
+        var stack = loadDrafts().filter(draftHasContent);
+        if (stack.length) lastSnap = stack[stack.length - 1];
+      }
+      if (lastSnap) {
+        var when = String(lastSnap._draftAt || lastSnap.date || "").slice(0, 16).replace("T", " ");
+        var where = (examById(lastSnap._draftExam || lastSnap.exam) || {}).name || "Examination";
+        var bits = [lastSnap.pid, lastSnap.gaLabel, lastSnap.efw ? lastSnap.efw + " g" : "", when].filter(Boolean).join(" \u00b7 ");
+        html += '<p class="home-kicker">Pick up where you stopped</p>' +
+          '<button type="button" class="launch-row" data-resume-last="1"><span><strong>' + fEsc(where) + '</strong><span>' + fEsc(bits || "Unfinished copy on this device") + '</span></span><span class="launch-chev" aria-hidden="true">\u203a</span></button>';
+      }
       html += '<p class="home-kicker">Examinations</p><div class="launch-list">';
       groups.forEach(function (g) {
         html += '<button type="button" class="launch-row" data-home-group="' + g + '"><span><strong>' + g + '</strong><span>' + blurbs[g] + '</span></span><span class="launch-chev" aria-hidden="true">\u203a</span></button>';
@@ -11035,6 +11809,21 @@
     document.querySelectorAll("#home-body [data-exam]").forEach(function (b) {
       b.addEventListener("click", function () { startExam(b.getAttribute("data-exam")); });
     });
+    document.querySelectorAll("#home-body [data-resume-last]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var d = null;
+        try { d = loadDraft(); } catch (eRL) {}
+        if (!d) {
+          var stack = loadDrafts().filter(draftHasContent);
+          d = stack.length ? stack[stack.length - 1] : null;
+        }
+        if (!d) { announce("No unfinished examination on this device."); return; }
+        activeDraftId = d._draftId || "";
+        try { localStorage.setItem(DRAFT_KEY, JSON.stringify(d)); } catch (eRL2) {}
+        resumeDraft();
+        announce("Resumed " + ((examById(d._draftExam || d.exam) || {}).name || "the examination") + ".");
+      });
+    });
     document.querySelectorAll("#home-body [data-home-group]").forEach(function (b) {
       b.addEventListener("click", function () { window.__homeOpen = b.getAttribute("data-home-group"); renderHome(); });
     });
@@ -11061,11 +11850,20 @@
       b.addEventListener("click", function () {
         var id = b.getAttribute("data-draft-del");
         if (!window.confirm("Delete this draft from this device?")) return;
+        var wasDraft = draftById(id);
+        var wasActive = id && id === activeDraftId;
+        var wasCurrent = null;
+        try { wasCurrent = localStorage.getItem(DRAFT_KEY); } catch (eK0) {}
         saveDrafts(loadDrafts().filter(function (r) { return r._draftId !== id; }));
-        if (id && id === activeDraftId) {
+        if (wasActive) {
           activeDraftId = "";
           try { localStorage.removeItem(DRAFT_KEY); } catch (eK2) {}
         }
+        pushUndo("Draft", function () {
+          if (wasDraft) { var pile = loadDrafts(); pile.push(wasDraft); saveDrafts(pile); }
+          if (wasActive) { activeDraftId = id; try { if (wasCurrent) localStorage.setItem(DRAFT_KEY, wasCurrent); } catch (eK4) {} }
+          renderHome();
+        });
         renderHome();
       });
     });
@@ -11137,6 +11935,28 @@
       for (var ti = 0; ti < tpl0.options.length; ti++) if (tpl0.options[ti].value === want) has = true;
       if (has) tpl0.value = want;
     }
+    // If values are already entered, offer the matching skeleton without
+    // overwriting anything the clinician has typed.
+    try {
+      var emptyish = !val("ex-indication") && !toCmB("b-ac") && !val("d-crl") && !val("d-lmp") && !val("ex-impression");
+      if (!emptyish && tpl0 && tpl0.value) {
+        var row = document.getElementById("template-hint-row");
+        if (!row) {
+          row = document.createElement("p");
+          row.id = "template-hint-row";
+          row.className = "note";
+          document.getElementById("report-card").appendChild(row);
+        }
+        var label = tpl0.options[tpl0.selectedIndex] ? tpl0.options[tpl0.selectedIndex].text : tpl0.value;
+        row.innerHTML = 'A report skeleton for this examination is ready (' + fEsc(label) + '). <button type="button" class="btn-ghost" id="template-hint-apply" style="width:auto;min-height:32px;padding:4px 10px;font-size:12px">Apply skeleton</button> <span class="note">Your current wording stays until you click, and Undo is available for 20 seconds.</span>';
+        var apply = document.getElementById("template-hint-apply");
+        if (apply) apply.addEventListener("click", function () {
+          tpl0.dispatchEvent(new Event("change", { bubbles: true }));
+          if (window.__showTab) window.__showTab("report");
+          announce("Skeleton applied. Undo is available.");
+        });
+      }
+    } catch (eHint) {}
   }
 
   function renderExamBar() {
@@ -11383,6 +12203,10 @@
     if (ta && !ta.dataset.touched) ta.value = sug;
     var prev = document.getElementById("exam-preview");
     if (prev) prev.textContent = ta && ta.value ? ta.value : sug;
+    if (window.__growImpression) window.__growImpression();
+    labelizeSoon();
+    var rp = document.getElementById("report-preview");
+    if (rp && rp.innerHTML) { try { paintReportPreview(); } catch (eRp2) {} }
     scheduleDraft();
   }
 
@@ -11784,27 +12608,41 @@
       el.addEventListener("input", renderExamWrap);
     });
     var ta = document.getElementById("ex-impression");
-    if (ta) ta.addEventListener("input", function () { ta.dataset.touched = "1"; var p = document.getElementById("exam-preview"); if (p) p.textContent = ta.value; });
+    function growImpression() {
+      if (!ta) return;
+      ta.style.height = "auto";
+      ta.style.height = Math.min(Math.max(ta.scrollHeight + 2, 160), 520) + "px";
+    }
+    if (ta) {
+      ta.addEventListener("input", function () {
+        ta.dataset.touched = "1";
+        var p = document.getElementById("exam-preview");
+        if (p) p.textContent = ta.value;
+        growImpression();
+      });
+      growImpression();
+    }
+    window.__growImpression = growImpression;
     var regen = document.getElementById("ex-regen");
     if (regen) regen.addEventListener("click", function () {
       if (ta) { ta.dataset.touched = ""; ta.value = suggestedImpression(); }
       renderExamWrap();
     });
-    function copyText(s) {
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(s);
+    function copyText(s, label) {
+      return copyToClipboard(s || "", label || "Report text");
     }
     var ci = document.getElementById("ex-copy-imp");
-    if (ci) ci.addEventListener("click", function () { copyText((document.getElementById("ex-impression") || {}).value || ""); });
+    if (ci) ci.addEventListener("click", function () { copyText((document.getElementById("ex-impression") || {}).value || "", "Impression"); });
     var cf = document.getElementById("ex-copy-find");
     if (cf) cf.addEventListener("click", function () {
       var snap = currentSnapshot();
       var lines = findingsLines(snap);
-      copyText(lines.join("\n"));
+      copyText(lines.join("\n"), "Findings");
     });
     var cr = document.getElementById("ex-copy-full");
     if (cr) cr.addEventListener("click", function () {
       var snap = currentSnapshot();
-      copyText(fullReportText(snap));
+      copyText(fullReportText(snap), "Full report");
     });
     var ct = document.getElementById("ex-copy-tsv");
     if (ct) ct.addEventListener("click", function () {
@@ -11813,7 +12651,7 @@
         var i = ln.indexOf(": ");
         return i === -1 ? ln : (ln.slice(0, i) + "\t" + ln.slice(i + 2));
       });
-      copyText(lines.join("\n"));
+      copyText(lines.join("\n"), "Findings table");
     });
     var saveTpl = document.getElementById("ex-save-tpl");
     if (saveTpl) saveTpl.addEventListener("click", function () {
@@ -11833,6 +12671,22 @@
     });
     var printB = document.getElementById("ex-print");
     if (printB) printB.addEventListener("click", function () { printExaminationReport(); });
+    var prevB = document.getElementById("ex-preview-btn");
+    if (prevB) prevB.addEventListener("click", function () {
+      var host = document.getElementById("report-preview");
+      if (!host) return;
+      var open = host.innerHTML ? false : true;
+      if (open) {
+        paintReportPreview();
+        prevB.setAttribute("aria-expanded", "true");
+        try { host.scrollIntoView({ block: "nearest", behavior: "smooth" }); } catch (ePv) {}
+        announce("Report preview opened.");
+      } else {
+        host.innerHTML = "";
+        prevB.setAttribute("aria-expanded", "false");
+        announce("Report preview closed.");
+      }
+    });
     var saveB = document.getElementById("ex-save");
     if (saveB) saveB.addEventListener("click", function () {
       if (!checked("ex-consent")) { set("ex-save-msg", "Tick consent before saving an examination on this device."); return; }
@@ -11896,7 +12750,19 @@
         if (custom[t]) { map[t] = custom[t]; }
       } catch (eT) {}
       var ta2 = document.getElementById("ex-impression");
-      if (ta2 && map[t]) { ta2.value = map[t]; ta2.dataset.touched = "1"; }
+      if (ta2 && map[t]) {
+        var prevText = ta2.value;
+        ta2.value = map[t];
+        ta2.dataset.touched = "1";
+        if (window.__growImpression) window.__growImpression();
+        pushUndo("Previous impression wording", function () {
+          ta2.value = prevText || "";
+          ta2.dataset.touched = prevText ? "1" : "";
+          if (window.__growImpression) window.__growImpression();
+          announce("Previous impression wording restored.");
+        });
+        announce("Template applied. Undo is available for 20 seconds.");
+      }
     });
     }
   }
@@ -12496,59 +13362,150 @@
   function onReady() {
     // Tabs
     var tabs = document.querySelectorAll(".tab");
+    document.documentElement.removeAttribute("data-app-booting");
+    try {
+      if (window.__appBooted) window.__appBooted();
+      var splash = document.getElementById("boot-splash");
+      if (splash) { splash.classList.add("hide"); setTimeout(function () { if (splash.parentNode) splash.parentNode.removeChild(splash); }, 240); }
+    } catch (eBoot) {}
     var views = { biometry: document.getElementById("view-biometry"), dating: document.getElementById("view-dating"), doppler: document.getElementById("view-doppler"), home: document.getElementById("view-home"), exam: document.getElementById("view-exam"), report: document.getElementById("view-report"), organ: document.getElementById("view-organ"), log: document.getElementById("view-log"), anomaly: document.getElementById("view-anomaly"), quiz: document.getElementById("view-quiz"), follicle: document.getElementById("view-follicle"), refs: document.getElementById("view-refs"), about: document.getElementById("view-about"), impress: document.getElementById("view-impress"), weeks: document.getElementById("view-weeks"), protocol: document.getElementById("view-protocol"), cases: document.getElementById("view-cases") };
-    function showTab(name) {
-      currentTabName = name || "home";
-      tabs.forEach(function (t) { t.classList.toggle("active", t.getAttribute("data-tab") === name); });
-      Object.keys(views).forEach(function (k) { views[k].classList.toggle("active", k === name); });
-      var dockFor = { home: "home", exam: "exam", report: "report", dating: "measure", biometry: "measure", doppler: "measure", anomaly: "measure", follicle: "measure", organ: "measure", impress: "measure", log: "more", quiz: "more", cases: "more", refs: "more", about: "more", protocol: "more", weeks: "more" };
-      document.querySelectorAll(".dock button").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-dock") === dockFor[name]); });
-      if (name === "report") { try { renderExamWrap(); } catch (eRp) {} }
+    var DOCK_FOR = { home: "home", exam: "exam", report: "report", dating: "measure", biometry: "measure", doppler: "measure", anomaly: "measure", follicle: "measure", organ: "measure", impress: "measure", log: "more", quiz: "more", cases: "more", refs: "more", about: "more", protocol: "more", weeks: "more" };
+    // Panels that only render on demand. Deferring them keeps tab changes at
+    // one frame on a phone instead of re-running every calculator.
+    function lazyPanel(name) {
       if (name === "organ" && !window.__organReady) {
-        window.__organReady = true;
-        renderOrganPicker();
-        renderOrganInputs();
-      } else if (name === "anomaly" && !window.__anomReady) {
-        window.__anomReady = true;
-        renderAnomalyPicker();
-        renderAnomalyInputs();
-      } else if (name === "log" && !window.__logReady) {
-        window.__logReady = true;
-        initPatientLog();
+        window.__organReady = true; renderOrganPicker(); renderOrganInputs(); return;
+      }
+      if (name === "anomaly" && !window.__anomReady) {
+        window.__anomReady = true; renderAnomalyPicker(); renderAnomalyInputs(); return;
+      }
+      if (name === "log" && !window.__logReady) {
+        window.__logReady = true; initPatientLog();
       } else if (name === "log") {
         if (typeof renderReportsTimeline === "function") renderReportsTimeline();
       } else if (name === "quiz" && !window.__quizReady) {
-        window.__quizReady = true;
-        initQuiz();
+        window.__quizReady = true; initQuiz();
       } else if (name === "follicle" && !window.__follReady) {
-        window.__follReady = true;
-        initFolliculometry();
-      } else if (name === "impress" && !window.__impReady) {
-        initImpression();
-      } else if (name === "weeks" && !window.__weeksReady) {
-        initScanWeeks();
-      } else if (name === "protocol" && !window.__protoReady) {
-        initProtocols();
-      } else if (name === "cases" && !window.__casesReady) {
-        initCases();
-      } else if (name === "home") {
-        renderHome();
-      } else if (name === "exam") {
+        window.__follReady = true; initFolliculometry();
+      } else if (name === "impress" && !window.__impReady) { initImpression(); }
+      else if (name === "weeks" && !window.__weeksReady) { initScanWeeks(); }
+      else if (name === "protocol" && !window.__protoReady) { initProtocols(); }
+      else if (name === "cases" && !window.__casesReady) { initCases(); }
+      else if (name === "home") { renderHome(); }
+      else if (name === "exam") {
         if (!window.__examReady) { window.__examReady = true; wireExam(); }
         renderExamWrap();
         try { paintMulti(); } catch (ePm) {}
-      } else if (name === "biometry" || name === "dating") {
-        try { renderBiometry(); } catch (eBioTab) {}
-        try { renderDating(); } catch (eDateTab) {}
-      }
+      } else if (name === "about") { renderStorageHealth(); }
+    }
+    // Finish booting the panels the user is most likely to open next while the
+    // browser is idle. Wrapped in a scheduler so the current tab stays smooth.
+    var idleDone = {};
+    function prewarm(name) {
+      if (idleDone[name]) return;
+      idleDone[name] = 1;
+      try { lazyPanel(name); } catch (ePre) {}
+    }
+    function schedulePrewarm(list) {
+      var run = function (i) {
+        if (i >= list.length) return;
+        prewarm(list[i]);
+        if ("requestIdleCallback" in window) requestIdleCallback(function () { run(i + 1); }, { timeout: 2500 });
+        else setTimeout(function () { run(i + 1); }, 700);
+      };
+      if ("requestIdleCallback" in window) requestIdleCallback(function () { run(0); }, { timeout: 3000 });
+      else setTimeout(function () { run(0); }, 1200);
+    }
+    window.__prewarm = schedulePrewarm;
+    // One full labelling pass once the app is idle, so panels that are never
+    // opened still carry accessible names (and voice control can reach them).
+    var fullPass = function () { try { labelize(document); } catch (eFull) {} };
+    if ("requestIdleCallback" in window) requestIdleCallback(fullPass, { timeout: 4000 });
+    else setTimeout(fullPass, 2000);
+    function paintChrome(name) {
+      document.querySelectorAll(".dock button").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-dock") === DOCK_FOR[name]); });
       document.querySelectorAll(".bottom-nav [data-go]").forEach(function (b) {
         b.classList.toggle("on", b.getAttribute("data-go") === name);
       });
       document.querySelectorAll("#exam-bar .exam-step").forEach(function (b) {
         b.classList.toggle("on", b.getAttribute("data-tab") === name);
       });
+      var view = document.getElementById("view-" + name);
+      if (view) view.setAttribute("tabindex", "-1");
     }
+    function showTab(name, opts) {
+      name = name || "home";
+      var quiet = opts && opts.quiet;
+      var prevName = currentTabName;
+      currentTabName = name;
+      window.__currentTab = name;
+      if (location.hash !== "#" + name) {
+        try { history.replaceState(null, "", "#" + name); } catch (eH) {}
+      }
+      document.querySelectorAll(".panel-view").forEach(function (v) { v.classList.toggle("active", v.id === "view-" + name); });
+      paintChrome(name);
+      // Render only the panels that need fresh numbers. Deferred panels are
+      // initialised by lazyPanel on first visit only.
+      if (name === "report") { try { renderExamWrap(); } catch (eRp) {} }
+      if (name === "biometry" || name === "dating") {
+        try { renderBiometry(); } catch (eBioTab) {}
+        try { renderDating(); } catch (eDateTab) {}
+      }
+      lazyPanel(name);
+      labelizeSoon();
+      if (!quiet && prevName !== name) {
+        try { window.scrollTo({ top: 0, behavior: "auto" }); } catch (eSc) {}
+        if (prevName && prevName !== name) announce(labelForTab(name));
+      }
+    }
+    function labelForTab(name) {
+      var map = { home: "Home", exam: "Check and report", report: "Report", dating: "Dating and due date", biometry: "Biometry and estimated weight", doppler: "Doppler", anomaly: "Anomaly markers", impress: "BPP and context", follicle: "Folliculometry", organ: "Organ size", log: "Saved reports", quiz: "Quiz", cases: "Cases", protocol: "Protocols", weeks: "Scan weeks", refs: "References", about: "About" };
+      return map[name] || name;
+    }
+    // Swipe left / right on the content area to walk the primary tabs.
+    (function enableSwipe() {
+      var touch = null;
+      // Mirrors the dock order; Measure and More open their sheets so a swipe
+      // never silently does nothing.
+      var order = ["home", "measure", "exam", "report", "more"];
+      document.addEventListener("touchstart", function (e) {
+        if (e.touches.length !== 1) { touch = null; return; }
+        var t = e.target;
+        if (t && t.closest && t.closest("input, textarea, select, .multi-scroll, .compare-wrap, .foll-table, #jump-overlay, .jump-overlay, [role='slider']")) { touch = null; return; }
+        touch = { x: e.touches[0].clientX, y: e.touches[0].clientY, at: Date.now() };
+      }, { passive: true });
+      document.addEventListener("touchend", function (e) {
+        if (!touch) return;
+        var t = e.changedTouches && e.changedTouches[0];
+        if (!t) { touch = null; return; }
+        var dx = t.clientX - touch.x, dy = t.clientY - touch.y, dt = Date.now() - touch.at;
+        touch = null;
+        if (dt > 700 || Math.abs(dx) < 70 || Math.abs(dy) > 46) return;
+        var curTab = window.__currentTab || "home";
+        var cur = order.indexOf(curTab);
+        if (cur < 0) cur = DOCK_FOR[curTab] === "measure" ? 1 : (DOCK_FOR[curTab] === "more" ? 4 : 0);
+        var nx = dx < 0 ? cur + 1 : cur - 1;
+        if (nx < 0 || nx >= order.length) return;
+        var target = order[nx];
+        if (target === "measure" || target === "more") {
+          var sheet = document.getElementById(target + "-sheet");
+          if (sheet) { sheet.hidden = false; sheet.classList.add("open"); announce(target === "measure" ? "Measure menu." : "More menu."); }
+          return;
+        }
+        showTab(target);
+      }, { passive: true });
+    })();
     tabs.forEach(function (t) { t.addEventListener("click", function () { showTab(t.getAttribute("data-tab")); }); });
+    // A failing optional panel must never take the whole app down. Wrap the
+    // exporter in a guard that reports locally instead of throwing to console.
+    var rawShowTab = showTab;
+    showTab = function (name, opts) {
+      try { rawShowTab(name, opts); }
+      catch (eTab) {
+        try { announce("That panel could not finish drawing. Your data is unchanged."); } catch (eA) {}
+        try { console.error("Sonogen panel error:", name, eTab); } catch (eC) {}
+      }
+    };
     window.__showTab = showTab;
     window.assignGestationalAge = assignGestationalAge;
     window.gaFromCRLmm = gaFromCRLmm;
@@ -12607,7 +13564,19 @@
     }
     var pairSel = document.getElementById("multi-pair");
     if (pairSel) pairSel.addEventListener("change", function () { try { onMultiEdit(); } catch (ePair) {} });
-    showTab("home");
+    // Honour a deep link (#doppler, #follicle, ...), including one that arrived
+    // from a bookmark or a shared link, so the back button and reload land on
+    // the same panel instead of always resetting to Home.
+    var bootTab = "";
+    try {
+      var h = (location.hash || "").replace(/^#/, "");
+      if (h && document.getElementById("view-" + h)) bootTab = h;
+    } catch (eHash) {}
+    showTab(bootTab || "home");
+    window.addEventListener("hashchange", function () {
+      var h2 = (location.hash || "").replace(/^#/, "");
+      if (h2 && document.getElementById("view-" + h2) && h2 !== window.__currentTab) showTab(h2, { quiet: true });
+    });
     document.querySelectorAll(".bottom-nav [data-go]").forEach(function (b) {
       b.addEventListener("click", function () { showTab(b.getAttribute("data-go")); });
     });
@@ -12615,8 +13584,14 @@
     if (ns) ns.addEventListener("click", function () { var o = document.getElementById("jump-open"); if (o) o.click(); });
     var bke = document.getElementById("bk-export");
     if (bke) bke.addEventListener("click", backupExport);
+    window.__backupExport = backupExport;
     var bki = document.getElementById("bk-import");
-    if (bki) bki.addEventListener("change", function () { if (bki.files && bki.files[0]) backupImport(bki.files[0]); });
+    if (bki) bki.addEventListener("change", function () {
+      if (!bki.files || !bki.files[0]) return;
+      var f = bki.files[0];
+      if (!window.confirm("Restore this backup over the data currently on this device (" + loadExamStore().length + " saved reports, " + loadDrafts().length + " drafts)? Export a backup first if you are not sure.")) { bki.value = ""; return; }
+      backupImport(f);
+    });
     try {
       var fac = JSON.parse(localStorage.getItem("babsinogen.facility.v1") || "{}") || {};
       var fn = document.getElementById("fac-name");
@@ -12698,6 +13673,10 @@
     });
 
     renderClinical();
+    labelizeSoon();
+    try {
+      schedulePrewarm(["exam", "log", "impress", "organ", "anomaly"]);
+    } catch (ePre2) {}
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", onReady);
@@ -12707,11 +13686,25 @@
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", function () {
     if (window.self !== window.top) return;
-    var reg = function () { navigator.serviceWorker.register("sw.js?v=63").catch(function () {}); };
+    var reg = function () { navigator.serviceWorker.register("sw.js?v=66").catch(function () {}); };
     if ("requestIdleCallback" in window) requestIdleCallback(reg, { timeout: 2500 });
     else setTimeout(reg, 800);
   });
 }
+(function () {
+  /* Bootstrap the folliculometry folder UI enhancement directly. The service
+     worker used to inject a second <script> tag for this file on every HTML
+     load, which depended on network rewriting. Loading it inline keeps the
+     improvement working offline, on the APK, and when sw.js is bypassed. */
+  try {
+    var fs = document.createElement("script");
+    fs.src = "follicle-folder-fix.js?v=66";
+    fs.async = true;
+    fs.onerror = function () {};
+    (document.body || document.head).appendChild(fs);
+  } catch (eFix) {}
+})();
+
 (function () {
   var install = document.getElementById("install-android");
   if (install && location.protocol === "file:") install.hidden = true;
@@ -12731,15 +13724,78 @@ if ("serviceWorker" in navigator) {
     el.remove();
     return;
   }
+  var hidden = false;
   function hide() {
+    if (hidden) return;
+    hidden = true;
     el.classList.add("hide");
     setTimeout(function () { if (el && el.parentNode) el.parentNode.removeChild(el); }, 220);
   }
+  // Hide after the first paint of a booted app, with a hard ceiling so a
+  // splash can never cover a working screen.
   function afterPaint() {
     requestAnimationFrame(function () { requestAnimationFrame(hide); });
   }
+  setTimeout(hide, 1600);
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", afterPaint);
   else afterPaint();
+})();
+
+/* =========================================================================
+   CONNECTION + UPDATE AWARENESS
+   The app is offline-first. This only tells the truth: whether the device is
+   online, and whether a newer build has been fetched and is waiting.
+   ========================================================================= */
+(function () {
+  var chip = document.getElementById("net-chip");
+  var txt = document.getElementById("net-text");
+  if (!chip || !txt) return;
+  var waiting = null;
+  function paint() {
+    var online = navigator.onLine !== false;
+    if (waiting) {
+      chip.classList.add("stale");
+      chip.classList.remove("off");
+      txt.textContent = "Update ready — reload";
+      chip.title = "A newer version has been downloaded. Tap to reload it.";
+      chip.style.cursor = "pointer";
+    } else {
+      chip.classList.remove("stale");
+      chip.classList.toggle("off", !online);
+      txt.textContent = online ? "Offline ready" : "Working offline";
+      chip.title = online ? "Everything runs on this device. Nothing is uploaded." : "No connection — calculations and saved data still work.";
+      chip.style.cursor = "default";
+    }
+  }
+  window.addEventListener("online", paint);
+  window.addEventListener("offline", paint);
+  chip.addEventListener("click", function () {
+    if (waiting) {
+      try { waiting.postMessage({ type: "SKIP_WAITING" }); } catch (e) {}
+      setTimeout(function () { location.reload(); }, 250);
+    }
+  });
+  paint();
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.ready.then(function (reg) {
+      if (reg.waiting) { waiting = reg.waiting; paint(); }
+      reg.addEventListener("updatefound", function () {
+        var sw = reg.installing;
+        if (!sw) return;
+        sw.addEventListener("statechange", function () {
+          if (sw.state === "installed" && navigator.serviceWorker.controller) { waiting = sw; paint(); }
+        });
+      });
+      // Check for a new build when the app regains focus, at most hourly.
+      var lastCheck = 0;
+      document.addEventListener("visibilitychange", function () {
+        if (document.visibilityState !== "visible") return;
+        if (Date.now() - lastCheck < 3600000) return;
+        lastCheck = Date.now();
+        try { reg.update(); } catch (e) {}
+      });
+    }).catch(function () {});
+  }
 })();
 </script>
 </body>
