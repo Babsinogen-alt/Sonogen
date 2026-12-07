@@ -1,66 +1,80 @@
-const CACHE_NAME = "babsinogen-v65";
-const ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./logo-mark.png", "./favicon.svg", "./apple-touch.png", "./follicle-folder-fix.js"];
-
-function injectFolderFix(html) {
-  if (html.indexOf("follicle-folder-fix.js") !== -1) return html;
-  var tag = '<script src="follicle-folder-fix.js?v=65"></script>';
-  if (html.indexOf("</body>") !== -1) return html.replace("</body>", tag + "\n</body>");
-  return html + tag;
-}
-
-function wantsFresh(request) {
-  var url = new URL(request.url);
-  if (request.mode === "navigate") return true;
-  return url.pathname.endsWith("/") || url.pathname.endsWith(".html") || url.pathname.endsWith("/sw.js");
-}
+/* Sonogen service worker — offline-first, always-fresh HTML.
+   Bump CACHE_NAME on every release; the page shows an "Update ready" chip
+   when a new worker is waiting, and posts SKIP_WAITING to activate it. */
+const CACHE_NAME = "babsinogen-v66";
+const ASSETS = [
+  "./",
+  "./index.html",
+  "./manifest.json",
+  "./icon-192.png",
+  "./icon-512.png",
+  "./icon-maskable-512.png",
+  "./logo-mark.png",
+  "./favicon.svg",
+  "./apple-touch.png",
+  "./follicle-folder-fix.js"
+];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)).catch(() => {})
+    caches.open(CACHE_NAME)
+      .then((cache) => cache.addAll(ASSETS).catch(() => {}))
   );
-  self.skipWaiting();
 });
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-    )
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
 
+self.addEventListener("message", (event) => {
+  if (event.data && event.data.type === "SKIP_WAITING") self.skipWaiting();
+});
+
+function isHtmlRequest(request, url) {
+  return request.mode === "navigate" ||
+    url.pathname.endsWith("/") ||
+    url.pathname.endsWith(".html") ||
+    url.pathname.endsWith("/sw.js");
+}
+
 self.addEventListener("fetch", (event) => {
-  if (event.request.method !== "GET") return;
-  if (wantsFresh(event.request)) {
+  const request = event.request;
+  if (request.method !== "GET") return;
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return;
+
+  // Network-first for the shell so a new release is picked up immediately,
+  // falling back to the cached copy when the device is offline.
+  if (isHtmlRequest(request, url)) {
     event.respondWith(
-      fetch(event.request).then((response) => {
-        var ct = response.headers.get("content-type") || "";
-        if (ct.indexOf("text/html") !== -1) {
-          return response.text().then(function (html) {
-            var fixed = injectFolderFix(html);
-            var headers = new Headers(response.headers);
-            headers.set("content-type", "text/html; charset=utf-8");
-            var out = new Response(fixed, { status: response.status, statusText: response.statusText, headers: headers });
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, out.clone()));
-            return out;
-          });
-        }
-        var copy = response.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-        return response;
-      }).catch(() => caches.match(event.request))
+      fetch(request)
+        .then((response) => {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(request, copy)).catch(() => {});
+          return response;
+        })
+        .catch(() => caches.match(request).then((hit) => hit || caches.match("./index.html")))
     );
     return;
   }
+
+  // Cache-first for static assets, refreshed in the background.
   event.respondWith(
-    caches.match(event.request).then((cached) => {
-      if (cached) return cached;
-      return fetch(event.request).then((response) => {
-        var copy = response.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-        return response;
-      }).catch(() => cached);
+    caches.match(request).then((cached) => {
+      const network = fetch(request)
+        .then((response) => {
+          if (response && response.status === 200) {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy)).catch(() => {});
+          }
+          return response;
+        })
+        .catch(() => cached);
+      return cached || network;
     })
   );
 });
