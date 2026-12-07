@@ -255,6 +255,38 @@
   .field .suffix { font-size: 11.5px; color: var(--muted); font-family: var(--mono); white-space: nowrap; }
   .field select { -webkit-appearance: none; appearance: none; cursor: pointer; }
   .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0 10px; }
+  .th-opt { font-weight: 400; opacity: 0.7; letter-spacing: 0; text-transform: none; }
+  .f-tag {
+    display: inline-block; font-family: var(--mono); font-size: 9.5px; letter-spacing: .04em;
+    text-transform: uppercase; padding: 2px 6px; border-radius: 99px; border: 1px solid var(--line);
+    color: var(--muted); vertical-align: middle;
+  }
+  .f-tag.ok { color: var(--accent2); border-color: var(--accent2); }
+  .f-tag.warn { color: var(--signal); border-color: var(--signal); }
+  .twin-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+  .f-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+  .f-chip {
+    background: var(--panel2); border: 1px solid var(--line); color: var(--paper);
+    font-family: var(--mono); font-size: 10.5px; letter-spacing: .03em; text-transform: uppercase;
+    padding: 7px 11px; border-radius: 99px; min-height: 34px;
+    transition: border-color var(--motion-fast) var(--ease), color var(--motion-fast) var(--ease);
+  }
+  .f-chip:hover, .f-chip:focus-visible { border-color: var(--accent); color: var(--accent); }
+  .f-chart svg { display: block; border-radius: 12px; }
+  #f-print-area { display: none; }
+  @media print {
+    /* Folliculometry print: the normal print path hides .app and shows
+       #report-view; both are suppressed here so only the series prints. */
+    .printing-foll #report-view { display: none !important; }
+    .printing-foll #f-print-area { display: block !important; max-width: 720px; margin: 0 auto; }
+    .printing-foll #f-print-area, .printing-foll #f-print-area * { color: #111 !important; background: transparent !important; }
+    .printing-foll #f-print-area h2 { font-size: 18px; font-weight: 700; margin: 0 0 12px; }
+    .printing-foll #f-print-area .card { box-shadow: none; border: 0; padding: 0 0 12px; page-break-inside: avoid; }
+    .printing-foll #f-print-area .card-title { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; border-bottom: 1px solid #ccc; padding-bottom: 4px; }
+    .printing-foll #f-print-area .log-entry-actions { display: none !important; }
+    .printing-foll #f-print-area svg { max-width: 100%; }
+  }
   .hairline { border-top: 1px solid var(--line); margin: 16px 0; padding-top: 16px; }
 
   .chips { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -1517,7 +1549,11 @@
                 <div class="field"><label>Patient name</label><div class="row"><input id="f-name" type="text" maxlength="80" placeholder="Full name" autocomplete="name"></div></div>
                 <div class="field"><label>Clinic / hospital number</label><div class="row"><input id="f-mrn" type="text" maxlength="32" placeholder="folder number" autocomplete="off"></div></div>
               </div>
-              <div class="field"><label>Folder note (optional)</label><div class="row"><input id="f-pnote" type="text" maxlength="80" placeholder="e.g. IUI cycle 2"></div></div>
+              <div class="grid2">
+                <div class="field"><label>Folder note (optional)</label><div class="row"><input id="f-pnote" type="text" maxlength="80" placeholder="e.g. IUI cycle 2"></div></div>
+                <div class="field"><label>Age (for ovarian reserve framing)</label><div class="row"><input id="f-age" type="number" inputMode="numeric" min="10" max="60" placeholder="years"></div></div>
+              </div>
+              <p class="note" style="margin-top:0;">Age is used only to withhold polycystic-ovary-morphology thresholds in adolescents (under 20, PCOS Guideline 2023). It is stored in this folder on this device.</p>
               <div class="btn-row">
                 <button type="button" class="btn-ghost" id="f-close-patient">Close folder</button>
                 <button type="button" class="btn-danger" id="f-delete-patient" style="width:auto;">Delete this patient</button>
@@ -1529,7 +1565,7 @@
         <div id="f-workspace" style="display:none">
         <div class="card">
           <div class="card-title">Cycle Context</div>
-          <p class="subhead">Interpretation is trend-based and cycle-aware. Cycle length is not assumed to be 28 days. Expected ovulation is modelled as cycle length minus luteal length (default 14 days, typical range 12–16).</p>
+          <p class="subhead">Interpretation is trend-based and cycle-aware. Cycle length is not assumed to be 28 days. Expected ovulation is modelled as cycle length minus luteal length (default 14 days, typical range 12–16), or as trigger date + ~36–40 hours when a trigger is recorded.</p>
           <div class="field">
             <label>Cycle type</label>
             <div class="row">
@@ -1568,7 +1604,7 @@
           <div class="card-title">Add / Edit Scan</div>
           <div class="field"><label>Scan date</label><div class="row"><input id="f-scan-date" type="date"></div></div>
           <div class="grid2">
-            <div class="field"><label>Cycle day (auto from day 1; editable)</label><div class="row"><input id="f-cd" type="number" inputMode="numeric" min="1" max="90" placeholder="—"></div></div>
+            <div class="field"><label>Cycle day (auto from day 1; editable 1–90)</label><div class="row"><input id="f-cd" type="number" inputMode="numeric" min="1" max="90" placeholder="—"></div></div>
             <div class="field">
               <label>Approach</label>
               <div class="row">
@@ -1581,18 +1617,48 @@
             </div>
           </div>
 
+          <p class="note" id="f-date-live" aria-live="polite" style="margin:0 0 8px;"></p>
+
           <div class="hairline">
             <div class="card-title" style="margin-bottom:8px;">Follicles (mean diameter)</div>
-            <p class="note" style="margin-top:0;">Enter 2 or 3 orthogonal diameters in mm. Mean = (d1+d2)/2 or (d1+d2+d3)/3. Track follicles ≥10 mm closely; smaller cohort follicles may be summarised.</p>
+            <p class="note" style="margin-top:0;">Measure <strong>two orthogonal diameters</strong> in the same plane and enter both. The mean is (d1 + d2) ÷ 2. A third diameter is optional and is most useful for follicles ≥15 mm (mean of three). One diameter alone is recorded honestly as a single diameter — it is not a mean. Track follicles ≥10 mm closely; smaller cohort follicles can be summarised.</p>
             <table class="foll-table" id="f-foll-table">
               <thead>
-                <tr><th>Ovary</th><th>d1</th><th>d2</th><th>d3</th><th></th></tr>
+                <tr><th>Ovary</th><th>d1</th><th>d2</th><th>d3 <span class="th-opt">≥15 mm</span></th><th><span class="sr-only">Remove</span></th></tr>
               </thead>
               <tbody id="f-foll-body"></tbody>
             </table>
             <div class="btn-row">
               <button type="button" class="btn-ghost" id="f-add-foll">Add follicle</button>
+              <span class="note" id="f-foll-live" aria-live="polite" style="margin:0;align-self:center;"></span>
             </div>
+          </div>
+
+          <div class="hairline">
+            <div class="card-title" style="margin-bottom:8px;">Ovaries — volume and antral count <span class="chip">optional</span></div>
+            <p class="note" style="margin-top:0;">Volume = length × width × height × 0.523 (mL). Antral count = follicles 2–9 mm in that ovary (FNPO). Adult transvaginal PCOM thresholds: <strong>FNPO ≥20</strong> or <strong>volume ≥10 mL</strong> in either ovary (International PCOS Guideline 2023; Rotterdam 2003 used ≥12). Counts are best in the early follicular phase, and are not applied in adolescents.</p>
+            <table class="foll-table" id="f-ov-table">
+              <thead>
+                <tr><th>Ovary</th><th>Length</th><th>Width</th><th>Height</th><th>FNPO</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Right</td>
+                  <td><input class="ov-l" data-side="right" type="number" inputMode="decimal" step="0.1" placeholder="mm" aria-label="Right ovary length in mm"></td>
+                  <td><input class="ov-w" data-side="right" type="number" inputMode="decimal" step="0.1" placeholder="mm" aria-label="Right ovary width in mm"></td>
+                  <td><input class="ov-h" data-side="right" type="number" inputMode="decimal" step="0.1" placeholder="mm" aria-label="Right ovary height in mm"></td>
+                  <td><input class="ov-afc" data-side="right" type="number" inputMode="numeric" step="1" min="0" max="60" placeholder="n" aria-label="Right antral follicle count 2 to 9 mm"></td>
+                </tr>
+                <tr>
+                  <td>Left</td>
+                  <td><input class="ov-l" data-side="left" type="number" inputMode="decimal" step="0.1" placeholder="mm" aria-label="Left ovary length in mm"></td>
+                  <td><input class="ov-w" data-side="left" type="number" inputMode="decimal" step="0.1" placeholder="mm" aria-label="Left ovary width in mm"></td>
+                  <td><input class="ov-h" data-side="left" type="number" inputMode="decimal" step="0.1" placeholder="mm" aria-label="Left ovary height in mm"></td>
+                  <td><input class="ov-afc" data-side="left" type="number" inputMode="numeric" step="1" min="0" max="60" placeholder="n" aria-label="Left antral follicle count 2 to 9 mm"></td>
+                </tr>
+              </tbody>
+            </table>
+            <p class="note" id="f-ov-live" aria-live="polite"></p>
           </div>
 
           <div class="hairline">
@@ -1680,9 +1746,10 @@
 
           <div class="hairline" id="f-quick-wrap">
             <div class="card-title" style="margin-bottom:8px;">Faster entry</div>
-            <p class="note" style="margin-top:0;">Adds one row using the largest single diameter you measured (not the three-axis mean). Use it for a fast series, then edit the row if you want the mean and the other signs.</p>
-            <div class="grid2">
-              <div class="field"><label>Largest follicle diameter</label><div class="row"><input id="f-max-d" type="number" inputMode="decimal" step="0.1" min="1" max="99" placeholder="e.g. 18.5"><span class="suffix">mm</span></div></div>
+            <p class="note" style="margin-top:0;">Adds one leading follicle using the diameters you measured. Enter <strong>two</strong> orthogonal diameters to store a true mean; one diameter is kept as a single diameter and labelled as such. Fill the other signs later with Edit if you want the full interpretation.</p>
+            <div class="grid3">
+              <div class="field"><label>d1</label><div class="row"><input id="f-max-d" type="number" inputMode="decimal" step="0.1" min="1" max="99" placeholder="e.g. 18.5"><span class="suffix">mm</span></div></div>
+              <div class="field"><label>d2</label><div class="row"><input id="f-max-d2" type="number" inputMode="decimal" step="0.1" min="1" max="99" placeholder="optional"><span class="suffix">mm</span></div></div>
               <div class="field"><label>Ovary</label><div class="row"><select id="f-max-side"><option value="right">Right</option><option value="left">Left</option></select></div></div>
             </div>
             <div class="field"><label>Endometrial thickness (optional)</label><div class="row"><input id="f-max-em" type="number" inputMode="decimal" step="0.1" placeholder="e.g. 8.5"><span class="suffix">mm</span></div></div>
@@ -1716,26 +1783,31 @@
         <div class="card" id="f-chart-card"></div>
         <div class="card" id="f-scan-report-card"></div>
         <div class="card" id="f-trend-card"></div>
+        <div class="card" id="f-next-card"></div>
         <div class="card" id="f-final-card"></div>
         <div class="card">
           <div class="card-title">Interpretation rules (ranges, not single cut-offs)</div>
-          <p class="note" style="margin-top:0;">Follicle size at ovulation varies between people and cycles. Size alone does not prove ovulation. Labels below are decision-support categories for structured reporting.</p>
+          <p class="note" style="margin-top:0;">Follicle size at ovulation varies between women and between cycles. Size alone does not prove ovulation, and an ultrasound call never proves oocyte release. These are decision-support categories for structured reporting.</p>
           <table class="ref rules-table">
-            <thead><tr><th>Label</th><th>Typical ultrasound pattern</th></tr></thead>
+            <thead><tr><th>Label</th><th>How it is reached</th></tr></thead>
             <tbody>
-              <tr><td>Baseline</td><td>Early cycle (often CD 2–5): cohort usually &lt;10 mm; endometrium thin / menstrual.</td></tr>
-              <tr><td>Developing follicle</td><td>Growing cohort; no clearly leading follicle, or leader still &lt;10 mm.</td></tr>
-              <tr><td>Dominant follicle</td><td>Leading follicle about 10–16 mm and clearly ahead of the cohort.</td></tr>
-              <tr><td>Pre-ovulatory</td><td>Natural cycles: leading mean diameter often ~18–25 mm with a smooth wall; endometrium commonly trilaminar and often ≥7–8 mm (range, not a hard cut-off). Stimulated cycles: trigger size is protocol-dependent, often ~16–22 mm.</td></tr>
-              <tr><td>Peri-ovulatory</td><td>Mature-range follicle plus crenation or internal echoes without definite collapse.</td></tr>
-              <tr><td>Probable ovulation</td><td>Two independent signs (collapse or ≥30% size drop, crenation, new internal echoes, new POD fluid, corpus luteum, trilaminar→secretory shift).</td></tr>
-              <tr><td>Consistent with ovulation</td><td>Three or more signs, preferably including follicular collapse or a typical corpus luteum.</td></tr>
-              <tr><td>Luteal phase</td><td>Corpus luteum ± secretory endometrium after the expected ovulatory window.</td></tr>
-              <tr><td>Possible LUFS / unruptured</td><td>Persistent mature-range follicle past the expected window, without collapse, sometimes with luteinised wall or secretory endometrium.</td></tr>
-              <tr><td>Indeterminate</td><td>Serial imaging insufficient; do not over-call ovulation.</td></tr>
+              <tr><td>Baseline</td><td>Early cycle (usually CD 2–5): cohort follicles under 10 mm, thin or menstrual endometrium. The antral count for ovarian reserve is best taken here.</td></tr>
+              <tr><td>Developing cohort</td><td>No follicle has yet separated from the cohort (all under 10 mm) and the cycle is not yet late.</td></tr>
+              <tr><td>Dominant follicle</td><td>Leading mean diameter 10–14 mm, clearly ahead of the cohort. A follicle over 14 mm is usually the one destined to ovulate.</td></tr>
+              <tr><td>Late dominant</td><td>14–18 mm. Growth is fastest in the last few days before rupture (up to 2–3 mm/day).</td></tr>
+              <tr><td>Pre-ovulatory</td><td>Natural cycles: 18–25 mm with a smooth wall and often a trilaminar lining ≥7 mm (ASRM 18–25; ISUOG 18–22). Stimulated cycles: trigger sizing is protocol-dependent — commonly 17–20 mm for IVF and 21–22 mm in clomiphene cycles.</td></tr>
+              <tr><td>Peri-ovulatory</td><td>A mature-range follicle with a crenated wall or new internal echoes, without collapse.</td></tr>
+              <tr><td>Probable ovulation</td><td>Two independent signs (collapse or a ≥30% drop, a follicle that is no longer seen, crenation, new echoes, new pouch-of-Douglas fluid, corpus luteum, trilaminar→secretory shift).</td></tr>
+              <tr><td>Consistent with ovulation</td><td>Three or more signs including a strong one (collapse, disappearance, ≥30% drop, or a corpus luteum).</td></tr>
+              <tr><td>Luteal phase</td><td>A corpus luteum ± secretory endometrium after the expected ovulatory window.</td></tr>
+              <tr><td>Possible LUFS</td><td>The leading follicle persists or keeps growing across the expected rupture window without collapse, with a luteinised wall, internal echoes, or secretory endometrium. Needs two scans; benign, sporadic, but recurring in unexplained infertility and after NSAID exposure.</td></tr>
+              <tr><td>Anovulatory pattern</td><td>No dominant follicle at or after the expected late-follicular window — an imaging pattern, not an endocrine diagnosis.</td></tr>
+              <tr><td>Indeterminate</td><td>Serial imaging insufficient; never over-call ovulation from one visit.</td></tr>
             </tbody>
           </table>
-          <p class="note">Growth rate: natural cycles often ~1.0–2.0 mm/day; stimulated cycles may be faster (~1.5–3 mm/day). Stagnation is suggested if growth is &lt;0.5 mm/day over ≥48 hours while still in the follicular phase. A corpus luteum is typically a thick-walled cystic structure with peripheral (“ring of fire”) vascularity; it is not a diagnosis of pregnancy.</p>
+          <p class="note">Growth rate: natural cycles about 1.0–1.4 mm/day (up to ~2.0); gonadotropin-stimulated cycles ~1.7–2.0 mm/day. Stagnation is suggested below about 0.6 mm/day over 48 hours or more while still in the follicular phase, and a single-day interval is not interpreted as a rate. The expected ovulatory window is cycle length minus luteal length (clamped to 21–90 and 10–16 days); a recorded hCG trigger replaces it (ovulation ≈ 36–40 hours after trigger). A corpus luteum is a thick-walled cystic structure, often with peripheral “ring of fire” vascularity; it is not a diagnosis of pregnancy.</p>
+          <p class="note">Ovarian morphology (adults, transvaginal): antral follicle number (FNPO, 2–9 mm) ≥20 in either ovary, or ovarian volume ≥10 mL (ellipsoid length × width × height × 0.523). This is the 2023 International PCOS Guideline threshold; Rotterdam 2003 used ≥12. A dominant follicle or a corpus luteum invalidates both criteria in that ovary — use the contralateral ovary. Counts are not applied under 20 years, and a transabdominal count under-reads. PCOM morphology is not a PCOS diagnosis.</p>
+          <p class="note">Corroboration: a mid-luteal progesterone about 7 days before the expected period (cycle day 21 in a 28-day cycle) above ~30 nmol/L is good evidence of ovulation (NICE); ASRM accepts &gt;3 ng/mL (~9.5 nmol/L) as evidence of ovulation on correctly timed sampling. A progesterone rise confirms luteinisation, not follicular rupture.</p>
         </div>
       </div>
     </div>
@@ -1850,12 +1922,17 @@
       <div class="card ref-block">
         <h3>Folliculometry</h3>
         <ul>
-          <li><strong>Nomenclature.</strong> NICHD ovarian follicle workshop 2024 — dominant antral ~10–15 mm; pre-ovulatory often 16–28 mm.</li>
-          <li><strong>Natural growth.</strong> About 1.0–1.4 mm/day to a mean ~20–24 mm at ovulation (range). Stimulated cycles may be faster (~1.7–2.0 mm/day). StatPearls.</li>
-          <li><strong>Trigger size.</strong> Protocol-dependent (often ~18–20 mm gonadotropin/IUI; clomiphene commonly larger). Not a universal cutoff.</li>
-          <li><strong>Ovulation signs.</strong> Collapse, crenation, internal echoes, pouch-of-Douglas fluid, corpus luteum (thick wall ± ring of fire), endometrial shift. Size or calendar day alone is insufficient.</li>
-          <li><strong>Endometrium.</strong> Trilaminar peri-ovulatory pattern; <7 mm often called thin in ART series, not an absolute barrier.</li>
+          <li><strong>Nomenclature.</strong> NICHD ovarian follicle workshop 2024 — dominant antral ~10–15 mm; pre-ovulatory often 16–28 mm. A follicle over ~14 mm is usually the ovulatory one (Fertil Steril 1985 review).</li>
+          <li><strong>Measurement.</strong> Two orthogonal diameters in the same plane; a third is used for larger follicles (≥15 mm). Mean = (d1+d2)/2 or (d1+d2+d3)/3. A single diameter is not a mean. StatPearls / ISUOG practice.</li>
+          <li><strong>Natural growth.</strong> About 1.0–1.4 mm/day to a mean ~20–24 mm at ovulation (range); the last 2–3 mm before rupture can move at 2–3 mm/day. Gonadotropin-stimulated cycles ~1.7–2.0 mm/day. StatPearls; ISUOG/ASRM patient guidance.</li>
+          <li><strong>Size at ovulation.</strong> ASRM 18–25 mm; ISUOG 18–22 mm. Size alone is a weak predictor, so the call is made on serial change.</li>
+          <li><strong>Trigger size.</strong> Protocol-dependent (often 17–20 mm gonadotropin/IVF; clomiphene cycles 21–22 mm). Not a universal cutoff. Oocyte maturation follows an hCG trigger by about 36–40 hours.</li>
+          <li><strong>Ovulation signs.</strong> Collapse, a follicle no longer visualised, ≥30% shrinkage, crenation, new internal echoes, new pouch-of-Douglas fluid, corpus luteum (thick wall ± ring of fire), trilaminar→secretory shift. Size or calendar day alone is insufficient.</li>
+          <li><strong>LUFS.</strong> A mature follicle that persists or keeps growing after the LH surge or trigger, without collapse, with a thickened or crenated wall and internal echoes, while progesterone still rises. Reported in ~5% of natural cycles, up to ~25% of first clomiphene-IUI cycles, and recurrent in 78–90% after a first episode (Qublan, Hum Reprod 2006). Routine NSAID use is associated (COX-2 inhibition blocks follicular rupture). A progesterone rise confirms luteinisation, not rupture.</li>
+          <li><strong>Corroboration.</strong> Mid-luteal progesterone about 7 days before the expected period: &gt;30 nmol/L supports ovulation (NICE); ASRM accepts &gt;3 ng/mL (~9.5 nmol/L) on correctly timed sampling.</li>
+          <li><strong>Endometrium.</strong> Trilaminar peri-ovulatory pattern; under 7 mm is often called thin in ART series but is not an absolute barrier. Report thickness with the pattern.</li>
           <li><strong>Timing.</strong> Expected ovulation ≈ cycle length − luteal length (luteal typically 12–16 days). Do not assume 28 days.</li>
+          <li><strong>Ovarian morphology / reserve.</strong> Antral count 2–9 mm per ovary (FNPO) and ovarian volume (length × width × height × 0.523). Adult transvaginal PCOM: FNPO ≥20 or volume ≥10 mL (International Evidence-based PCOS Guideline 2023); Rotterdam 2003 used ≥12 and &gt;10 mL. Counts in the early follicular phase; not applied in adolescents; use the contralateral ovary when a dominant follicle or corpus luteum is present. Baseline antral count also predicts response to stimulation, but age and AMH are needed for a full reserve assessment, which this app does not perform.</li>
         </ul>
       </div>
       <div class="card ref-block">
@@ -1962,6 +2039,7 @@
         <li><strong>3.4.0</strong> (11 Oct 2026) — Worksheet drafts (continue, duplicate, delete, finalize), report revisions that keep the earlier final copy, optional age/sex/referrer/exam date, a local growth-scan checklist, and a region label that changes spelling only. Formulas unchanged.</li>
         <li><strong>3.3.0</strong> (10 Oct 2026) — NICHD 2017 four-parameter biometric age (Skupski Table 2, millimetres) beside Hadlock 1984. The two are not averaged. Neither replaces an established CRL, ART, or typed obstetric age. Formulas already in the dating engine are unchanged.</li>
         <li><strong>3.2.0</strong> (9 Oct 2026) — Interval comparison now includes CPR, MCA-PSV MoM, breast size, liver, spleen, vessels, atrium, and IPP when those values were saved, and prints the change since the last visit (including UA-PI). Doppler and twin wrap-up name the DV a-wave, uterine-artery PI, and that one biometry set is not discordance or TTTS. Formula audit shows cephalic index, FL/AC, and each parameter’s gestational age. Formulas unchanged.</li>
+        <li><strong>3.29.0</strong> (7 Dec 2026) — Folliculometry rebuilt against published practice. Two orthogonal diameters are now the default mean (a third is optional for follicles ≥15 mm) and a single diameter is labelled as such instead of being averaged. Size bands follow ASRM/ISUOG (dominant 10–14, late dominant 14–18, pre-ovulatory 18–25 in natural cycles; protocol-dependent trigger sizes in stimulated cycles). Growth is interpreted against natural (~1.0–2.0 mm/day) and stimulated (~1.5–2.5 mm/day) bands, and a one-day interval is no longer called “slow”. The ovulatory window is computed from cycle length minus luteal length, or from a recorded hCG/agonist trigger. Ovulation signs are counted honestly: every sign is scored once, absolute findings count without a previous scan, and a new “follicle no longer visualised” sign is recognised. LUFS now needs a persisting follicle past the window with luteal change, and — importantly — it outranks secondary signs so a persistent follicle is never called probable ovulation. New “Suggested next step” card gives the interval to the next scan, the mid-luteal progesterone date, and the correct caveats. New ovarian-morphology panel: volume from three diameters (×0.523) and antral count, read against the 2023 adult PCOM thresholds (FNPO ≥20 or volume ≥10 mL), withheld for a transabdominal route, for an ovary containing the dominant follicle or a corpus luteum, and under 20 years. The growth chart shades the expected ovulatory window, draws the 18 mm line, annotates each interval in mm/day and marks a recorded collapse. Print series and copy summary. Save-time validation refuses impossible diameters, partial ovarian volumes, cycle day 0 and a d2 without d1. Fixes: cycle context is no longer rewritten from the form on every render, cycle-day overrides are validated instead of producing NaN, the duplicated free-fluid sign is gone, folder age is persisted, and the demo series carries antral counts. Formulas elsewhere unchanged.</li>
         <li><strong>3.28.0</strong> (7 Dec 2026) — Paint guard ends the unstyled flash and blank-screen risk on slow phones. One-screen patient digest (dating, EDD, GA, weight and centile, Doppler, cervix, follicle series) with a jump to each owning field. Report preview before printing. Keyboard model: / or Ctrl/Cmd+K search, arrows through hits, Esc closes the top layer, Alt+←/→ walks tabs, Ctrl/Cmd+Enter prints, Ctrl/Cmd+Shift+Z undoes. Swipe across Home, Measure, Check &amp; report, Report, and More. Skip link, live announcements, labelled dialogs, and accessible names on every control. One-step undo for deletions and cleared entries. Storage meter and quota warnings. Offline/update chip. Quick folliculometry entry and an at-a-glance series strip. New examination asks before clearing and saves the working copy first. Folder labels no longer repeat the name. Formulas unchanged.</li>
         <li><strong>3.1.0</strong> (8 Oct 2026) — Both kidneys; fasting gallbladder wall and CBD (ranges, not a stone diagnosis); chorionicity as documentation, not a score; scrotal flow and breast laterality; obstetric measurement labels inside the editable impression; Reports timeline columns for endometrium, thyroid, kidney, prostate, cervix, and carotid. Formulas unchanged.</li>
         <li><strong>3.0.0</strong> (7 Oct 2026) — Dedicated how-to/pitfall protocols for thyroid, breast, renal, scrotal, carotid, prostate, and abdomen. Wrap-up calendar from the preferred EDD. Formula audit names the Hadlock equation and shows the arithmetic. ACR TI-RADS 2017 follow-up intervals when FNA is not performed. Search synonyms (IUGR, stillbirth, accreta, hydramnios). Fifteen further sourced cases. Optional emergency contacts on the seek-care card. Thresholds CSV from References. Formulas unchanged.</li>
@@ -2001,7 +2079,7 @@
   <footer class="footer">
     <p class="disclaimer">MEDICAL DISCLAIMER: Sonogen is decision support for qualified healthcare professionals. It does not replace clinical judgement, institutional protocol, or direct patient evaluation. It is not FDA-cleared or CE-marked as a medical device. Reference ranges come from published literature and may not fit every population. Verify critical measurements before acting. Use at professional risk.</p>
     <p>Sources for every formula and threshold live in the References section. No accounts, no tracking, no cloud — data stay on this device (HIPAA/GDPR-minded: clearing site data deletes them).</p>
-    <p class="note">Sonogen 3.28.0 · Clinical sonography companion. This release is interface and reliability work: no clinical formula, threshold, or reference range was changed.</p>
+    <p class="note">Sonogen 3.29.0 · Clinical sonography companion. This release changes only the folliculometry module; every obstetric formula, threshold and reference range elsewhere is unchanged.</p>
     <button type="button" class="btn-ghost" id="ref-csv" style="width:auto;margin-top:8px;">Download thresholds CSV</button>
     <p class="note" id="ref-csv-msg">The CSV is the same published bands this app already uses — not a new table.</p>
     <p><button type="button" class="btn-ghost" id="err-open" style="width:auto;">Report an error</button></p>
@@ -7309,10 +7387,13 @@
     return [rec.name, rec.initials, rec.mrn, rec.note, rec.cycle && rec.cycle.cd1, rec.cycle && rec.cycle.type, last].join(" ").toLowerCase();
   }
   function fReadIdentity() {
+    var age = num(val("f-age"));
+    if (age != null && (age < 10 || age > 60)) age = null;
     return {
       name: val("f-name").trim(),
       mrn: val("f-mrn").trim(),
-      note: val("f-pnote").trim()
+      note: val("f-pnote").trim(),
+      age: age
     };
   }
   function fWriteIdentity(rec) {
@@ -7320,6 +7401,8 @@
     if (nameEl) nameEl.value = rec && (rec.name || rec.initials) ? (rec.name || rec.initials) : "";
     document.getElementById("f-mrn").value = rec && rec.mrn ? rec.mrn : "";
     document.getElementById("f-pnote").value = rec && rec.note ? rec.note : "";
+    var ageEl = document.getElementById("f-age");
+    if (ageEl) ageEl.value = rec && rec.age != null && String(rec.age) !== "" ? String(rec.age) : "";
   }
   function fFlushActive() {
     var st = fState();
@@ -7335,6 +7418,7 @@
     else delete rec.initials;
     rec.mrn = idn.mrn;
     rec.note = idn.note;
+    if (idn.age != null) rec.age = idn.age; else delete rec.age;
     rec.updatedAt = new Date().toISOString();
     fSaveState(st);
     return st;
@@ -7405,28 +7489,64 @@
     });
     renderFolliculometry();
   }
+  /* ---------------------------------------------------------------------
+     FOLLICULOMETRY ENGINE — 3.29.0
+     Evidence anchors (see #view-refs and the rules table):
+       • Follicle size: mean of two orthogonal diameters; a third is used for
+         larger follicles (≥15 mm). ISUOG / StatPearls practice.
+       • Natural-cycle growth 1.0–1.4 mm/day (up to ~2.0); gonadotropin
+         stimulation ~1.7–2.0 mm/day; the last 2–3 mm before rupture can run
+         at 2–3 mm/day. Size at ovulation 18–25 mm (ASRM) / 18–22 (ISUOG).
+       • Ovulation is inferred from serial change (collapse, ≥30% size drop,
+         new free fluid, crenation, corpus luteum, secretory endometrium),
+         never from a single diameter.
+       • LUFS: a mature follicle persists or keeps growing after the expected
+         rupture window, without collapse, often with a crenated wall and
+         internal echoes, while progesterone still rises.
+       • PCOM (adult, transvaginal): FNPO ≥20 in at least one ovary, or
+         ovarian volume ≥10 mL (International Evidence-based PCOS Guideline
+         2023). Rotterdam ≥12 remains the 2003 definition. Not applied in
+         adolescents.
+     --------------------------------------------------------------------- */
+
   function fMeanDiam(f) {
-    var ds = [num(f.d1), num(f.d2), num(f.d3)].filter(function (x) { return x != null && x > 0; });
+    if (!f) return null;
+    var ds = [num(f.d1), num(f.d2), num(f.d3)].filter(function (x) { return x != null && x > 0 && x <= 200; });
     if (!ds.length) return null;
     return ds.reduce(function (a, b) { return a + b; }, 0) / ds.length;
   }
   function fLeading(scan) {
-    var list = (scan.follicles || []).map(function (fol) {
+    var list = (scan && scan.follicles ? scan.follicles : []).map(function (fol) {
       return { follicle: fol, mean: fMeanDiam(fol) };
     }).filter(function (x) { return x.mean != null; });
     list.sort(function (a, b) { return b.mean - a.mean; });
     return list[0] || null;
   }
   function fAllMeans(scan) {
-    return (scan.follicles || []).map(fMeanDiam).filter(function (x) { return x != null; }).sort(function (a, b) { return b - a; });
+    return (scan && scan.follicles ? scan.follicles : []).map(fMeanDiam).filter(function (x) { return x != null; }).sort(function (a, b) { return b - a; });
+  }
+  /* Largest single diameter on the scan, recomputed from the stored
+     diameters so an old cached maxD field can never contradict the table. */
+  function fLargestDiameter(scan) {
+    var best = null;
+    (scan && scan.follicles ? scan.follicles : []).forEach(function (f) {
+      [num(f.d1), num(f.d2), num(f.d3)].forEach(function (d) {
+        if (d != null && d > 0 && d <= 200 && (best == null || d > best)) best = d;
+      });
+    });
+    return best;
   }
   function fDaysBetween(a, b) {
     var da = parseLocalDate(a), db = parseLocalDate(b);
     if (!da || !db) return null;
     return Math.round((db - da) / 86400000);
   }
+  /* Cycle day is 1-based. A typed override is honoured only when it is a
+     plausible cycle day; otherwise the date arithmetic wins rather than
+     propagating NaN through every downstream label. */
   function fCycleDay(scanDate, cd1, override) {
-    if (override != null && override !== "") return Number(override);
+    var o = num(override == null || override === "" ? null : override);
+    if (o != null && o >= 1 && o <= 90) return Math.round(o);
     var n = fDaysBetween(cd1, scanDate);
     return n == null ? null : n + 1;
   }
@@ -7437,114 +7557,198 @@
     lu = clamp(lu, 10, 16);
     return cl - lu;
   }
+  /* Where the ovulatory window is expected. A documented trigger overrides
+     the calendar: ovulation follows hCG by roughly 36–40 hours (≈ day +2),
+     and a GnRH-agonist trigger a little earlier. */
+  function fExpectedOv(cycle) {
+    cycle = cycle || {};
+    var tt = cycle.triggerType || "none";
+    if (tt !== "none" && cycle.triggerDate) {
+      var tcd = fCycleDay(cycle.triggerDate, cycle.cd1, null);
+      if (tcd != null) {
+        var add = tt === "agonist" ? 1 : 2;
+        return { day: tcd + add, source: "trigger", triggerDay: tcd, label: "trigger day " + tcd + " + ~36–40 h" };
+      }
+    }
+    return { day: fExpectedOvDay(cycle.cycleLen, cycle.luteal), source: "cycle", label: "cycle length − luteal length" };
+  }
   function fClassifySize(mean, cycleType) {
     if (mean == null) return { code: "none", label: "No measurable follicle" };
-    if (mean < 10) return { code: "small", label: "Small antral / cohort (<10 mm)" };
-    if (mean < 16) return { code: "dominant", label: "Dominant range (10–16 mm)" };
-    if (cycleType === "oi" || cycleType === "iui" || cycleType === "art") {
-      if (mean < 22) return { code: "preov", label: "Trigger-ready range in many stimulated protocols (16–22 mm; protocol-dependent)" };
-      if (mean <= 28) return { code: "preov", label: "Large pre-ovulatory / peri-trigger follicle (22–28 mm)" };
-      return { code: "large", label: "Very large follicle (>28 mm) — consider cyst vs persistent follicle vs cystic CL" };
+    var stimulated = cycleType === "oi" || cycleType === "iui" || cycleType === "art";
+    if (mean < 10) return { code: "small", label: "Small antral / cohort follicle (<10 mm)" };
+    if (mean < 14) return { code: "dominant", label: "Dominant-range follicle (10–14 mm)" };
+    /* A follicle over ~14 mm is usually the one destined to ovulate, and it
+       grows fastest in the last few days before rupture. */
+    if (mean < 18) return { code: "late_dom", label: "Late dominant follicle (14–18 mm) — usually the ovulatory follicle, growing fastest now" };
+    if (stimulated) {
+      if (mean <= 24) return { code: "preov", label: "Mature / trigger-range follicle (18–24 mm; the exact trigger size is protocol-dependent — IVF often 17–20 mm, clomiphene cycles 21–22 mm)" };
+      if (mean <= 30) return { code: "preov_large", label: "Large stimulated follicle (24–30 mm) — correlate with the protocol; consider a cyst or a persistent follicle" };
+      return { code: "large", label: "Very large follicle (>30 mm) — consider a cyst, a persistent follicle, or a cystic corpus luteum" };
     }
-    if (mean < 18) return { code: "late_dom", label: "Late dominant / approaching pre-ovulatory (16–18 mm)" };
-    if (mean <= 25) return { code: "preov", label: "Pre-ovulatory / mature range (about 18–25 mm in many natural cycles)" };
-    if (mean <= 30) return { code: "preov_large", label: "Large follicle (25–30 mm) — ovulation size varies; correlate with signs, not size alone" };
-    return { code: "large", label: "Very large follicle (>30 mm) — consider cyst vs LUFS vs cystic corpus luteum" };
+    if (mean <= 25) return { code: "preov", label: "Pre-ovulatory / mature follicle (18–25 mm; ASRM quotes 18–25, ISUOG 18–22)" };
+    if (mean <= 30) return { code: "preov_large", label: "Large follicle (25–30 mm) — ovulation size varies between women and cycles; interpret with serial change, not size alone" };
+    return { code: "large", label: "Very large follicle (>30 mm) — consider a cyst, a luteinised unruptured follicle, or a cystic corpus luteum" };
   }
   function fEndoNote(mm, pattern, cycleType) {
-    if (mm == null && !pattern) return { label: "Endometrium not recorded", cls: "" };
+    if (mm == null && !pattern) return { label: "Endometrium not recorded", extra: "", cls: "" };
     var bits = [];
     if (mm != null) bits.push(mm.toFixed(1) + " mm");
     var pMap = {
       menstrual: "menstrual", thin_prolif: "thin proliferative", trilaminar: "trilaminar",
-      periovulatory: "periovulatory", secretory: "secretory/homogeneous", indeterminate: "indeterminate pattern"
+      periovulatory: "periovulatory", secretory: "secretory / homogeneous", indeterminate: "indeterminate"
     };
     if (pattern) bits.push(pMap[pattern] || pattern);
     var cls = "ok";
     var extra = "";
-    if (mm != null && mm < 6) { cls = "warn"; extra = " Thin lining — implantation context is multifactorial; <7 mm is often called thin in ART series but is not an absolute barrier."; }
-    else if (mm != null && mm < 7 && (cycleType === "iui" || cycleType === "art" || cycleType === "oi")) { cls = "warn"; extra = " Below 7 mm, often described as thin in ART literature; interpret with pattern and protocol."; }
-    if (pattern === "trilaminar" && mm != null && mm >= 7) extra += " Trilaminar lining in this thickness range is commonly described as peri-ovulatory and favourable, not diagnostic of ovulation.";
-    if (pattern === "secretory") extra += " Homogeneous/secretory change supports a post-ovulatory hormonal milieu but is not proof of follicular rupture.";
+    var stimulated = cycleType === "oi" || cycleType === "iui" || cycleType === "art";
+    if (pattern === "menstrual") {
+      /* During menstruation the cavity is shedding; a few millimetres of
+         echo-complex is expected and is not a thin-lining finding. */
+      extra += " A shed endometrium in the menstrual phase is expected to be thin; this measurement is not a lining-quality assessment.";
+    } else if (mm != null && mm < 6) {
+      cls = "warn";
+      extra = " A lining under 6 mm is thin at any phase; thickness is only one determinant of implantation and is not a stand-alone prognosis.";
+    } else if (mm != null && mm < 7 && stimulated) {
+      cls = "warn";
+      extra = " Under 7 mm is commonly described as thin in stimulated / ART cycles; interpret with the pattern, the protocol, and previous cycles.";
+    }
+    if (pattern === "trilaminar" && mm != null && mm >= 7) {
+      extra += " A trilaminar lining of 7 mm or more is the usual favourable peri-ovulatory appearance; it supports, but does not prove, an oestrogenised pre-ovulatory state.";
+    } else if (pattern === "trilaminar" && mm == null) {
+      extra += " Trilaminar pattern recorded without a thickness — record the maximum anteroposterior thickness in the midline sagittal plane.";
+    }
+    if (pattern === "secretory") {
+      extra += " Homogeneous / secretory change supports a post-ovulatory hormonal milieu but is not proof that the follicle ruptured.";
+    }
+    if (pattern === "periovulatory" && (mm == null || mm < 7)) {
+      cls = cls === "warn" ? "warn" : "ok";
+      extra += " A prominent midline echo is easiest to judge in the late proliferative phase; thickness should be recorded with it.";
+    }
     return { label: bits.join(", "), extra: extra, cls: cls };
   }
+  /* Interval signs of ovulation. Change-based signs (new fluid, new echoes, a
+     new secretory shift) need a previous scan; absolute findings (collapse, a
+     corpus luteum, a crenated mature follicle) stand on their own. */
   function fOvulationSigns(prev, curr) {
     var signs = [];
+    var ids = {};
+    function add(id, text, opts) {
+      if (ids[id]) return;
+      ids[id] = 1;
+      signs.push({ id: id, text: text, change: !!(opts && opts.change), strong: !!(opts && opts.strong) });
+    }
+    curr = curr || {};
     var lead = fLeading(curr);
     var prevLead = prev ? fLeading(prev) : null;
-    if (curr.wall === "collapsed" || curr.cl === "typical" || curr.cl === "hemorrhagic") {
-      /* scored below individually */
+    var currWall = curr.wall || "";
+    var prevWall = prev ? (prev.wall || "") : "";
+    if (currWall === "collapsed") {
+      add("collapse", "follicular collapse (the dominant follicle is no longer seen as a cystic structure)", { strong: true });
+    } else if (currWall === "not_seen" && prevLead && prevLead.mean >= 14) {
+      add("disappear", "the previously documented dominant follicle is no longer visualised", { strong: true });
     }
-    if (curr.wall === "collapsed") signs.push({ id: "collapse", text: "follicular collapse / follicle no longer seen as a dominant cystic structure" });
-    if (prevLead && lead && prevLead.mean >= 16 && lead.mean <= prevLead.mean * 0.7) {
-      signs.push({ id: "shrink", text: "≥30% reduction in mean diameter of the leading follicle compared with the prior scan" });
+    if (prevLead && lead && prevLead.mean >= 15 && lead.mean <= prevLead.mean * 0.7) {
+      add("shrink", "≥30% reduction in the mean diameter of the leading follicle since the previous scan", { strong: true });
     }
-    if (curr.wall === "crenated" && prev && prev.wall === "smooth") {
-      signs.push({ id: "crenation", text: "new crenation / wall irregularity of a previously smooth follicle" });
-    } else if (curr.wall === "crenated" && lead && lead.mean >= 16) {
-      signs.push({ id: "crenation", text: "crenated follicle wall in a mature-range follicle" });
+    if (currWall === "crenated" && prevWall === "smooth") {
+      add("crenation", "new crenation / irregularity of a previously smooth follicular wall", { change: true });
+    } else if (currWall === "crenated" && lead && lead.mean >= 15) {
+      add("crenation", "crenated follicular wall in a mature-range follicle");
     }
-    if (curr.echoes !== "none" && (!prev || prev.echoes === "none")) {
-      signs.push({ id: "echoes", text: "new internal echoes in a previously anechoic follicle" });
+    if (curr.echoes && curr.echoes !== "none" && (!prev || (prev.echoes || "none") === "none")) {
+      add("echoes", "new internal echoes in a previously anechoic follicle", { change: true });
     }
-    if (curr.fluid !== "none" && (!prev || prev.fluid === "none")) {
-      signs.push({ id: "fluid", text: "new pelvic free fluid (" + curr.fluid + ")" });
-    } else if (curr.fluid === "small" || curr.fluid === "moderate" || curr.fluid === "large") {
-      if (prev && prev.fluid !== "none") signs.push({ id: "fluid", text: "pelvic free fluid (" + curr.fluid + ")" });
+    if (curr.fluid && curr.fluid !== "none" && prev && (prev.fluid || "none") === "none") {
+      add("fluid", "new pelvic free fluid (" + curr.fluid + ")", { change: true });
     }
     if (curr.cl === "typical" || curr.cl === "hemorrhagic") {
-      signs.push({ id: "cl", text: curr.cl === "hemorrhagic" ? "hemorrhagic corpus luteum" : "typical corpus luteum (thick wall ± peripheral vascularity)" });
+      add("cl", curr.cl === "hemorrhagic" ? "hemorrhagic corpus luteum" : "typical corpus luteum (thick wall ± peripheral vascularity)", { strong: true });
     } else if (curr.cl === "suspected") {
-      signs.push({ id: "cl_sus", text: "suspected corpus luteum (not definitive)" });
+      add("cl_sus", "suspected corpus luteum (not definitive)");
     }
-    if (prev && (prev.emPattern === "trilaminar" || prev.emPattern === "periovulatory") && curr.emPattern === "secretory") {
-      signs.push({ id: "endo_shift", text: "endometrial shift from trilaminar/periovulatory to secretory" });
+    var prevEm = prev ? (prev.emPattern || "") : "";
+    var currEm = curr.emPattern || "";
+    if ((prevEm === "trilaminar" || prevEm === "periovulatory") && currEm === "secretory") {
+      add("endo_shift", "endometrial shift from trilaminar / periovulatory to secretory", { change: true });
     }
-    var ids = {};
-    var uniq = [];
-    signs.forEach(function (s) { if (!ids[s.id]) { ids[s.id] = 1; uniq.push(s); } });
-    var score = uniq.filter(function (s) { return s.id !== "cl_sus"; }).length;
-    if (uniq.some(function (s) { return s.id === "cl_sus"; }) && score === 0) score = 1;
-    return { signs: uniq, score: score };
+    var score = signs.filter(function (s) { return s.id !== "cl_sus"; }).length;
+    if (!score && ids.cl_sus) score = 1;
+    return {
+      signs: signs, score: score,
+      strong: !!(ids.collapse || ids.disappear || ids.shrink || ids.cl),
+      leadGone: currWall === "collapsed" || currWall === "not_seen"
+    };
+  }
+  /* LUFS pattern: the leading follicle persists (or keeps growing) past the
+     expected rupture window, without collapse, while the wall or the lining
+     turns luteal. Requires two scans — it is a change over time. */
+  function fLufsCheck(cycle, scan, prev, ov) {
+    if (!prev || !scan) return { possible: false };
+    if (!ov) ov = fOvulationSigns(prev, scan);
+    var currLead = fLeading(scan), prevLead = fLeading(prev);
+    if (!currLead || !prevLead || prevLead.mean < 15) return { possible: false };
+    var dt = fDaysBetween(prev.date, scan.date);
+    if (dt == null || dt < 2) return { possible: false };
+    if (currLead.mean < prevLead.mean * 0.9) return { possible: false };
+    if (ov && ov.signs.some(function (s) { return s.id === "cl" || s.id === "collapse" || s.id === "shrink" || s.id === "disappear"; })) {
+      return { possible: false };
+    }
+    var type = cycle.type || "natural";
+    var eo = fExpectedOv(cycle);
+    var cd = scan.cycleDay;
+    var lateWindow = false;
+    if (type === "irregular") {
+      lateWindow = scan.emPattern === "secretory" || currLead.mean >= 24;
+    } else if (cd != null && eo.day != null) {
+      lateWindow = cd >= eo.day + 1;
+    }
+    if (!lateWindow && (type === "oi" || type === "iui" || type === "art") && currLead.mean >= 22) lateWindow = true;
+    var lutealish = scan.emPattern === "secretory" || scan.wall === "crenated" || (scan.echoes && scan.echoes !== "none");
+    return { possible: !!(lateWindow && lutealish), lateWindow: lateWindow, lutealish: !!lutealish, days: dt };
   }
   function fPerScanLabel(ctx) {
-    var scan = ctx.scan, prev = ctx.prev, cycle = ctx.cycle, ov = ctx.ov;
+    var scan = ctx.scan, prev = ctx.prev, cycle = ctx.cycle;
+    var ov = ctx.ov || fOvulationSigns(prev, scan);
     var lead = fLeading(scan);
     var mean = lead ? lead.mean : null;
     var cd = scan.cycleDay;
     var type = cycle.type || "natural";
-    var exp = fExpectedOvDay(cycle.cycleLen, cycle.luteal);
+    var eo = fExpectedOv(cycle);
+    var exp = eo.day != null ? eo.day : fExpectedOvDay(cycle.cycleLen, cycle.luteal);
     var size = fClassifySize(mean, type);
 
-    if (ov.score >= 3 && (scan.wall === "collapsed" || scan.cl === "typical" || scan.cl === "hemorrhagic" || ov.signs.some(function (s) { return s.id === "shrink"; }))) {
-      return { code: "consistent_ovulation", label: "Consistent with ovulation", cls: "ok" };
-    }
+    if (ov.score >= 3 && ov.strong) return { code: "consistent_ovulation", label: "Consistent with ovulation", cls: "ok" };
+    /* Rupture is the defining event of ovulation. If the leading follicle
+       persisted or grew across the expected window, secondary signs (a
+       crenated wall, echoes, a secretory shift) must not be promoted to a
+       "probable ovulation" call — that is the LUFS pattern. */
+    if (fLufsCheck(cycle, scan, prev, ov).possible) return { code: "lufs", label: "Possible luteinised unruptured follicle (LUFS)", cls: "warn" };
     if (ov.score >= 2) return { code: "probable_ovulation", label: "Probable ovulation", cls: "ok" };
-    if (scan.cl === "typical" || scan.cl === "hemorrhagic") return { code: "luteal", label: "Luteal phase findings", cls: "ok" };
-    if (scan.wall === "crenated" && mean != null && mean >= 16) return { code: "periovulatory", label: "Peri-ovulatory follicle", cls: "warn" };
+    if (scan.cl === "typical" || scan.cl === "hemorrhagic") return { code: "luteal", label: "Luteal-phase finding (corpus luteum)", cls: "ok" };
+    if (scan.wall === "crenated" && mean != null && mean >= 15) return { code: "periovulatory", label: "Peri-ovulatory follicle", cls: "warn" };
 
-    var persistent = false;
-    if (prev && mean != null) {
-      var pLead = fLeading(prev);
-      if (pLead && pLead.mean >= 16 && Math.abs(mean - pLead.mean) < 1.0) {
-        var dt = fDaysBetween(prev.date, scan.date);
-        if (dt != null && dt >= 2 && cd != null && cd > exp + 1 && type !== "irregular") persistent = true;
-      }
-    }
-    if (persistent && (scan.emPattern === "secretory" || scan.wall === "crenated")) {
-      return { code: "lufs", label: "Possible unruptured / luteinised unruptured follicle (LUFS)", cls: "warn" };
-    }
-
+    /* An empty ovary in the late window is only anovulatory if the follicle
+       was not documented as having collapsed or disappeared — otherwise the
+       absence IS the ovulatory finding, just an under-scored one. */
     if (mean == null || mean < 10) {
+      if (scan.wall === "collapsed") return { code: "postov_collapse", label: "Collapsed follicle — post-ovulatory appearance", cls: "ok" };
+      if (scan.wall === "not_seen" && prev && fLeading(prev) && fLeading(prev).mean >= 14) {
+        return { code: "postov_collapse", label: "Dominant follicle no longer visualised — post-ovulatory appearance", cls: "ok" };
+      }
       if (cd != null && cd <= 5) return { code: "baseline", label: "Baseline / early follicular", cls: "ok" };
-      if (cd != null && type !== "irregular" && cd >= exp) return { code: "anovulatory", label: "No dominant follicle in the expected late-follicular window", cls: "warn" };
+      if (cd != null && type !== "irregular" && cd >= exp + 3 && scan.wall !== "not_seen") {
+        return { code: "anovulatory", label: "No dominant follicle in the expected late-follicular window", cls: "warn" };
+      }
+      if (cd != null && type === "irregular" && cd >= 21 && scan.wall !== "not_seen") {
+        return { code: "developing", label: "No dominant follicle yet (irregular cycle)", cls: "ok" };
+      }
       return { code: "developing", label: "Developing cohort", cls: "ok" };
     }
-    if (mean < 16) return { code: "dominant", label: "Dominant follicle", cls: "ok" };
-    if (size.code === "preov" || size.code === "late_dom" || size.code === "preov_large") {
-      return { code: "preovulatory", label: "Pre-ovulatory follicle", cls: "ok" };
-    }
-    return { code: "indeterminate", label: "Indeterminate", cls: "warn" };
+    if (mean < 14) return { code: "dominant", label: "Dominant follicle", cls: "ok" };
+    if (size.code === "late_dom") return { code: "late_dominant", label: "Late dominant follicle", cls: "ok" };
+    if (size.code === "preov") return { code: "preovulatory", label: "Pre-ovulatory follicle", cls: "ok" };
+    if (size.code === "preov_large") return { code: "preovulatory", label: "Pre-ovulatory follicle (large end of the range)", cls: "warn" };
+    return { code: "large", label: "Very large follicle — not a pre-ovulatory call", cls: "warn" };
   }
   function fGrowthRate(prev, curr) {
     var a = prev ? fLeading(prev) : null;
@@ -7554,6 +7758,227 @@
     if (dt == null || dt <= 0) return null;
     return { mmPerDay: (b.mean - a.mean) / dt, days: dt, from: a.mean, to: b.mean };
   }
+  /* Published follicular-phase growth bands. Natural cycles run ~1.0–1.4
+     mm/day (up to ~2), gonadotropin stimulation ~1.7–2.0 mm/day, and the
+     last 2–3 mm before rupture can move at 2–3 mm/day. */
+  function fGrowthBands(cycleType) {
+    if (cycleType === "oi" || cycleType === "iui" || cycleType === "art") {
+      return { lo: 1.5, hi: 2.5, label: "stimulated", text: "about 1.5–2.5 mm/day (gonadotropin stimulation is usually 1.7–2.0 mm/day)" };
+    }
+    return { lo: 1.0, hi: 2.0, label: "natural", text: "about 1.0–1.4 mm/day in a natural cycle, up to ~2.0 mm/day" };
+  }
+  function fGrowthNarrative(gr, cycleType, labCode) {
+    if (!gr) return "";
+    var gtxt = (gr.mmPerDay >= 0 ? "+" : "") + gr.mmPerDay.toFixed(1) + " mm/day over " + gr.days + " day" + (gr.days === 1 ? "" : "s");
+    if (labCode === "consistent_ovulation" || labCode === "probable_ovulation" || labCode === "luteal" || labCode === "postov_collapse") {
+      var fromTo = (gr.from != null && gr.to != null) ? (gr.from.toFixed(1) + " mm to " + gr.to.toFixed(1) + " mm") : "the measured interval";
+      return "Interval change across the ovulatory window (" + gtxt + "; the leading structure went from " + fromTo + ") is not a growth measure and is not interpreted as follicular growth.";
+    }
+    var band = fGrowthBands(cycleType);
+    if (gr.mmPerDay < 0) {
+      return "The leading follicle is smaller than at the previous scan (" + gtxt + "). Re-measure and check that the same follicle was measured; a genuine decrease before ovulation is unusual.";
+    }
+    if (gr.mmPerDay > band.hi * 1.5) {
+      return "Interval growth " + gtxt + " — faster than the expected " + band.text + ". A rapidly growing late dominant follicle is normal in the last 2–3 days before rupture; otherwise check that the same follicle was measured on both visits." +
+        (gr.days < 2 ? " A single-day interval cannot separate true growth from measurement variability." : "");
+    }
+    if (gr.days < 2) {
+      return "Interval growth " + gtxt + " — a single-day interval is too short to characterise a rate reliably; the expected value is " + band.text + ".";
+    }
+    if (gr.mmPerDay < band.lo * 0.6) {
+      return "Interval growth " + gtxt + " — stagnant or slow relative to the expected " + band.text + ". Consider re-measurement error, a different follicle, or anovulation; correlate with the trend rather than a single interval.";
+    }
+    return "Interval growth " + gtxt + " — within the expected " + band.text + ".";
+  }
+
+  /* ------------------------------------------------------------------
+     OVARIAN RESERVE / PCOM MORPHOLOGY
+     Volume = length × width × height × 0.523 (mL, dimensions in mm).
+     Counts are 2–9 mm antral follicles per ovary (FNPO).
+     ------------------------------------------------------------------ */
+  function fOvarianVolume(o) {
+    if (!o) return null;
+    var l = num(o.l), w = num(o.w), h = num(o.h);
+    if (l == null || w == null || h == null) return null;
+    if (l <= 0 || w <= 0 || h <= 0 || l > 200 || w > 200 || h > 200) return null;
+    return (l * w * h * 0.523) / 1000;
+  }
+  function fReserveAssessment(scan, rec) {
+    var o = (scan && scan.ovaries) || {};
+    var approach = (scan && scan.approach) || "tv";
+    var age = num(rec && rec.age);
+    var lead = fLeading(scan);
+    var leadMean = lead ? lead.mean : null;
+    var leadSide = lead && lead.follicle && lead.follicle.ovary ? lead.follicle.ovary : (scan && scan.side) || null;
+    var hasCL = scan && (scan.cl === "typical" || scan.cl === "hemorrhagic");
+    var rows = [];
+    var anyData = false;
+    var anyQualifies = false;
+    var anyEvaluable = false;
+    var adolescent = age != null && age < 20;
+
+    ["right", "left"].forEach(function (side) {
+      var d = o[side] || {};
+      var vol = fOvarianVolume(d);
+      var afc = num(d.afc);
+      if (afc != null) afc = Math.round(afc);
+      if (afc != null && (afc < 0 || afc > 60)) afc = null;
+      if (vol != null || afc != null) anyData = true;
+      var dominantHere = leadMean != null && leadMean >= 10 && leadSide === side;
+      /* A corpus luteum with no recorded side invalidates both counts. */
+      var clHere = hasCL && (scan.side === side || scan.side === "bilateral" || scan.side === "none" || !scan.side);
+      var countLimited = approach === "ta" || dominantHere || clHere;
+      var volLimited = dominantHere;
+      var reasons = [];
+      if (approach === "ta") reasons.push("transabdominal route: an antral count is unreliable; report ovarian volume (or follicle number per slice) instead");
+      if (dominantHere) reasons.push("a dominant follicle ≥10 mm is present in this ovary: the count must exclude it and the volume is inflated by it, so neither criterion is applied here");
+      if (clHere) reasons.push("a corpus luteum is present in this ovary: the count is not used for PCOM");
+      var evaluable = !adolescent && ((!countLimited && afc != null) || (vol != null && !volLimited));
+      var qualifies = false;
+      if (evaluable) {
+        if (!countLimited && afc != null && afc >= 20) qualifies = true;
+        if (vol != null && !volLimited && vol >= 10) qualifies = true;
+      }
+      if (evaluable) anyEvaluable = true;
+      if (qualifies) anyQualifies = true;
+      rows.push({
+        side: side, vol: vol != null ? Math.round(vol * 10) / 10 : null, afc: afc,
+        qualifying: afc != null && !countLimited && afc >= 20,
+        volumeQualifying: vol != null && !volLimited && vol >= 10,
+        evaluable: evaluable, limited: countLimited || volLimited, reasons: reasons
+      });
+    });
+
+    if (!anyData) return { hasData: false, rows: [], age: age, adolescent: adolescent };
+
+    var conclusion;
+    if (adolescent) {
+      conclusion = {
+        label: "PCOM criteria not applied", cls: "warn",
+        text: "Age " + age + " is under 20. Multifollicular ovarian appearance is common in adolescence and the PCOM criteria are not recommended in this age group (International PCOS Guideline 2023). Report the findings descriptively and do not label PCOS morphology."
+      };
+    } else if (anyQualifies) {
+      conclusion = {
+        label: "PCOM morphology present", cls: "warn",
+        text: "At least one ovary meets an adult threshold (FNPO ≥20, or ovarian volume ≥10 mL). This is a morphological finding: it supports, but does not diagnose, PCOS, which also needs clinical and biochemical criteria. Rotterdam 2003 used ≥12 follicles 2–9 mm; the 2023 guideline raises the adult TV threshold to ≥20."
+      };
+    } else if (anyEvaluable) {
+      conclusion = {
+        label: "PCOM morphology not demonstrated", cls: "ok",
+        text: "The evaluable ovary or ovaries are below both adult thresholds (FNPO <20 and volume <10 mL). A single scan cannot exclude PCOS, and thresholds vary with the transducer and the route."
+      };
+    } else {
+      conclusion = {
+        label: "Not assessable on this scan", cls: "warn",
+        text: "Neither ovary has a usable count or volume for this criterion — usually because of the route, a dominant follicle, or a corpus luteum. Use the contralateral ovary, or repeat transvaginally in the early follicular phase."
+      };
+    }
+    var notes = [];
+    if (rows.some(function (r) { return r.limited && !adolescent; })) {
+      notes.push("Where a dominant follicle or a corpus luteum is present, the count is taken from the contralateral ovary. A dominant follicle is excluded from ovarian volume in the guideline definition; this tool cannot subtract it, so the volume criterion is withheld on that side.");
+    }
+    if (approach === "ta") notes.push("Transvaginal scanning is the reference route for antral counts; transabdominal counts under-read.");
+    notes.push("Antral counts are best made in the early follicular phase (cycle day 2–5), before a dominant follicle is selected.");
+    return { hasData: true, rows: rows, conclusion: conclusion, notes: notes, age: age, adolescent: adolescent, anyQualifies: anyQualifies, anyEvaluable: anyEvaluable };
+  }
+  /* The antral count belongs to the earliest scan that has ovarian data (best
+     in the early follicular phase), so a later scan without a count does not
+     erase a baseline measurement. */
+  function fReserveScan(scans) {
+    var withData = (scans || []).filter(function (s) { return fReserveAssessment(s, {}).hasData; });
+    if (!withData.length) return null;
+    withData.sort(function (a, b) { return (num(a.cycleDay) || 99) - (num(b.cycleDay) || 99); });
+    /* Prefer the earliest (early-follicular) measurement, but never bury a
+       later scan that actually meets a threshold. */
+    for (var i = 0; i < withData.length; i++) {
+      if (fReserveAssessment(withData[i], {}).anyQualifies) return withData[i];
+    }
+    return withData[0];
+  }
+  function fReserveSnippet(scan, rec) {
+    var a = fReserveAssessment(scan, rec);
+    if (!a.hasData) return "";
+    var bits = [];
+    a.rows.forEach(function (r) {
+      var seg = r.side === "right" ? "Right ovary" : "Left ovary";
+      var parts = [];
+      if (r.vol != null) parts.push("volume " + r.vol.toFixed(1) + " mL");
+      if (r.afc != null) parts.push("antral count " + r.afc + (r.limited ? " (not used for PCOM)" : ""));
+      if (parts.length) bits.push(seg + ": " + parts.join(", ") + ".");
+    });
+    return bits.join(" ") + " " + a.conclusion.label + " — " + a.conclusion.text;
+  }
+
+  /* ------------------------------------------------------------------
+     NEXT STEP
+     ------------------------------------------------------------------ */
+  function fMidLuteal(cycle) {
+    var eo = fExpectedOv(cycle);
+    if (eo.day == null || !cycle || !cycle.cd1) return null;
+    var d = parseLocalDate(cycle.cd1);
+    if (!d) return null;
+    var cd = eo.day + 7;
+    return { day: cd, iso: addDays(d, cd - 1).toISOString().slice(0, 10) };
+  }
+  function fMidLutealText(cycle) {
+    var ml = fMidLuteal(cycle);
+    if (!ml) return "about 7 days before the expected period (mid-luteal)";
+    return "around " + formatDate(parseLocalDate(ml.iso)) + " (cycle day " + ml.day + ", about 7 days after the expected ovulation)";
+  }
+  function fNextScanAdvice(cycle, scans) {
+    cycle = cycle || {};
+    scans = scans || [];
+    var type = cycle.type || "natural";
+    var stimulated = type === "oi" || type === "iui" || type === "art";
+    if (!scans.length) {
+      return "No scans yet. If the purpose is an antral count, scan in the early follicular phase (cycle day 2–5); if it is ovulation tracking, start around day 9–10 in a natural cycle, or per the stimulation protocol.";
+    }
+    var last = scans[scans.length - 1];
+    var prev = scans.length > 1 ? scans[scans.length - 2] : null;
+    var ov = fOvulationSigns(prev, last);
+    var lab = fPerScanLabel({ scan: last, prev: prev, cycle: cycle, ov: ov });
+    var ovIndex = -1;
+    for (var j = 1; j < scans.length; j++) {
+      var lj = fPerScanLabel({ scan: scans[j], prev: scans[j - 1], cycle: cycle });
+      if (lj.code === "consistent_ovulation" || lj.code === "postov_collapse") ovIndex = j;
+    }
+    if (ovIndex >= 0) {
+      return "Ovulation is already documented on imaging (cycle day " + (scans[ovIndex].cycleDay != null ? scans[ovIndex].cycleDay : "—") +
+        "), so serial follicular scanning can stop. A mid-luteal progesterone " + fMidLutealText(cycle) +
+        " would corroborate it (NICE: >30 nmol/L is consistent with ovulation).";
+    }
+    if (lab.code === "probable_ovulation") {
+      return "Probable ovulation. One confirmatory scan in 2–3 days (looking for collapse or a corpus luteum), or a mid-luteal progesterone " + fMidLutealText(cycle) + ", would settle it.";
+    }
+    if (lab.code === "lufs") {
+      return "A persistent mature follicle without collapse. Repeat in 48–72 hours, and correlate with a luteal progesterone: a progesterone rise proves luteinisation, not rupture. If this repeats across cycles, mention it to the treating clinician.";
+    }
+    var lead = fLeading(last);
+    if (!lead) {
+      return "No leading follicle measurable. Repeat in 3–5 days, or start tracking from the early follicular phase if the cycle day is unknown.";
+    }
+    var mean = lead.mean;
+    var gr = prev ? fGrowthRate(prev, last) : null;
+    var band = fGrowthBands(type);
+    var rate = gr && gr.mmPerDay > 0.3 ? gr.mmPerDay : (band.lo + band.hi) / 2;
+    var target = 18;
+    var days;
+    if (mean >= target) days = 1;
+    else days = Math.round((target - mean) / Math.max(0.7, rate));
+    days = clamp(days, 1, 10);
+    if (stimulated) {
+      if (mean >= 16) return "Lead follicle " + mean.toFixed(1) + " mm in a stimulated cycle. Trigger timing is a protocol decision (often 17–20 mm for IVF, 21–22 mm in clomiphene cycles); scan daily or as the protocol directs until trigger.";
+      return "Lead follicle " + mean.toFixed(1) + " mm. At the current rate (about " + rate.toFixed(1) + " mm/day) the usual trigger range is roughly " + days + " day" + (days === 1 ? "" : "s") + " away; scan every 1–3 days as the protocol directs.";
+    }
+    if (mean >= 18) {
+      return "Lead follicle " + mean.toFixed(1) + " mm — mature range. Scan again in 1–2 days (or 24–48 hours after a trigger) to document collapse or corpus luteum formation.";
+    }
+    return "Lead follicle " + mean.toFixed(1) + " mm. At about " + rate.toFixed(1) + " mm/day the mature range is roughly " + days + " day" + (days === 1 ? "" : "s") + " away; a scan in " + days + "–" + (days + 1) + " days is the usual interval.";
+  }
+
+  /* ------------------------------------------------------------------
+     NARRATIVES
+     ------------------------------------------------------------------ */
   function fScanNarrative(cycle, scans, idx) {
     var scan = scans[idx];
     var prev = idx > 0 ? scans[idx - 1] : null;
@@ -7565,30 +7990,33 @@
     var gr = prev ? fGrowthRate(prev, scan) : null;
     var cd = scan.cycleDay != null ? "Cycle day " + scan.cycleDay : "Undated cycle day";
     var lines = [];
-    lines.push(cd + " (" + formatDate(parseLocalDate(scan.date)) + "). " + (scan.approach === "ta" ? "Transabdominal" : scan.approach === "both" ? "Combined TA/TV" : "Transvaginal") + " assessment.");
+    lines.push(cd + " (" + formatDate(parseLocalDate(scan.date)) + "). " +
+      (scan.approach === "ta" ? "Transabdominal" : scan.approach === "both" ? "Combined TA/TV" : "Transvaginal") + " assessment.");
+    var postOv = lab.code === "consistent_ovulation" || lab.code === "probable_ovulation" || lab.code === "luteal" || lab.code === "postov_collapse";
     if (lead) {
       var side = (lead.follicle.ovary || scan.side || "unspecified");
-      lines.push("Leading follicle: mean diameter " + lead.mean.toFixed(1) + " mm (" + side + " ovary). " + size.label + ".");
+      var singles = [num(lead.follicle.d1), num(lead.follicle.d2), num(lead.follicle.d3)].filter(function (x) { return x != null && x > 0; });
+      var dims = singles.length > 1 ? "; " + singles.join(" × ") + " mm" : "; single diameter recorded";
+      if (postOv) {
+        lines.push("Leading structure: mean diameter " + lead.mean.toFixed(1) + " mm (" + side + " ovary" + dims +
+          ") — a post-ovulatory collapsed follicle / corpus luteum, so its size is not read against the follicular-growth bands.");
+      } else {
+        lines.push("Leading follicle: mean diameter " + lead.mean.toFixed(1) + " mm (" + side + " ovary" + dims + "). " + size.label + ".");
+      }
     } else {
-      lines.push("No measurable dominant follicle recorded on this visit.");
+      lines.push(scan.wall === "not_seen" ? "No measurable leading follicle recorded; the dominant follicle was not visualised on this visit." : "No measurable dominant follicle recorded on this visit.");
     }
     var others = fAllMeans(scan).slice(1).filter(function (m) { return m >= 10; });
     if (others.length) lines.push("Additional follicles ≥10 mm: " + others.map(function (m) { return m.toFixed(1) + " mm"; }).join(", ") + ".");
-    if (gr) {
-      var gtxt = (gr.mmPerDay >= 0 ? "+" : "") + gr.mmPerDay.toFixed(1) + " mm/day over " + gr.days + " day" + (gr.days === 1 ? "" : "s");
-      if (gr.mmPerDay < 0.5 && gr.mmPerDay > -0.3 && gr.days >= 2 && lab.code !== "consistent_ovulation" && lab.code !== "probable_ovulation") {
-        lines.push("Interval growth " + gtxt + " — slow/stagnant relative to the usual 1–2 mm/day follicular-phase range.");
-      } else {
-        lines.push("Interval growth " + gtxt + " (usual natural-cycle range about 1.0–2.0 mm/day; stimulated cycles may be faster).");
-      }
-    }
+    var gtxt = fGrowthNarrative(gr, cycle.type || "natural", lab.code);
+    if (gtxt) lines.push(gtxt);
     lines.push("Endometrium: " + endo.label + "." + (endo.extra || ""));
-    if (ov.signs.length) {
-      lines.push("Ovulation-related findings: " + ov.signs.map(function (s) { return s.text; }).join("; ") + ".");
-    }
+    if (ov.signs.length) lines.push("Ovulation-related findings: " + ov.signs.map(function (s) { return s.text; }).join("; ") + ".");
+    var reserve = fReserveSnippet(fReserveScan(scans) || scan, fActive());
+    if (reserve) lines.push("Ovarian morphology: " + reserve);
     if (scan.note) lines.push("Note: " + scan.note);
     lines.push("Impression: " + lab.label + ".");
-    return { text: lines.join(" "), label: lab, ov: ov, lead: lead, size: size, endo: endo, growth: gr };
+    return { text: lines.join(" "), label: lab, ov: ov, lead: lead, size: size, endo: endo, growth: gr, lufs: fLufsCheck(cycle, scan, prev, ov) };
   }
   function fTrendNarrative(cycle, scans) {
     if (!scans.length) return "No scans in this series yet.";
@@ -7608,27 +8036,25 @@
     var rates = [];
     for (var i = 1; i < scans.length; i++) {
       var g = fGrowthRate(scans[i - 1], scans[i]);
-      if (g && g.mmPerDay > -0.2) rates.push(g.mmPerDay);
+      if (g && g.mmPerDay > 0 && g.days >= 1 && g.to >= g.from) rates.push(g.mmPerDay);
     }
     if (rates.length) {
       var avg = rates.reduce(function (a, b) { return a + b; }, 0) / rates.length;
-      parts.push("Mean interval growth while the follicle was enlarging: " + avg.toFixed(1) + " mm/day.");
+      var band = fGrowthBands(cycle.type || "natural");
+      parts.push("Mean interval growth while the follicle was enlarging: " + avg.toFixed(1) + " mm/day (expected " + band.text + ").");
     }
     var type = cycle.type || "natural";
-    var exp = fExpectedOvDay(cycle.cycleLen, cycle.luteal);
+    var eo = fExpectedOv(cycle);
     if (type === "irregular") {
       parts.push("Cycle length is irregular — calendar-day predictions are not used as proof of ovulation or anovulation.");
     } else {
-      parts.push("For a " + (num(cycle.cycleLen) || 28) + "-day cycle with a " + (num(cycle.luteal) || 14) + "-day luteal assumption, expected ovulation is around day " + exp + " (range, not a fixed 14-day follicular phase).");
+      parts.push("For a " + (num(cycle.cycleLen) || 28) + "-day cycle with a " + (num(cycle.luteal) || 14) + "-day luteal assumption, ovulation is expected around day " + eo.day +
+        (eo.source === "trigger" ? " (from the recorded trigger date plus about 36–40 hours)" : "") + " — a window, not a fixed 14-day follicular phase.");
     }
     if (ov.score >= 2) parts.push("The latest interval shows " + ov.score + " ovulation-related sign" + (ov.score === 1 ? "" : "s") + ".");
     else parts.push("Serial change has not yet produced a confident ovulation pattern.");
-    var nLarge = 0;
-    scans.forEach(function (s) {
-      fAllMeans(s).forEach(function (m) { if (m >= 12) nLarge++; });
-    });
     if ((type === "art" || type === "oi") && fAllMeans(last).filter(function (m) { return m >= 12; }).length >= 15) {
-      parts.push("Multiple large follicles are present — correlate with the stimulation protocol and OHSS-risk assessment; this tool does not calculate OHSS risk.");
+      parts.push("Many large follicles are present — correlate with the stimulation protocol and an OHSS-risk assessment; this tool does not calculate OHSS risk.");
     }
     return parts.join(" ");
   }
@@ -7643,53 +8069,60 @@
     var endo = fEndoNote(num(last.emMm), last.emPattern, cycle.type);
     var lead = fLeading(last);
     var type = cycle.type || "natural";
-    var exp = fExpectedOvDay(cycle.cycleLen, cycle.luteal);
     var lastIsMarked = !!last.lastScan;
     var enough = scans.length >= 2;
+    var reserve = fReserveAssessment(fReserveScan(scans), fActive());
     var text = "";
     var cls = "ok";
 
     if (!enough) {
       cls = "warn";
-      text = "Serial imaging is insufficient for definitive ovulation confirmation; a repeat scan is recommended. A single visit can describe follicle size and endometrial appearance but cannot establish rupture.";
+      text = "Serial imaging is insufficient for definitive ovulation confirmation; a repeat scan is recommended. A single visit can describe follicle size and the endometrial appearance but cannot establish rupture.";
     } else if (lab.code === "consistent_ovulation") {
-      text = "Findings suggest recent ovulation with";
       var bits = [];
-      if (ov.signs.some(function (s) { return s.id === "cl" || s.id === "cl_sus"; })) bits.push("corpus luteum formation");
-      if (ov.signs.some(function (s) { return s.id === "fluid"; })) bits.push("pelvic free fluid");
-      if (ov.signs.some(function (s) { return s.id === "collapse" || s.id === "shrink"; })) bits.push("follicular collapse");
+      if (ov.signs.some(function (s) { return s.id === "cl"; })) bits.push("corpus luteum formation");
+      if (ov.signs.some(function (s) { return s.id === "fluid"; })) bits.push("new pelvic free fluid");
+      if (ov.signs.some(function (s) { return s.id === "collapse" || s.id === "shrink" || s.id === "disappear"; })) bits.push("follicular collapse");
       if (last.emPattern === "secretory") bits.push("secretory endometrial transformation");
-      text = "Findings suggest recent ovulation" + (bits.length ? " with " + bits.join(", ") : "") + ". This is an ultrasound impression, not laboratory confirmation of oocyte release.";
+      text = "Findings suggest recent ovulation" + (bits.length ? " with " + bits.join(", ") : "") +
+        " (" + ov.score + " independent signs). This is an ultrasound impression and does not itself prove oocyte release — a luteal progesterone or a subsequent pregnancy is the biochemical correlate.";
+    } else if (lab.code === "postov_collapse") {
+      text = "The dominant follicle is no longer present as a cystic structure, which is the expected post-ovulatory appearance. Only one sign was recorded, so ovulation is described rather than scored; a corpus luteum, new free fluid, or a luteal progesterone would corroborate it.";
     } else if (lab.code === "probable_ovulation") {
-      text = "Findings are consistent with probable ovulation based on " + ov.score + " supporting signs. Residual uncertainty remains; correlate with LH kit, progesterone, or a further luteal-phase scan if management depends on confirmation.";
-      cls = "ok";
-    } else if (lab.code === "preovulatory" || lab.code === "periovulatory") {
+      text = "Findings are consistent with probable ovulation based on " + ov.score + " supporting signs. Residual uncertainty remains; correlate with an LH kit, a mid-luteal progesterone " + fMidLutealText(cycle) + ", or a further luteal-phase scan if management depends on confirmation.";
+    } else if (lab.code === "preovulatory" || lab.code === "periovulatory" || lab.code === "late_dominant") {
       text = "Findings are consistent with a mature dominant follicle";
-      if (last.emPattern === "trilaminar" || last.emPattern === "periovulatory") text += ", peri-ovulatory endometrium";
-      text += ", and likely impending ovulation.";
+      if (last.emPattern === "trilaminar" || last.emPattern === "periovulatory") text += " with peri-ovulatory endometrium";
+      text += ", and likely impending ovulation." + (lead ? " The lead follicle measures " + lead.mean.toFixed(1) + " mm." : "");
       if (type === "oi" || type === "iui" || type === "art") {
-        text += " In stimulated/IUI/ART cycles, trigger timing follows the treating protocol (often when the lead follicle is in the mid-teens to low-20 mm range) rather than a single universal diameter.";
+        text += " In stimulated / IUI / ART cycles, trigger timing follows the treating protocol (often 17–20 mm for IVF, 21–22 mm in clomiphene cycles) rather than one universal diameter.";
       }
     } else if (lab.code === "lufs") {
       cls = "warn";
-      text = "A mature-range follicle persisted without demonstrated collapse. This may represent a luteinised unruptured follicle or delayed ovulation. Repeat imaging and/or luteal progesterone may clarify; do not assume oocyte release.";
+      text = "A mature-range follicle persisted without collapse" + (last.emPattern === "secretory" || last.wall === "crenated" ? ", with luteal-type wall or endometrial change" : "") +
+        ". This may represent a luteinised unruptured follicle or simply delayed ovulation. Repeat imaging in 48–72 hours and correlate with progesterone: a progesterone rise confirms luteinisation, not rupture. Do not assume oocyte release.";
     } else if (lab.code === "anovulatory") {
       cls = "warn";
-      text = "No dominant follicle was demonstrated in the expected late-follicular window of this cycle length. This pattern is compatible with anovulation on imaging but is not a complete endocrine diagnosis.";
-    } else if (type === "irregular" && lab.code !== "consistent_ovulation") {
+      text = "No dominant follicle was demonstrated in the expected late-follicular window of this cycle length. This pattern is compatible with anovulation on imaging but is not a complete endocrine diagnosis; correlate with cycle history, LH, and progesterone.";
+    } else if (type === "irregular" && lab.code !== "luteal") {
       cls = "warn";
       text = "In this irregular cycle, serial imaging remains inconclusive for ovulation. Calendar-day rules are unreliable when cycle length varies. Continue tracking or add biochemical correlation (LH, mid-luteal progesterone) rather than forcing an ovulatory call.";
     } else {
       cls = "warn";
-      text = "Serial imaging is insufficient for definitive ovulation confirmation; repeat scan recommended. Current findings: " + lab.label.toLowerCase() + (lead ? " (lead follicle " + lead.mean.toFixed(1) + " mm)" : "") + "; endometrium " + endo.label + ".";
+      text = "Serial imaging is insufficient for definitive ovulation confirmation; a repeat scan is recommended. Current findings: " + lab.label.toLowerCase() +
+        (lead ? " (lead follicle " + lead.mean.toFixed(1) + " mm)" : "") + "; endometrium " + endo.label + ".";
     }
 
-    if (!lastIsMarked && enough && (lab.code === "preovulatory" || lab.code === "periovulatory" || lab.code === "dominant")) {
-      text += " If this is not the final visit, a scan 1–2 days after the expected ovulatory window (or 36–48 hours after trigger) is the most useful way to document collapse or corpus luteum.";
+    if (!lastIsMarked && enough && (lab.code === "preovulatory" || lab.code === "periovulatory" || lab.code === "dominant" || lab.code === "late_dominant")) {
+      text += " Next step: " + fNextScanAdvice(cycle, scans);
     }
-
+    if (reserve.hasData && !/Ovarian morphology:/.test(text)) text += " Ovarian morphology: " + reserve.conclusion.label + ".";
     text += " Decision support only — correlate with clinical findings, endocrine tests, and departmental protocol.";
-    return { cls: cls, title: lastIsMarked || lab.code === "consistent_ovulation" || lab.code === "probable_ovulation" || scans.length >= 3 ? "End-of-tracking interpretation" : "Interim interpretation", text: text, label: lab };
+    return {
+      cls: cls,
+      title: lastIsMarked || lab.code === "consistent_ovulation" || lab.code === "probable_ovulation" || scans.length >= 3 ? "End-of-tracking interpretation" : "Interim interpretation",
+      text: text, label: lab
+    };
   }
 
   function fEsc(s) {
@@ -7734,15 +8167,82 @@
         fRenderFollicleRows(fol);
       });
     });
+    document.querySelectorAll("#f-foll-body input").forEach(function (inp) {
+      inp.addEventListener("input", fPaintFollLive);
+      inp.addEventListener("change", fPaintFollLive);
+    });
+    fPaintFollLive();
+  }
+  /* Live reading of the table so the sonographer sees the mean (and which
+     follicle is leading) while typing, instead of only after saving. */
+  function fPaintFollLive() {
+    var fol = fReadFolliclesFromForm();
+    var host = document.getElementById("f-foll-live");
+    if (!host) return;
+    if (!fol.length) { host.textContent = "No follicle entered yet — at least d1 is needed."; return; }
+    var best = null;
+    var bits = fol.map(function (f) {
+      var m = fMeanDiam(f);
+      var n = [f.d1, f.d2, f.d3].filter(function (x) { return num(x) != null && num(x) > 0; }).length;
+      if (m == null) return "";
+      if (!best || m > best.mean) best = { mean: m, side: f.ovary, n: n };
+      return (f.ovary === "left" ? "L" : "R") + " " + m.toFixed(1) + (n > 1 ? "" : "*");
+    }).filter(Boolean);
+    if (!best) { host.textContent = "No diameter entered yet."; return; }
+    host.innerHTML = "Live: " + fEsc(bits.join(" · ")) + ' mm — leading <strong>' + best.mean.toFixed(1) + " mm</strong> (" +
+      (best.side === "left" ? "left" : "right") + " ovary" + (best.n > 1 ? "" : ", single diameter") + ").";
+  }
+  function fReadOvaries() {
+    var out = {};
+    ["right", "left"].forEach(function (side) {
+      out[side] = { l: "", w: "", h: "", afc: "" };
+    });
+    document.querySelectorAll("#f-ov-table input").forEach(function (inp) {
+      var side = inp.getAttribute("data-side");
+      if (!side || !out[side]) return;
+      var k = inp.classList.contains("ov-l") ? "l" : inp.classList.contains("ov-w") ? "w" : inp.classList.contains("ov-h") ? "h" : "afc";
+      out[side][k] = inp.value;
+    });
+    return out;
+  }
+  function fWriteOvaries(o) {
+    o = o || {};
+    document.querySelectorAll("#f-ov-table input").forEach(function (inp) {
+      var side = inp.getAttribute("data-side");
+      var k = inp.classList.contains("ov-l") ? "l" : inp.classList.contains("ov-w") ? "w" : inp.classList.contains("ov-h") ? "h" : "afc";
+      var v = o[side] && o[side][k] != null ? o[side][k] : "";
+      inp.value = v === "" ? "" : String(v);
+    });
+    fPaintOvLive();
+  }
+  function fPaintOvLive() {
+    var host = document.getElementById("f-ov-live");
+    if (!host) return;
+    var o = fReadOvaries();
+    var bits = [];
+    ["right", "left"].forEach(function (side) {
+      var d = o[side];
+      var vol = fOvarianVolume(d);
+      var afc = num(d.afc);
+      var seg = [];
+      if (vol != null) seg.push("volume " + (Math.round(vol * 10) / 10).toFixed(1) + " mL");
+      if (afc != null) seg.push("FNPO " + Math.round(afc));
+      if (seg.length) bits.push((side === "right" ? "Right" : "Left") + ": " + seg.join(", "));
+    });
+    host.textContent = bits.length ? bits.join(" · ") + " (adult PCOM thresholds: FNPO ≥20 or volume ≥10 mL)." : "Optional. Leave blank if not measured — nothing is inferred from an empty row.";
   }
   function fClearForm() {
     // A half-typed scan should be recoverable after an accidental Clear form.
     var recover = {
       emMm: val("f-em-mm"), emPattern: val("f-em-pattern"), wall: val("f-wall"), echoes: val("f-echoes"),
       fluid: val("f-fluid"), cl: val("f-cl"), side: val("f-side"), note: val("f-note"),
-      lastScan: checked("f-last-scan"), follicles: fReadFolliclesFromForm()
+      lastScan: checked("f-last-scan"), follicles: fReadFolliclesFromForm(), ovaries: fReadOvaries()
     };
-    var hadSomething = !!(recover.emMm || recover.note || recover.follicles.length ||
+    var ovUsed = ["right", "left"].some(function (side) {
+      var d = recover.ovaries[side] || {};
+      return ["l", "w", "h", "afc"].some(function (k) { return String(d[k] || "").trim() !== ""; });
+    });
+    var hadSomething = !!(recover.emMm || recover.note || recover.follicles.length || ovUsed ||
       (recover.wall && recover.wall !== "smooth") || (recover.cl && recover.cl !== "none") ||
       (recover.fluid && recover.fluid !== "none") || recover.emPattern || recover.lastScan);
     if (hadSomething) {
@@ -7757,6 +8257,7 @@
         document.getElementById("f-side").value = recover.side || "right";
         document.getElementById("f-note").value = recover.note || "";
         document.getElementById("f-last-scan").checked = !!recover.lastScan;
+        fWriteOvaries(recover.ovaries);
         announce("Unsaved scan entry restored.");
       });
     }
@@ -7773,9 +8274,12 @@
     document.getElementById("f-last-scan").checked = false;
     document.getElementById("f-note").value = "";
     var qd = document.getElementById("f-max-d"); if (qd) qd.value = "";
+    var qd2 = document.getElementById("f-max-d2"); if (qd2) qd2.value = "";
     var qe = document.getElementById("f-max-em"); if (qe) qe.value = "";
+    fWriteOvaries(null);
     fRenderFollicleRows([fDefaultFollicle(), fDefaultFollicle()]);
     fAutoCycleDay();
+    fPaintDateLive();
     set("f-save-msg", "");
   }
   function fAutoCycleDay() {
@@ -7788,6 +8292,32 @@
         if (!val("f-cd") || !fEditingId) document.getElementById("f-cd").value = String(cd);
       }
     }
+    fPaintDateLive();
+  }
+  /* The single most common folliculometry error is entering a scan against
+     the wrong day 1. Echo the derived cycle day, the ovulatory window and its
+     calendar dates back under the form so the mistake is visible before save. */
+  function fPaintDateLive() {
+    var host = document.getElementById("f-date-live");
+    if (!host) return;
+    var cycle = fReadCycle();
+    var sd = val("f-scan-date");
+    var eo = fExpectedOv(cycle);
+    var bits = [];
+    if (sd && parseLocalDate(sd)) {
+      var cd = fCycleDay(sd, cycle.cd1, val("f-cd"));
+      bits.push("This scan: " + formatDate(parseLocalDate(sd)) + (cd != null ? " · cycle day " + cd : " · undated (enter day 1 or the cycle day)"));
+    }
+    if (eo.day != null && cycle.cd1) {
+      var d1 = parseLocalDate(cycle.cd1);
+      var lo = addDays(d1, eo.day - 2);
+      var hi = addDays(d1, eo.day + 1);
+      bits.push("Ovulatory window: day " + (eo.day - 1) + "–" + (eo.day + 1) + " (" +
+        lo.toLocaleDateString("en-GB", { day: "numeric", month: "short" }) + " – " +
+        hi.toLocaleDateString("en-GB", { day: "numeric", month: "short" }) + ")" +
+        (eo.source === "trigger" ? ", from the trigger date" : ""));
+    }
+    host.textContent = bits.length ? bits.join(" · ") : "Enter day 1 (or use the cycle day) and the expected ovulatory window is shown here before you save.";
   }
   function fReadCycle() {
     return {
@@ -7813,31 +8343,60 @@
       return (a.date || "").localeCompare(b.date || "") || (a.cycleDay || 0) - (b.cycleDay || 0);
     });
   }
-  function fChartSvg(scans) {
+  /* Growth chart: leading mean diameter against cycle day, with the
+     expected ovulatory window shaded, the 18 mm maturity line, and the
+     measured rate printed on each segment. Collapse (a smaller follicle
+     after ovulation) stays visible instead of being hidden. */
+  function fChartSvg(scans, cycle) {
+    cycle = cycle || {};
     var pts = scans.map(function (s) {
       var L = fLeading(s);
-      return { cd: s.cycleDay, mean: L ? L.mean : null, date: s.date };
+      return { cd: s.cycleDay, mean: L ? L.mean : null, date: s.date, collapsed: s.wall === "collapsed" };
     }).filter(function (p) { return p.mean != null && p.cd != null; });
-    if (pts.length < 1) return '<p class="empty">Growth chart appears after a dated leading follicle is recorded.</p>';
+    if (!pts.length) return '<p class="empty">The growth chart appears once a dated leading follicle is recorded.</p>';
     var minCd = Math.min.apply(null, pts.map(function (p) { return p.cd; })) - 1;
     var maxCd = Math.max.apply(null, pts.map(function (p) { return p.cd; })) + 1;
+    if (maxCd - minCd < 4) { minCd -= 1; maxCd += 1; }
     var maxMm = Math.max(24, Math.max.apply(null, pts.map(function (p) { return p.mean; })) + 4);
-    var W = 520, H = 180, mL = 36, mR = 10, mT = 12, mB = 28;
+    var W = 520, H = 200, mL = 38, mR = 12, mT = 14, mB = 34;
     var plotW = W - mL - mR, plotH = H - mT - mB;
     function x(cd) { return mL + ((cd - minCd) / (maxCd - minCd || 1)) * plotW; }
     function y(mm) { return mT + plotH - (mm / maxMm) * plotH; }
+    var svg = "";
+    svg += '<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="#FFFBF6" rx="10"/>';
+    // Expected ovulatory window (day −1 to day +1), only when the cycle is dated.
+    var eo = fExpectedOv(cycle);
+    if (eo.day != null && eo.day > minCd - 1 && eo.day < maxCd + 1) {
+      var wx1 = x(Math.max(minCd, eo.day - 1)), wx2 = x(Math.min(maxCd, eo.day + 1));
+      svg += '<rect x="' + wx1.toFixed(1) + '" y="' + mT + '" width="' + Math.max(6, wx2 - wx1).toFixed(1) + '" height="' + plotH + '" fill="#C45C4A" opacity="0.08"/>';
+      svg += '<text x="' + ((wx1 + wx2) / 2).toFixed(1) + '" y="' + (mT + 10) + '" text-anchor="middle" fill="#A8543F" font-size="9" font-family="ui-monospace,monospace">ovulation window</text>';
+    }
+    [12, 18, 25].filter(function (g) { return g < maxMm; }).forEach(function (g) {
+      var dash = g === 18 ? ' stroke-dasharray="4 3"' : "";
+      svg += '<line x1="' + mL + '" y1="' + y(g).toFixed(1) + '" x2="' + (W - mR) + '" y2="' + y(g).toFixed(1) + '" stroke="#E6D7C6"' + dash + '/>';
+      svg += '<text x="4" y="' + (y(g) + 3).toFixed(1) + '" fill="#6A6158" font-size="10" font-family="ui-monospace,monospace">' + g + '</text>';
+    });
     var poly = pts.map(function (p) { return x(p.cd).toFixed(1) + "," + y(p.mean).toFixed(1); }).join(" ");
-    var dots = pts.map(function (p) {
-      return '<circle cx="' + x(p.cd).toFixed(1) + '" cy="' + y(p.mean).toFixed(1) + '" r="3.5" fill="#C45C4A"/>';
-    }).join("");
-    var grid = [10, 16, 18, 25].filter(function (g) { return g < maxMm; }).map(function (g) {
-      return '<line x1="' + mL + '" y1="' + y(g) + '" x2="' + (W - mR) + '" y2="' + y(g) + '" stroke="#E6D7C6"/><text x="4" y="' + (y(g) + 3) + '" fill="#6A6158" font-size="10" font-family="ui-monospace,monospace">' + g + '</text>';
-    }).join("");
-    return '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="Leading follicle growth">' +
-      '<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="#FFFBF6" rx="10"/>' + grid +
-      '<polyline fill="none" stroke="#C45C4A" stroke-width="1.6" points="' + poly + '"/>' + dots +
-      '<text x="' + (W / 2) + '" y="' + (H - 6) + '" text-anchor="middle" fill="#6A6158" font-size="10" font-family="ui-monospace,monospace">Cycle day</text>' +
-      '</svg><div class="chart-legend"><span><span class="sw" style="background:#C45C4A"></span>Leading follicle mean diameter (mm)</span></div>';
+    svg += '<polyline fill="none" stroke="#C45C4A" stroke-width="1.8" stroke-linejoin="round" points="' + poly + '"/>';
+    pts.forEach(function (p, i) {
+      svg += '<circle cx="' + x(p.cd).toFixed(1) + '" cy="' + y(p.mean).toFixed(1) + '" r="' + (p.collapsed ? 4 : 3.6) + '" fill="' + (p.collapsed ? "#FFFBF6" : "#C45C4A") + '" stroke="#C45C4A" stroke-width="1.6"/>';
+      svg += '<title>CD ' + p.cd + ': ' + p.mean.toFixed(1) + ' mm</title>';
+      if (i > 0) {
+        var pp = pts[i - 1];
+        var d = p.cd - pp.cd;
+        if (d > 0) {
+          var rate = (p.mean - pp.mean) / d;
+          var midX = ((x(p.cd) + x(pp.cd)) / 2).toFixed(1);
+          var midY = ((y(p.mean) + y(pp.mean)) / 2 - 5).toFixed(1);
+          /* A fall is a rupture/collapse, not a growth rate — label it as such. */
+          var txt = rate < -1.5 ? "collapse" : (rate >= 0 ? "+" : "") + rate.toFixed(1);
+          svg += '<text x="' + midX + '" y="' + midY + '" text-anchor="middle" fill="#6A6158" font-size="9" font-family="ui-monospace,monospace">' + txt + '</text>';
+        }
+      }
+    });
+    svg += '<text x="' + (W / 2) + '" y="' + (H - 6) + '" text-anchor="middle" fill="#6A6158" font-size="10" font-family="ui-monospace,monospace">Cycle day — numbers on the line are mm/day</text>';
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="Leading follicle mean diameter by cycle day, with the expected ovulation window shaded">' + svg + '</svg>' +
+      '<div class="chart-legend"><span><span class="sw" style="background:#C45C4A"></span>Leading follicle mean diameter</span><span><span class="sw" style="background:#C45C4A;opacity:.25;height:10px"></span>Expected ovulation window</span><span><span class="sw" style="background:#FFFBF6;border:1px solid #C45C4A;height:8px"></span>Collapse recorded</span></div>';
   }
   function fRenderPatientList() {
     var st = fState();
@@ -7894,33 +8453,39 @@
       set("f-scan-report-card", '<div class="card-title">Cycle interpretation</div><p class="empty">Select a patient first.</p>');
       set("f-trend-card", '<div class="card-title">Trend interpretation</div><p class="empty">Select a patient first.</p>');
       set("f-final-card", '<div class="card-title">End-of-tracking interpretation</div><p class="empty">Select a patient first.</p>');
+      set("f-next-card", '<div class="card-title">Suggested next step</div><p class="empty">Select a patient first.</p>');
       return;
     }
-    rec.cycle = fReadCycle();
+    /* The stored record is the single source of truth while rendering. The
+       form is flushed into the record by its own change handlers, so a render
+       triggered by anything else can never silently rewrite the cycle. */
+    var cycle = rec.cycle || {};
     var scans = fSortedScans(rec.scans);
-    var cycle = rec.cycle;
-    var exp = fExpectedOvDay(cycle.cycleLen, cycle.luteal);
+    var eo = fExpectedOv(cycle);
+    var exp = eo.day != null ? eo.day : fExpectedOvDay(cycle.cycleLen, cycle.luteal);
 
-    var seriesHtml = '<div class="card-title">Serial scans — ' + fEsc(fPatientLabel(rec)) + ' <span class="chip">' + scans.length + '</span></div>';
+    var seriesHtml = '<div class="twin-head"><div class="card-title" style="margin-bottom:0;">Serial scans — ' + fEsc(fPatientLabel(rec)) + ' <span class="chip">' + scans.length + '</span></div>' +
+      '<div class="f-actions"><button type="button" class="f-chip" id="f-print-series">Print series</button><button type="button" class="f-chip" id="f-copy-series">Copy summary</button></div></div>';
 
-    /* At-a-glance strip so the answer is readable without scrolling the
-       whole page on a phone: leading size now, largest single diameter,
-       cycle day, expected ovulation, and days to that window. */
+    /* At-a-glance strip: the answer is readable without scrolling the page on
+       a phone — leading size now, the largest single diameter, cycle day, the
+       expected ovulatory window, and the measured growth rate. */
     if (scans.length) {
       var lastScan = scans[scans.length - 1];
       var leadNow = fLeading(lastScan);
       var firstScan = scans[0];
       var leadFirst = fLeading(firstScan);
       var dayNow = num(lastScan.cycleDay);
-      var dayGap = dayNow != null ? exp - dayNow : null;
       var strip = "";
-      strip += '<div class="glance"><div><span>Leading now</span><strong>' + (leadNow ? leadNow.mean.toFixed(1) : "—") + ' <em>mm</em></strong></div>';
-      if (lastScan.maxD != null) strip += '<div><span>Largest diameter</span><strong>' + Number(lastScan.maxD).toFixed(1) + ' <em>mm</em></strong></div>';
+      strip += '<div><span>Leading now</span><strong>' + (leadNow ? leadNow.mean.toFixed(1) : "—") + ' <em>mm</em></strong></div>';
+      var maxNow = fLargestDiameter(lastScan);
+      if (maxNow != null && (!leadNow || Math.abs(maxNow - leadNow.mean) > 0.05)) {
+        strip += '<div><span>Largest diameter</span><strong>' + maxNow.toFixed(1) + ' <em>mm</em></strong></div>';
+      }
       strip += '<div><span>Cycle day</span><strong>' + (dayNow != null ? dayNow : "—") + '</strong></div>';
-      strip += '<div><span>Expected ovulation</span><strong>day ' + exp + '</strong></div>';
-      // Growth rate belongs to the follicular (ascending) limb, so measure
-      // from the first dated leading follicle to the peak — not into the
-      // post-ovulation collapse, which would understate growth.
+      strip += '<div><span>Expected ovulation</span><strong>day ' + exp + (eo.source === "trigger" ? " <em>trigger</em>" : "") + '</strong></div>';
+      // Growth belongs to the ascending follicular limb: measure from the first
+      // dated leading follicle to the peak, not into a post-ovulation collapse.
       var peak = null;
       scans.forEach(function (s2) {
         var p = fLeading(s2);
@@ -7933,18 +8498,28 @@
           strip += '<div><span>Growth to peak</span><strong>' + rate.toFixed(2) + ' <em>mm/day</em></strong></div>';
         }
       }
-      if (dayGap != null && lastScan.date !== undefined) {
+      if (dayNow != null) {
         var offBy = dayNow - exp;
         var when = dayNow < exp ? "in " + (exp - dayNow) + " d" : (offBy === 0 ? "today" : "passed " + offBy + " d ago");
         strip += '<div><span>Ovulatory window</span><strong>' + fEsc(when) + '</strong></div>';
+      }
+      if (scans.length >= 2) {
+        var lastOv = fOvulationSigns(scans[scans.length - 2], lastScan);
+        strip += '<div><span>Ovulation signs</span><strong>' + lastOv.score + '<em> sign' + (lastOv.score === 1 ? "" : "s") + '</em></strong></div>';
+      }
+      var res = fReserveAssessment(fReserveScan(scans), rec);
+      if (res.hasData) {
+        var fnpo = Math.max.apply(null, res.rows.map(function (r) { return r.afc == null ? 0 : r.afc; }));
+        strip += '<div><span>Ovarian morphology</span><strong style="font-size:15px;">' + fEsc(res.conclusion.label) + '</strong></div>';
       }
       seriesHtml += '<div class="glance-row">' + strip + '</div>';
     }
 
     if (cycle.cd1) {
       seriesHtml += '<p class="note" style="margin-top:0;">Day 1 ' + formatDate(parseLocalDate(cycle.cd1)) +
-        ' · ' + (cycle.type || "natural") + ' cycle · expected ovulation around day ' + exp +
-        ' (cycle ' + (cycle.cycleLen || 28) + ' − luteal ' + (cycle.luteal || 14) + ')</p>';
+        ' · ' + (cycle.type || "natural") + ' cycle · ovulation expected around day ' + exp +
+        ' (cycle ' + (cycle.cycleLen || 28) + ' − luteal ' + (cycle.luteal || 14) + ')' +
+        (eo.source === "trigger" ? ' · from the trigger date plus about 36–40 hours' : '') + '.</p>';
     }
     if (!scans.length) {
       seriesHtml += '<p class="empty">No scans saved in this tracking series yet. Enter a scan on the left and save it.</p>';
@@ -7953,10 +8528,18 @@
       scans.forEach(function (s, i) {
         var n = fScanNarrative(cycle, scans, i);
         var leadTxt = n.lead ? n.lead.mean.toFixed(1) + " mm" : "—";
+        var nDiam = 0;
+        if (n.lead) nDiam = [n.lead.follicle.d1, n.lead.follicle.d2, n.lead.follicle.d3].filter(function (x) { return num(x) != null && num(x) > 0; }).length;
+        var tag = "";
+        if (n.lufs && n.lufs.possible) tag = ' <span class="f-tag warn">possible LUFS</span>';
+        else if (s.wall === "collapsed") tag = ' <span class="f-tag ok">collapse</span>';
+        else if (s.cl === "typical" || s.cl === "hemorrhagic") tag = ' <span class="f-tag ok">corpus luteum</span>';
         seriesHtml += '<div class="tl-row"><div class="tl-day">CD ' + (s.cycleDay != null ? s.cycleDay : "—") +
-          '</div><div class="tl-body"><strong>' + fEsc(n.label.label) + '</strong> · lead ' + leadTxt +
+          '</div><div class="tl-body"><strong>' + fEsc(n.label.label) + '</strong>' + tag + ' · lead ' + leadTxt +
+          (nDiam > 1 ? "" : nDiam === 1 ? " <span class=\"f-tag\">1 diam</span>" : "") +
           '<div class="note" style="margin-top:4px;">' + fEsc(formatDate(parseLocalDate(s.date))) +
           ' · EM ' + fEsc(n.endo.label) +
+          (s.approach === "ta" ? " · TA" : s.approach === "both" ? " · TA+TV" : " · TV") +
           '</div><div class="log-entry-actions"><button data-fedit="' + fEsc(s.id) + '">Edit</button>' +
           '<button class="danger" data-fdel="' + fEsc(s.id) + '">Delete</button></div></div></div>';
       });
@@ -7964,23 +8547,50 @@
     }
     set("f-series-card", seriesHtml);
 
-    set("f-chart-card", '<div class="card-title">Follicle growth trend</div>' + fChartSvg(scans));
+    set("f-chart-card", '<div class="card-title">Follicle growth trend</div><div class="f-chart">' + fChartSvg(scans, cycle) + '</div>');
 
     if (scans.length) {
       var lastN = fScanNarrative(cycle, scans, scans.length - 1);
-      var sr = '<div class="card-title">Cycle interpretation</div><div class="impression ' + (lastN.label.cls === "warn" ? "warn" : "") + '"><h3>' + fEsc(lastN.label.label) + '</h3><p>' + fEsc(lastN.text) + '</p></div>';
+      var sr = '<div class="card-title">Cycle interpretation — latest visit</div><div class="impression ' + (lastN.label.cls === "warn" ? "warn" : "") + '"><h3>' + fEsc(lastN.label.label) + '</h3><p>' + fEsc(lastN.text) + '</p></div>';
       if (lastN.ov.signs.length) {
-        sr += '<p class="note">Ovulation score: ' + lastN.ov.score + ' independent sign' + (lastN.ov.score === 1 ? "" : "s") + ' (2 = probable; 3+ with collapse or corpus luteum = consistent with ovulation). Ultrasound cannot prove oocyte release.</p>';
+        sr += '<p class="note">Ovulation score: ' + lastN.ov.score + ' independent sign' + (lastN.ov.score === 1 ? "" : "s") + ' (2 = probable; 3 or more including collapse or a corpus luteum = consistent with ovulation). Ultrasound cannot prove oocyte release.</p>';
+      }
+      var resN = fReserveAssessment(fReserveScan(scans), rec);
+      if (resN.hasData) {
+        sr += '<div class="impression ' + (resN.conclusion.cls === "warn" ? "warn" : "") + '"><h3>Ovarian reserve morphology — ' + fEsc(resN.conclusion.label) + '</h3>';
+        sr += '<table class="ref" style="margin-top:10px;"><thead><tr><th>Ovary</th><th>Volume</th><th>FNPO (2–9 mm)</th><th>Threshold</th></tr></thead><tbody>';
+        resN.rows.forEach(function (r) {
+          var th = !r.evaluable ? "not applied" : (r.qualifying || r.volumeQualifying ? "meets ≥1 threshold" : "below both");
+          sr += '<tr><td>' + (r.side === "right" ? "Right" : "Left") + '</td><td>' + (r.vol != null ? r.vol.toFixed(1) + " mL" : "—") +
+            '</td><td>' + (r.afc != null ? r.afc : "—") + '</td><td>' + fEsc(th) + '</td></tr>';
+        });
+        sr += '</tbody></table>';
+        if (resN.notes.length) sr += '<p class="note">' + resN.notes.map(fEsc).join(" ") + '</p>';
+        sr += '</div>';
       }
       set("f-scan-report-card", sr);
       set("f-trend-card", '<div class="card-title">Trend interpretation</div><p class="note" style="margin-top:0;color:var(--paper);font-size:13.5px;line-height:1.55;">' + fEsc(fTrendNarrative(cycle, scans)) + '</p>');
       var fin = fFinalNarrative(cycle, scans);
       set("f-final-card", '<div class="card-title">' + fEsc(fin.title) + '</div><div class="impression ' + (fin.cls === "warn" ? "warn" : "") + '"><h3>Structured impression</h3><p>' + fEsc(fin.text) + '</p></div>');
+      set("f-next-card", '<div class="card-title">Suggested next step</div><p class="note" style="margin-top:0;color:var(--paper);font-size:13.5px;line-height:1.55;">' +
+        fEsc(fNextScanAdvice(cycle, scans)) + '</p>' +
+        '<p class="note">Timing bands used here: natural-cycle growth about 1.0–2.0 mm/day to a mature 18–25 mm; stimulated cycles faster and protocol-driven; hCG trigger to oocyte maturation about 36–40 hours. This tool suggests an interval, it does not schedule a procedure.</p>');
     } else {
       set("f-scan-report-card", '<div class="card-title">Cycle interpretation</div><p class="empty">Save a scan to see the cycle interpretation.</p>');
       set("f-trend-card", '<div class="card-title">Trend interpretation</div><p class="empty">Needs at least two visits.</p>');
       set("f-final-card", '<div class="card-title">End-of-tracking interpretation</div><p class="empty">Complete the series (or tick “last scan”) for an end-of-period impression.</p>');
+      set("f-next-card", '<div class="card-title">Suggested next step</div><p class="note" style="margin-top:0;">' + fEsc(fNextScanAdvice(cycle, scans)) + '</p>');
     }
+
+    var printBtn = document.getElementById("f-print-series");
+    if (printBtn) printBtn.addEventListener("click", function () { fPrintSeries(rec); });
+    var copyBtn = document.getElementById("f-copy-series");
+    if (copyBtn) copyBtn.addEventListener("click", function () {
+      copyToClipboard(fSeriesText(rec), "Folliculometry summary");
+      copyBtn.textContent = "Copied";
+      announce("Folliculometry summary copied.");
+      window.setTimeout(function () { copyBtn.textContent = "Copy summary"; }, 1800);
+    });
 
     document.querySelectorAll("[data-fedit]").forEach(function (b) {
       b.addEventListener("click", function () { fLoadScan(b.getAttribute("data-fedit")); });
@@ -8030,6 +8640,7 @@
     document.getElementById("f-last-scan").checked = !!s.lastScan;
     document.getElementById("f-note").value = s.note || "";
     fRenderFollicleRows(s.follicles && s.follicles.length ? s.follicles : [fDefaultFollicle()]);
+    fWriteOvaries(s.ovaries || null);
     set("f-save-msg", "Editing scan — save to update.");
   }
   function fFormMaxD() {
@@ -8042,6 +8653,53 @@
     return best;
   }
 
+  /* Validation that runs before anything is written. Returns a list of
+     human-readable problems; an empty list means the scan is storable. */
+  function fScanProblems(scan) {
+    var out = [];
+    if (!scan) { out.push("Scan date is required."); return out; }
+    if (!parseLocalDate(scan.date)) out.push("The scan date is not a real calendar date.");
+    (scan.follicles || []).forEach(function (f, i) {
+      var ds = [num(f.d1), num(f.d2), num(f.d3)];
+      ds.forEach(function (d, k) {
+        if (d != null && (d <= 0 || d > 99)) out.push("Follicle row " + (i + 1) + ", d" + (k + 1) + ": enter 1–99 mm.");
+      });
+      if (num(f.d1) != null && num(f.d2) != null && num(f.d3) != null) {
+        var lo = Math.min(num(f.d1), num(f.d2), num(f.d3));
+        var hi = Math.max(num(f.d1), num(f.d2), num(f.d3));
+        if (hi - lo > 15) out.push("Follicle row " + (i + 1) + ": the three diameters differ by more than 15 mm — check which plane each was measured in.");
+      }
+      if (num(f.d2) != null && num(f.d1) == null) out.push("Follicle row " + (i + 1) + ": d1 is blank while d2 is filled — enter the first two diameters in order.");
+    });
+    var others = (scan.follicles || []).slice().sort(function (a, b) { return (fMeanDiam(b) || 0) - (fMeanDiam(a) || 0); });
+    var first = others[0] ? fMeanDiam(others[0]) : null;
+    for (var k = 1; k < others.length; k++) {
+      var m = fMeanDiam(others[k]);
+      if (first != null && m != null && first >= 10 && m <= first / 6) {
+        out.push("One follicle is less than a sixth of the leading diameter — check that d1 and d2 were not swapped and that the right ovary was chosen.");
+        break;
+      }
+    }
+    var em = num(scan.emMm);
+    if (scan.emMm !== "" && scan.emMm != null && em == null) out.push("Endometrial thickness must be a number in mm.");
+    if (em != null && (em <= 0 || em > 40)) out.push("Endometrial thickness must be between 0 and 40 mm.");
+    var ov = scan.ovaries || {};
+    ["right", "left"].forEach(function (side) {
+      var d = ov[side] || {};
+      var dims = [num(d.l), num(d.w), num(d.h)];
+      var filled = dims.filter(function (x) { return x != null; }).length;
+      if (filled > 0 && filled < 3) out.push((side === "right" ? "Right" : "Left") + " ovary: enter all three dimensions or none — volume needs length × width × height.");
+      dims.forEach(function (x) {
+        if (x != null && (x <= 0 || x > 200)) out.push((side === "right" ? "Right" : "Left") + " ovary: dimensions must be 1–200 mm.");
+      });
+      var afc = num(d.afc);
+      if (d.afc !== "" && d.afc != null && (afc == null || afc < 0 || afc > 60)) out.push((side === "right" ? "Right" : "Left") + " ovary: antral count must be 0–60.");
+    });
+    var cd = num(scan.cycleDay);
+    if (scan.cycleDay !== "" && scan.cycleDay != null && (cd == null || cd < 1 || cd > 90)) out.push("Cycle day must be 1–90, or blank.");
+    if (scan.cycleDay != null && scan.cycleDay < 1) out.push("Cycle day 1 is the first day of bleeding — the value cannot be less than 1.");
+    return out;
+  }
   function fCollectScan() {
     var cycle = fReadCycle();
     var date = val("f-scan-date");
@@ -8055,6 +8713,7 @@
       approach: val("f-approach") || "tv",
       follicles: fReadFolliclesFromForm(),
       maxD: fFormMaxD(),
+      ovaries: fReadOvaries(),
       emMm: val("f-em-mm"),
       emPattern: val("f-em-pattern"),
       wall: val("f-wall") || "smooth",
@@ -8084,7 +8743,7 @@
       st = {
         cycle: { type: "natural", cd1: d1, cycleLen: "28", luteal: "14", triggerDate: "", triggerType: "none" },
         scans: [
-          { id: "d1", date: isoAdd(d1, 2), cycleDay: 3, approach: "tv", follicles: [{ ovary: "right", d1: "8", d2: "7", d3: "" }, { ovary: "left", d1: "6", d2: "6", d3: "" }], emMm: "4.0", emPattern: "menstrual", wall: "smooth", echoes: "none", fluid: "none", cl: "none", side: "right", lastScan: false, note: "Baseline" },
+          { id: "d1", date: isoAdd(d1, 2), cycleDay: 3, approach: "tv", follicles: [{ ovary: "right", d1: "8", d2: "7", d3: "" }, { ovary: "left", d1: "6", d2: "6", d3: "" }], ovaries: { right: { l: "31", w: "21", h: "19", afc: "9" }, left: { l: "29", w: "20", h: "18", afc: "8" } }, emMm: "4.0", emPattern: "menstrual", wall: "smooth", echoes: "none", fluid: "none", cl: "none", side: "right", lastScan: false, note: "Baseline — antral count taken on day 3" },
           { id: "d2", date: isoAdd(d1, 7), cycleDay: 8, approach: "tv", follicles: [{ ovary: "right", d1: "12", d2: "11.5", d3: "" }, { ovary: "left", d1: "8", d2: "7", d3: "" }], emMm: "6.5", emPattern: "thin_prolif", wall: "smooth", echoes: "none", fluid: "none", cl: "none", side: "right", lastScan: false, note: "" },
           { id: "d3", date: isoAdd(d1, 11), cycleDay: 12, approach: "tv", follicles: [{ ovary: "right", d1: "18.5", d2: "17.8", d3: "18.0" }], emMm: "8.5", emPattern: "trilaminar", wall: "smooth", echoes: "none", fluid: "none", cl: "none", side: "right", lastScan: false, note: "" },
           { id: "d4", date: isoAdd(d1, 13), cycleDay: 14, approach: "tv", follicles: [{ ovary: "right", d1: "21.2", d2: "20.4", d3: "20.8" }], emMm: "10.0", emPattern: "trilaminar", wall: "smooth", echoes: "none", fluid: "none", cl: "none", side: "right", lastScan: false, note: "Mature-range leading follicle" },
@@ -8095,7 +8754,7 @@
       st = {
         cycle: { type: "irregular", cd1: d1, cycleLen: "35", luteal: "14", triggerDate: "", triggerType: "none" },
         scans: [
-          { id: "i1", date: isoAdd(d1, 4), cycleDay: 5, approach: "tv", follicles: [{ ovary: "right", d1: "6", d2: "5", d3: "" }, { ovary: "left", d1: "7", d2: "6", d3: "" }], emMm: "3.5", emPattern: "thin_prolif", wall: "smooth", echoes: "none", fluid: "none", cl: "none", side: "none", lastScan: false, note: "" },
+          { id: "i1", date: isoAdd(d1, 4), cycleDay: 5, approach: "tv", follicles: [{ ovary: "right", d1: "6", d2: "5", d3: "" }, { ovary: "left", d1: "7", d2: "6", d3: "" }], ovaries: { right: { l: "42", w: "27", h: "24", afc: "22" }, left: { l: "38", w: "25", h: "23", afc: "19" } }, emMm: "3.5", emPattern: "thin_prolif", wall: "smooth", echoes: "none", fluid: "none", cl: "none", side: "none", lastScan: false, note: "Multifollicular both ovaries — PCOM morphology" },
           { id: "i2", date: isoAdd(d1, 11), cycleDay: 12, approach: "tv", follicles: [{ ovary: "left", d1: "11", d2: "10.5", d3: "" }], emMm: "5.5", emPattern: "thin_prolif", wall: "smooth", echoes: "none", fluid: "none", cl: "none", side: "left", lastScan: false, note: "" },
           { id: "i3", date: isoAdd(d1, 17), cycleDay: 18, approach: "tv", follicles: [{ ovary: "left", d1: "13.2", d2: "12.8", d3: "" }], emMm: "6.0", emPattern: "thin_prolif", wall: "smooth", echoes: "none", fluid: "none", cl: "none", side: "left", lastScan: false, note: "Slow growth" },
           { id: "i4", date: isoAdd(d1, 23), cycleDay: 24, approach: "tv", follicles: [{ ovary: "left", d1: "14.0", d2: "13.6", d3: "" }], emMm: "6.2", emPattern: "thin_prolif", wall: "smooth", echoes: "none", fluid: "none", cl: "none", side: "left", lastScan: true, note: "No collapse, no corpus luteum" }
@@ -8136,6 +8795,11 @@
     if (!val("f-cycle-len")) document.getElementById("f-cycle-len").value = "28";
     if (!val("f-luteal")) document.getElementById("f-luteal").value = "14";
     fRenderFollicleRows([fDefaultFollicle(), fDefaultFollicle()]);
+    document.querySelectorAll("#f-ov-table input").forEach(function (inp) {
+      inp.addEventListener("input", fPaintOvLive);
+      inp.addEventListener("change", fPaintOvLive);
+    });
+    fPaintOvLive();
     document.getElementById("f-scan-date").value = new Date().toISOString().slice(0, 10);
     fAutoCycleDay();
 
@@ -8147,13 +8811,21 @@
         fAutoCycleDay();
         renderFolliculometry();
       });
+      el.addEventListener("input", fPaintDateLive);
     });
+    var cdEl = document.getElementById("f-cd");
+    if (cdEl) cdEl.addEventListener("input", fPaintDateLive);
     ["f-name","f-mrn","f-pnote"].forEach(function (id) {
       var el = document.getElementById(id);
       if (!el) return;
       el.addEventListener("change", function () { fFlushActive(); renderFolliculometry(); });
       el.addEventListener("blur", function () { fFlushActive(); fRenderPatientList(); });
     });
+    var ageEl = document.getElementById("f-age");
+    if (ageEl) {
+      ageEl.addEventListener("change", function () { fFlushActive(); renderFolliculometry(); });
+      ageEl.addEventListener("blur", function () { fFlushActive(); fRenderPatientList(); });
+    }
     document.getElementById("f-patient-search").addEventListener("input", function (e) {
       fSearchQ = e.target.value || "";
       fRenderPatientList();
@@ -8178,6 +8850,16 @@
     document.getElementById("f-save-scan").addEventListener("click", function () {
       var scan = fCollectScan();
       if (!scan) { set("f-save-msg", "Scan date is required."); return; }
+      var problems = fScanProblems(scan);
+      var odd = problems.filter(function (t) { return t.indexOf("differ by more than 15 mm") === -1; });
+      if (odd.length) {
+        set("f-save-msg", "Not saved — " + odd.join(" "));
+        announce("Scan not saved. " + odd[0]);
+        var firstBad = document.querySelector("#f-foll-body input:invalid, #f-ov-table input:invalid");
+        if (firstBad) { try { firstBad.focus(); } catch (eF) {} }
+        return;
+      }
+      var soft = problems.length ? problems.join(" ") + " Saved anyway — edit the row if needed." : "";
       var st2 = fFlushActive();
       var rec2 = fActive(st2);
       if (!rec2) {
@@ -8194,13 +8876,15 @@
       rec2.updatedAt = new Date().toISOString();
       fSaveState(st2);
       fEditingId = null;
-      set("f-save-msg", "Scan saved in " + fPatientLabel(rec2) + ".");
+      set("f-save-msg", (soft || "Scan saved in " + fPatientLabel(rec2) + ".") );
       renderFolliculometry();
     });
     document.getElementById("f-quick-add").addEventListener("click", function () {
       var mm = num(val("f-max-d"));
+      var mm2 = num(val("f-max-d2"));
       var msg = document.getElementById("f-quick-msg");
-      if (mm == null || mm <= 0) { if (msg) msg.textContent = "Enter a follicle diameter in mm first."; return; }
+      if (mm == null || mm <= 0 || mm > 99) { if (msg) msg.textContent = "Enter a follicle diameter in mm first (1–99 mm)."; return; }
+      if (mm2 != null && (mm2 <= 0 || mm2 > 99)) { if (msg) msg.textContent = "The second diameter must be between 1 and 99 mm, or left blank."; return; }
       var st2 = fFlushActive();
       var rec2 = fActive(st2);
       if (!rec2) { fCreatePatient(); st2 = fFlushActive(); rec2 = fActive(st2); }
@@ -8214,9 +8898,10 @@
         date: date,
         cycleDay: cd,
         approach: "tv",
-        follicles: [{ ovary: val("f-max-side") || "right", d1: String(mm), d2: "", d3: "" }],
-        maxD: mm,
+        follicles: [{ ovary: val("f-max-side") || "right", d1: String(mm), d2: mm2 != null ? String(mm2) : "", d3: "" }],
+        maxD: mm2 != null ? Math.max(mm, mm2) : mm,
         emMm: val("f-max-em"),
+        ovaries: { right: { l: "", w: "", h: "", afc: "" }, left: { l: "", w: "", h: "", afc: "" } },
         emPattern: "",
         wall: "smooth",
         echoes: "none",
@@ -8224,13 +8909,15 @@
         cl: "none",
         side: val("f-max-side") || "right",
         lastScan: false,
-        note: "Quick entry — largest single diameter"
+        note: mm2 != null ? "Quick entry — two orthogonal diameters" : "Quick entry — single diameter"
       };
       rec2.scans.push(scan);
       rec2.updatedAt = new Date().toISOString();
       fSaveState(st2);
-      if (msg) msg.textContent = "Added " + mm + " mm on " + date + ". Series trend updated.";
+      var shown = mm2 != null ? ((mm + mm2) / 2).toFixed(1) + " mm mean (from " + mm + " and " + mm2 + " mm)" : mm + " mm (single diameter)";
+      if (msg) msg.textContent = "Added " + shown + " on " + date + ". Series trend updated.";
       var dEl = document.getElementById("f-max-d"); if (dEl) dEl.value = "";
+      var dEl2 = document.getElementById("f-max-d2"); if (dEl2) dEl2.value = "";
       var eEl = document.getElementById("f-max-em"); if (eEl) eEl.value = "";
       announce("Added " + mm + " millimetre measurement.");
       renderFolliculometry();
@@ -8269,6 +8956,79 @@
     out.push({ title: "Folliculometry — " + who + " — " + fin.title, html: "<p><strong>" + fEsc(fin.label ? fin.label.label : "") + "</strong></p><p>" + fEsc(fin.text) + "</p>" });
     return out;
   }
+
+  /* A plain-text series summary for the clipboard or the notes field. */
+  function fSeriesText(rec) {
+    if (!rec) return "";
+    var cycle = rec.cycle || {};
+    var scans = fSortedScans(rec.scans);
+    var eo = fExpectedOv(cycle);
+    var lines = [];
+    lines.push("FOLLICULOMETRY — " + fPatientLabel(rec));
+    if (cycle.cd1) lines.push("Cycle: " + (cycle.type || "natural") + ", day 1 " + formatDate(parseLocalDate(cycle.cd1)) + ", " + (cycle.cycleLen || 28) + "-day cycle, expected ovulation around day " + eo.day + (eo.source === "trigger" ? " (from trigger)" : "") + ".");
+    if (!scans.length) { lines.push("No scans recorded."); return lines.join("\n"); }
+    scans.forEach(function (s, i) {
+      var n = fScanNarrative(cycle, scans, i);
+      var L = fLeading(s);
+      var bits = [];
+      bits.push("CD " + (s.cycleDay != null ? s.cycleDay : "—") + " (" + formatDate(parseLocalDate(s.date)) + "):");
+      bits.push(L ? "lead " + L.mean.toFixed(1) + " mm " + (L.follicle.ovary || "") : "no leading follicle");
+      if (s.emMm || s.emPattern) bits.push("EM " + [s.emMm ? Number(s.emMm).toFixed(1) + " mm" : "", s.emPattern || ""].filter(Boolean).join(" "));
+      bits.push("— " + n.label.label);
+      lines.push(bits.join(" "));
+    });
+    var fin = fFinalNarrative(cycle, scans);
+    lines.push("");
+    lines.push(fin.title + ": " + fin.text);
+    lines.push("Suggested next step: " + fNextScanAdvice(cycle, scans));
+    return lines.join("\n");
+  }
+  /* Print just the series: a temporary print stylesheet hides the rest of the
+     page so a phone print or PDF contains the folliculometry only. */
+  function fPrintSeries(rec) {
+    var node = document.getElementById("f-series-card");
+    var chart = document.getElementById("f-chart-card");
+    var extra = [document.getElementById("f-scan-report-card"), document.getElementById("f-next-card"), document.getElementById("f-final-card")];
+    var host = document.getElementById("f-print-area");
+    if (!host) {
+      host = document.createElement("div");
+      host.id = "f-print-area";
+      document.body.appendChild(host);
+    }
+    host.innerHTML = "";
+    if (node) host.appendChild(node.cloneNode(true));
+    if (chart) host.appendChild(chart.cloneNode(true));
+    extra.forEach(function (c) { if (c) host.appendChild(c.cloneNode(true)); });
+    host.querySelectorAll("button").forEach(function (b) { b.remove(); });
+    var who = document.createElement("h2");
+    who.textContent = "Folliculometry — " + fPatientLabel(rec);
+    host.insertBefore(who, host.firstChild);
+    document.documentElement.classList.add("printing-foll");
+    var done = false;
+    var cleanup = function () {
+      if (done) return;
+      done = true;
+      document.documentElement.classList.remove("printing-foll");
+      if (host) host.innerHTML = "";
+    };
+    window.addEventListener("afterprint", cleanup, { once: true });
+    try { window.print(); } catch (eP) { announce("Printing is not available on this device."); }
+    window.setTimeout(cleanup, 1500);
+  }
+
+  /* Test seam: the folliculometry engine is exercised directly by
+     tools/follicle2.js so every clinical rule has an automated assertion.
+     Read-only in practice — nothing in the app depends on this object. */
+  window.__foll = {
+    mean: fMeanDiam, leading: fLeading, largest: fLargestDiameter, cycleDay: fCycleDay,
+    expectedOv: fExpectedOv, expectedOvDay: fExpectedOvDay, classify: fClassifySize,
+    growthBands: fGrowthBands, growthNarrative: fGrowthNarrative, ovulationSigns: fOvulationSigns,
+    lufs: fLufsCheck, label: fPerScanLabel, reserve: fReserveAssessment, reserveSnippet: fReserveSnippet,
+    ovarianVolume: fOvarianVolume, problems: fScanProblems, nextAdvice: fNextScanAdvice,
+    chart: fChartSvg, narrative: fScanNarrative, trend: fTrendNarrative, finalNarrative: fFinalNarrative,
+    midLuteal: fMidLuteal, endo: fEndoNote, sortedScans: fSortedScans,
+    seriesText: fSeriesText, reserveScan: fReserveScan, printSeries: fPrintSeries
+  };
 
   /* =========================================================================
      ONE PATIENT, ONE VIEW
@@ -13686,7 +14446,7 @@
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", function () {
     if (window.self !== window.top) return;
-    var reg = function () { navigator.serviceWorker.register("sw.js?v=66").catch(function () {}); };
+    var reg = function () { navigator.serviceWorker.register("sw.js?v=67").catch(function () {}); };
     if ("requestIdleCallback" in window) requestIdleCallback(reg, { timeout: 2500 });
     else setTimeout(reg, 800);
   });
@@ -13698,7 +14458,7 @@ if ("serviceWorker" in navigator) {
      improvement working offline, on the APK, and when sw.js is bypassed. */
   try {
     var fs = document.createElement("script");
-    fs.src = "follicle-folder-fix.js?v=66";
+    fs.src = "follicle-folder-fix.js?v=67";
     fs.async = true;
     fs.onerror = function () {};
     (document.body || document.head).appendChild(fs);

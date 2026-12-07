@@ -21,12 +21,31 @@ This repository is a **static GitHub Pages app** (`index.html` plus icons). Open
 ## Folliculometry (how it thinks)
 
 - Trends over time matter more than a single diameter.
-- Expected ovulation ≈ **cycle length − luteal length** (default luteal 14 days, typical 12–16). A 28-day cycle is **not** assumed.
-- Mature/pre-ovulatory size is a **range** (often ~18–25 mm in natural cycles; stimulated trigger size is protocol-dependent, often ~16–22 mm).
-- Ovulation is inferred from a **cluster of signs** (collapse or ≥30% shrinkage, crenation, internal echoes, pouch-of-Douglas fluid, corpus luteum, trilaminar→secretory shift). Two signs = probable; three or more with collapse or a typical corpus luteum = consistent with ovulation. Ultrasound cannot prove oocyte release.
-- If serial data are weak, the report says so and recommends a repeat scan.
+- **Mean diameter = two orthogonal diameters** (a third is optional, recommended ≥15 mm). A single diameter is labelled a single diameter.
+- Expected ovulation ≈ **cycle length − luteal length** (default luteal 14 days, typical 12–16), or **trigger date + ~36–40 h** when a trigger is recorded. A 28-day cycle is **not** assumed, and irregular cycles are never forced to a calendar call.
+- Mature/pre-ovulatory size is a **range** (18–25 mm natural; stimulated trigger size is protocol-dependent, commonly 17–20 mm IVF and 21–22 mm clomiphene). Growth is read against natural (~1.0–2.0 mm/day) and stimulated (~1.5–2.5 mm/day) bands.
+- Ovulation is inferred from a **cluster of signs** (collapse, a follicle no longer seen, ≥30% shrinkage, crenation, internal echoes, *new* pouch-of-Douglas fluid, corpus luteum, trilaminar→secretory shift). Two signs = probable; three or more including a strong sign = consistent with ovulation. Ultrasound cannot prove oocyte release.
+- A mature follicle that **persists or grows** across the window with luteal wall/endometrial change is flagged as **possible LUFS**, and that pattern is never converted into a “probable ovulation” call.
+- **Ovarian morphology** (adults, transvaginal): FNPO ≥20 or volume ≥10 mL per the 2023 guideline; not applied in adolescents or from a transabdominal count.
+- If serial data are weak, the report says so, and the **Suggested next step** card gives the interval, the mid-luteal progesterone date, and the confirmation options.
 
 Teaching series are on the Folliculometry tab: **Load ovulatory example** and **Load irregular / inconclusive**.
+
+## What changed in 3.29.0 (folliculometry only — no obstetric formula changed)
+
+- **Measurement.** Two orthogonal diameters are the default mean; a third is optional and is recommended for follicles ≥15 mm. A single diameter is stored and reported as a single diameter, never as a mean.
+- **Size bands** follow ASRM/ISUOG: dominant 10–14 mm, late dominant 14–18 mm (usually the ovulatory follicle, growing fastest), pre-ovulatory 18–25 mm in natural cycles, and protocol-dependent trigger ranges when stimulated (commonly 17–20 mm for IVF, 21–22 mm in clomiphene cycles). Nothing over 30 mm is called pre-ovulatory.
+- **Growth** is read against published bands: natural ~1.0–1.4 mm/day (up to ~2.0), stimulated ~1.7–2.0 mm/day. Stagnation is <0.6× the lower band over ≥48 h; a one-day interval is not called slow, and a post-ovulation decrease is not reported as growth.
+- **Ovulatory window** = cycle length − luteal length (clamped 21–90 and 10–16 days), or the trigger date + ~36–40 h when a trigger is recorded.
+- **Ovulation signs** are counted once each, absolute findings count without a previous scan, and a dominant follicle that is no longer visualised is a sign. Three or more signs including a strong one (collapse, disappearance, ≥30% drop, corpus luteum) = consistent with ovulation; two = probable.
+- **LUFS** is a deliberate pattern check: a leading follicle ≥15 mm that persists or grows across the window without collapse, while the wall or the endometrium turns luteal. It requires two scans, and it now outranks secondary signs, so a persistent follicle can no longer be mislabelled “probable ovulation”.
+- **Suggested next step** names the interval to the next scan from the measured rate, the mid-luteal progesterone date (7 days after the expected ovulation, with the NICE and ASRM thresholds), and the confirmation alternatives.
+- **Ovarian morphology.** Optional per-ovary length × width × height (×0.523 for mL) and antral count (2–9 mm), read against the 2023 International PCOS Guideline adult transvaginal thresholds (FNPO ≥20 or volume ≥10 mL, with Rotterdam's ≥12 noted). Withheld for a transabdominal route, for an ovary containing the dominant follicle or a corpus luteum (use the contralateral ovary), and under 20 years.
+- **Chart.** The expected ovulatory window is shaded, the 18 mm maturity line is dashed, every interval is annotated in mm/day, and a recorded collapse is drawn as a hollow point.
+- **Export.** Print series (a clean print/PDF of the series only) and Copy summary (plain text for the notes field).
+- **Validation before saving** refuses diameters outside 1–99 mm, a d2 without a d1, partial ovarian volumes, antral counts outside 0–60, cycle day 0 and a 60 mm endometrium; a soft warning flags three diameters that differ by more than 15 mm.
+- **Bugs fixed.** The cycle context was rewritten from the form on every render; cycle-day overrides could inject NaN; the free-fluid sign was duplicated; folder age was never stored; the demo series had no antral data.
+- Tests: `node tools/follicle2.js` — 170 assertions over every rule above; `npm run check` runs the harness, accessibility, workflow and folliculometry suites.
 
 ## What changed in 3.28.0 (interface and reliability only — no formula changed)
 
