@@ -808,12 +808,6 @@
     <button type="button" data-dock="report">Report</button>
     <button type="button" data-dock="more">More</button>
   </nav>
-  <div id="measure-sheet" class="jump-overlay" role="dialog" aria-modal="true" aria-labelledby="measure-sheet-title" tabindex="-1" hidden>
-    <div class="jump-box"><!-- generated from MODULES by renderSheets() --></div>
-  </div>
-  <div id="more-sheet" class="jump-overlay" role="dialog" aria-modal="true" aria-labelledby="more-sheet-title" tabindex="-1" hidden>
-    <div class="jump-box"><!-- generated from MODULES by renderSheets() --></div>
-  </div>
   <div id="crit-bar" class="crit-bar" role="status" aria-live="polite"></div>
 
   <div id="exam-bar" hidden></div>
@@ -2067,6 +2061,7 @@
         <li><strong>3.4.0</strong> (11 Oct 2026) — Worksheet drafts (continue, duplicate, delete, finalize), report revisions that keep the earlier final copy, optional age/sex/referrer/exam date, a local growth-scan checklist, and a region label that changes spelling only. Formulas unchanged.</li>
         <li><strong>3.3.0</strong> (10 Oct 2026) — NICHD 2017 four-parameter biometric age (Skupski Table 2, millimetres) beside Hadlock 1984. The two are not averaged. Neither replaces an established CRL, ART, or typed obstetric age. Formulas already in the dating engine are unchanged.</li>
         <li><strong>3.2.0</strong> (9 Oct 2026) — Interval comparison now includes CPR, MCA-PSV MoM, breast size, liver, spleen, vessels, atrium, and IPP when those values were saved, and prints the change since the last visit (including UA-PI). Doppler and twin wrap-up name the DV a-wave, uterine-artery PI, and that one biometry set is not discordance or TTTS. Formula audit shows cephalic index, FL/AC, and each parameter’s gestational age. Formulas unchanged.</li>
+        <li><strong>3.49.0</strong> (8 Dec 2026) — The bug from 3.45.0, fixed at the root instead of guarded. <em>What actually happened:</em> Measure and More were dead on arrival because both dialogs were nested <strong>inside</strong> the container the app dims. Making the page behind a dialog unreachable marked every element outside the dialog inert, and the dialog is mounted inside <code>#app</code>, so <code>#app</code> was marked too. 3.46.0 added a guard that refuses to inert an ancestor; that guard is still in place and still needed, but a guard is a promise about every future edit. The nesting was the trap. Both dialogs now live at document level, beside <code>#app</code>, so the shape that caused the failure cannot recur. <em>Evidence:</em> the audit suite now asserts the nesting (the dialogs are not inside <code>#app</code>, they are mounted on the body, they declare themselves modal), that opening one leaves it out of the inert set while the content behind it is inert, and that closing restores that content — 217 checks. The real-browser suite still taps all 14 sheet items with a real mouse and reports 71 checks with no page errors. Every formula, threshold and reference range is unchanged.</li>
         <li><strong>3.48.0</strong> (8 Dec 2026) — Same app, a third less to download before it answers. <em>Cold start:</em> the quiz (320 questions), the case bank (45 cases with their figures) and the glossary (161 abbreviations) were JavaScript literals inside <code>index.html</code>, so every launch parsed ~165&nbsp;KB of teaching content — about a third of the gzipped script — for three screens most visits never open. They now live in <code>data/banks.v1.json</code> (56&nbsp;KB gzipped) and are fetched after the first useful paint, then cached by the service worker like the app itself. The script that must be parsed before anything can be tapped drops from 366&nbsp;KB to 314&nbsp;KB gzipped. Nothing was cut: the self-test still counts 320 questions across 8 topics, 45 cases and 161 terms, and a new <code>npm run check</code> step asserts those counts so a future edit cannot quietly shrink the bank. <em>Honest loading:</em> a search typed in the first second — before the banks arrive — used to be able to answer &ldquo;no match&rdquo; for an acronym that does exist. It now says it is still searching the banks and re-runs the same query when they land. A failed fetch says so in plain words instead of showing an empty quiz. <em>Answer key:</em> 277 of 320 questions answered &ldquo;B&rdquo;, so the quiz could be beaten without reading it. The correct option keeps its wording and its explanation and moves to a balanced 80&ndash;80&ndash;80&ndash;80 spread across the four positions. <em>Evidence:</em> the browser suite now serves the app over HTTP rather than <code>file://</code> — the way it is actually used — and adds checks that the banks arrive, that the glossary fills, and that search reaches them (71 checks). A new <code>tools/banks-boot.js</code> holds the fetch open deliberately and asserts the app is usable without it (23 checks). Every formula, threshold and reference range is unchanged.</li>
         <li><strong>3.47.0</strong> (8 Dec 2026) — The gaps between "correct" and "trustworthy". Three things were audited rather than assumed, and all three were short. <em>Contrast:</em> in the light theme every piece of accented text — the dock labels, the 11&nbsp;px chips, the search-result tags, and the <strong>decision-support disclaimer itself</strong> — was drawn in the brand red, which measures 3.68:1 on the page and 4.10:1 on a card. WCAG AA needs 4.5:1 at those sizes. The dark theme was always fine, which is why nobody saw it. Small text now uses a darker accent and a darker amber (5.05:1 and 5.08:1 on the page), filled buttons use a fill that carries its white label at 4.87:1, and the brand colour is kept for borders, marks and large display numerals where 3:1 is the requirement. A new <code>tools/contrast.js</code> parses both palettes out of this file, applies the real thresholds to every text-on-background pairing <em>including tinted badge and active-item backgrounds</em>, fails against the previous build and passes 42 checks now. <em>Orientation:</em> there was no front door. Home now carries a collapsed <strong>Start here</strong> that states the three-menu model, a safe order of work, and — the part that matters before trusting a number — what the app refuses to do: no invented scores, no silent corrections, no transmission, no proof of ovulation. <em>Restore:</em> importing a backup wrote over every stored key with no confirmation and never said what it replaced, which is the quiet way to lose a clinic’s newer records to an older file. Import now refuses while the device holds data unless “Replace what is on this device” is ticked, reports exactly how many items and reports it wrote, and distinguishes a full disk from a bad file. Every formula, threshold and reference range is unchanged.</li>
         <li><strong>3.46.0</strong> (8 Dec 2026) — Measure and More were dead on arrival, and the cause was one line. To make the page behind a dialog unreachable, <code>openDialog</code> marked every child of <code>&lt;body&gt;</code> <code>inert</code> — every child <em>except the dialog itself</em>. But the Measure and More sheets live <strong>inside</strong> <code>&lt;div id="app"&gt;</code>. Opening one therefore marked its own ancestor inert, and something the browser honours — <code>inert</code> is inherited by descendants — meant every click inside the sheet it had just opened was discarded. The sheet appeared, the items highlighted on hover, and nothing happened. Search and the error form kept working because those overlays sit outside <code>#app</code>, which is why the report was specific to Measure and could still be told apart from a general failure. The rule is now explicit in the code: <strong>never inert an ancestor of the dialog</strong>, and anything not reached stays reachable. The suite could not see this because jsdom does not implement <code>inert</code>; the new <code>tools/inert.js</code> implements the part of the spec that matters and asserts every dialog's own controls are clickable, that a sheet item really navigates, that nothing stays inert after closing, and that the dock reopens it. Against the previous build it fails <strong>eight</strong> checks. Every formula, threshold and reference range is unchanged.</li>
@@ -2145,7 +2140,7 @@
   <footer class="footer">
     <p class="disclaimer">MEDICAL DISCLAIMER: Sonogen is decision support for qualified healthcare professionals. It does not replace clinical judgement, institutional protocol, or direct patient evaluation. It is not FDA-cleared or CE-marked as a medical device. Reference ranges come from published literature and may not fit every population. Verify critical measurements before acting. Use at professional risk.</p>
     <p>Sources for every formula and threshold live in the References section. No accounts, no tracking, no cloud — data stay on this device (HIPAA/GDPR-minded: clearing site data deletes them).</p>
-    <p class="note">Sonogen 3.48.0 · Clinical sonography companion. This release makes the app open faster by moving the question, case and glossary banks out of the launch path: they are fetched the first time something needs them, and the shell no longer waits. Nothing was removed — all 320 questions, 45 cases and 161 abbreviations are still there and still work offline. The quiz answer key was rebalanced so that the second option is no longer right by default. Every obstetric formula, threshold and reference range is unchanged.</p>
+    <p class="note">Sonogen 3.49.0 · Clinical sonography companion. This release closes the structural cause of the 3.45.0 &ldquo;menus do not respond&rdquo; bug rather than guarding against it: the Measure and More dialogs are no longer nested inside the container they dim. Every obstetric formula, threshold and reference range is unchanged.</p>
     <p class="note" hidden>Sonogen 3.42.0 · Clinical sonography companion. This release gives the luteal length a history instead of a single number, and fixes a stale-date bug that could silently move the ovulatory window. Every obstetric formula, threshold and reference range is unchanged.</p>
     <p class="note" hidden>Sonogen 3.41.0 · Clinical sonography companion. This release makes the review claim checkable — a thirteen-item ledger of what was re-read — and turns the exam catalog into a tested contract. Every obstetric formula, threshold and reference range is unchanged.</p>
     <p class="note" hidden>Sonogen 3.40.0 · Clinical sonography companion. This release makes the search forgiving — it offers the spelling or acronym it thinks you meant, only when that finds something — and turns dead ends into the recent searches you actually made. Every obstetric formula, threshold and reference range is unchanged.</p>
@@ -2159,6 +2154,17 @@
 </div>
 
 
+
+
+  <!-- Measure and More sit OUTSIDE #app: they are dialogs over the whole
+       document, and a dialog nested inside the container it dims is what
+       made both menus inert in 3.45.0. Keep them here. -->
+  <div id="measure-sheet" class="jump-overlay" role="dialog" aria-modal="true" aria-labelledby="measure-sheet-title" tabindex="-1" hidden>
+    <div class="jump-box"><!-- generated from MODULES by renderSheets() --></div>
+  </div>
+  <div id="more-sheet" class="jump-overlay" role="dialog" aria-modal="true" aria-labelledby="more-sheet-title" tabindex="-1" hidden>
+    <div class="jump-box"><!-- generated from MODULES by renderSheets() --></div>
+  </div>
 
 <div id="report-view">
   <div class="report-header">
@@ -2175,7 +2181,7 @@
   /* If the device report says the script did not run, this line is what makes
      that provable: it is reached once the whole 1.1 MB body has parsed. */
   window.__sonogenScriptRan = true;
-  window.__BUILD = "3.48.0";
+  window.__BUILD = "3.49.0";
   /* "Icons not responding" is, mechanically, "this control has no listener".
      Record which nodes ever received one, so the device report can say how
      many controls were actually connected on the machine that is failing
@@ -16411,7 +16417,7 @@
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", function () {
     if (window.self !== window.top) return;
-    var reg = function () { navigator.serviceWorker.register("sw.js?v=86").catch(function () {}); };
+    var reg = function () { navigator.serviceWorker.register("sw.js?v=87").catch(function () {}); };
     if ("requestIdleCallback" in window) requestIdleCallback(reg, { timeout: 2500 });
     else setTimeout(reg, 800);
   });
@@ -16423,7 +16429,7 @@ if ("serviceWorker" in navigator) {
      improvement working offline, on the APK, and when sw.js is bypassed. */
   try {
     var fs = document.createElement("script");
-    fs.src = "follicle-folder-fix.js?v=86";
+    fs.src = "follicle-folder-fix.js?v=87";
     fs.async = true;
     fs.onerror = function () {};
     (document.body || document.head).appendChild(fs);

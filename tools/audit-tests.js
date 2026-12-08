@@ -540,7 +540,40 @@ function eq(a, b, name) { ok(a === b, name, { got: a, want: b }); }
      state the build, whether the app script actually parsed and ran, and how
      many controls were connected — the three facts that separate "script never
      arrived" from "script ran and the wiring failed". */
-  ok(w.__BUILD === "3.48.0", "the build stamp is present", w.__BUILD);
+  ok(w.__BUILD === "3.49.0", "the build stamp is present", w.__BUILD);
+  /* ---------- dialogs live outside the container they dim (3.49.0) ---------- */
+  {
+    /* 3.45.0 shipped Measure and More dead because both dialogs sat inside
+       #app, and openDialog() marked everything outside the dialog inert —
+       including the dialog's own ancestor. The guard in 3.46.0 stops the
+       ancestor being marked, but the nesting itself is the trap: any future
+       "make the page behind this unreachable" pass written without that guard
+       reintroduces the bug. The dialogs are now siblings of #app. */
+    const app = d.getElementById("app");
+    ok(!!app, "the app container exists");
+    ["measure-sheet", "more-sheet"].forEach((id) => {
+      const el = d.getElementById(id);
+      ok(!!el, "the " + id + " dialog exists");
+      if (!el) return;
+      ok(!app.contains(el), "the " + id + " dialog is not nested inside #app");
+      ok(el.parentElement === d.body, "the " + id + " dialog is mounted at document level",
+        el.parentElement && el.parentElement.tagName);
+      ok(el.getAttribute("role") === "dialog" && el.getAttribute("aria-modal") === "true",
+        "the " + id + " dialog declares itself as a modal dialog");
+    });
+
+    /* And it still works: opening one puts the dialog outside the inert set
+       while the panels behind it are inert. */
+    w.__openDialog("measure-sheet");
+    const sheet = d.getElementById("measure-sheet");
+    ok(!sheet.hasAttribute("inert"), "the open dialog is not itself inert");
+    ok(sheet.getAttribute("aria-hidden") !== "true", "the open dialog is announced");
+    const behind = d.getElementById("app");
+    ok(behind.hasAttribute("inert"), "the content behind the dialog is inert");
+    w.__closeDialog("measure-sheet");
+    ok(!d.getElementById("app").hasAttribute("inert"), "the content behind is restored on close");
+  }
+
   /* ---------- the teaching banks are no longer on the boot path (3.48.0) ---------- */
   {
     const raw = require("fs").readFileSync(require("path").join(__dirname, "..", "index.html"), "utf8");
@@ -583,7 +616,7 @@ function eq(a, b, name) { ok(a === b, name, { got: a, want: b }); }
       await sleep(60);
     }
     const text = copy[0] || d.getElementById("err-device-msg").textContent || "";
-    ok(/build: 3\.48\.0/.test(text), "the report names the build", text.slice(0, 40));
+    ok(/build: 3\.49\.0/.test(text), "the report names the build", text.slice(0, 40));
     ok(/app script ran: yes/.test(text), "the report states whether the app script ran", text.slice(0, 60));
     ok(/buttons in document: \d+, connected: \d+/.test(text), "the report counts wired controls");
     const m = text.match(/connected: (\d+)/);
