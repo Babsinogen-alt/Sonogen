@@ -10,6 +10,7 @@
     "test": "node tools/harness.js",
     "flow": "node tools/flow.js",
     "a11y": "node tools/a11y.js",
+    "contrast": "node tools/contrast.js",
     "follicle": "node tools/follicle2.js",
     "audit": "node tools/audit.js",
     "audit-tests": "node tools/audit-tests.js",
@@ -17,6 +18,6 @@
     "inert": "node tools/inert.js",
     "snapshot": "node tools/snapshot.js",
     "snapshot:update": "node tools/snapshot.js --update",
-    "check": "node tools/harness.js && node tools/a11y.js && node tools/flow.js && node tools/follicle2.js && node tools/audit-tests.js && node tools/resilience.js && node tools/inert.js && node tools/snapshot.js"
+    "check": "node tools/harness.js && node tools/a11y.js && node tools/contrast.js && node tools/flow.js && node tools/follicle2.js && node tools/audit-tests.js && node tools/resilience.js && node tools/inert.js && node tools/snapshot.js"
   }
 }

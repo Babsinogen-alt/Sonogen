@@ -31,6 +31,62 @@ This repository is a **static GitHub Pages app** (`index.html` plus icons). Open
 
 Teaching series are on the Folliculometry tab: **Load ovulatory example** and **Load irregular / inconclusive**.
 
+## What changed in 3.47.0 (the gaps between correct and trustworthy)
+
+Three things were audited rather than assumed. All three were short.
+
+### Contrast — the app failed WCAG AA in the light theme
+
+Every piece of accented text used the brand red `#C45C4A`, which measures
+**3.68:1** on the page and **4.10:1** on a card. AA needs **4.5:1** for text
+below 18.66 px. That included the dock labels, the 11 px chips, the
+search-result tags, and **the decision-support disclaimer**.
+
+| token | value | on page | on card |
+|---|---|---|---|
+| `--accent` (kept: fills, borders, large numerals) | `#C45C4A` | 3.68 | 4.10 |
+| `--accent-text` (new: all small text) | `#A8473A` | **5.05** | **5.62** |
+| `--signal-text` (new: warnings) | `#96551C` | **5.08** | **5.64** |
+| `--accent-fill` (new: buttons carrying white text) | `#B34F3D` | 4.87 with `--on-accent` | |
+
+The dark theme already passed (6.38 / 5.70), which is why nobody noticed.
+Filled buttons moved from `--accent` to `--accent-fill`, because white text on
+the undarkened brand red was 4.01:1.
+
+`tools/contrast.js` parses **both palettes out of `index.html`**, applies the
+real thresholds to every text-on-background pairing — including the tinted
+backgrounds behind badges, active dock items and selected quiz options, which
+is where contrast usually dies — and also asserts that the text-safe tokens are
+actually *used*. It fails against the previous build. 42 checks, wired into
+`npm run check`.
+
+### Orientation — there was no front door
+
+Home now carries a collapsed **Start here**:
+
+- **Three menus, three jobs** — Measure (enter numbers), Exam (findings →
+  report), Report (what a colleague reads)
+- **A safe order of work** — dating basis first, then measurements, then the
+  exam's expected views, then the impression
+- **What it refuses to do** — no invented scores, no silent corrections, no
+  transmission, no proof of ovulation
+- the decision-support statement, pointing at the references and review ledger
+
+Collapsed by default, so it never stands between a regular user and the work.
+
+### Restore — the one destructive path was silent
+
+Importing a backup wrote over every stored key with **no confirmation** and
+never said what it replaced. Restoring an older file onto a device holding newer
+work is the quiet way to lose a clinic's records.
+
+- refuses while the device holds data unless **"Replace what is on this device"** is ticked
+- reports exactly how many items and saved reports it wrote
+- distinguishes a full or blocked disk from a bad file
+
+Tests: `audit-tests.js` **172 → 193**, `contrast.js` **42** (new).
+17-panel snapshot re-baselined for the new Home and Log content only.
+
 ## What changed in 3.46.0 (Measure and More were dead on arrival)
 
 **The most useful bug report so far: "Everything under measure is not

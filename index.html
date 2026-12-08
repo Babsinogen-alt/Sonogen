@@ -27,10 +27,18 @@
     --panel2: #F7F0E6;
     --line: #E6D7C6;
     --phosphor: #C45C4A;
+    /* --accent is the brand colour and is used for FILLS, BORDERS and large
+       display numerals, where 3:1 is the requirement. Text at 11–14 px needs
+       4.5:1, which #C45C4A does not reach on this paper (3.68 on the page,
+       4.10 on a card), so small text uses --accent-text. Measured values are
+       in the comment so a future edit cannot quietly undo the contrast. */
     --accent: #C45C4A;
+    --accent-text: #A8473A;      /* 5.05 on page, 5.62 on card — WCAG AA */
+    --accent-fill: #B34F3D;      /* filled buttons: 4.87 with --on-accent */
     --accent-2: #355F6B;
     --accent2: #355F6B;
-    --signal: #B56A2B;
+    --signal: #B56A2B;           /* borders/marks only */
+    --signal-text: #96551C;      /* 5.08 on page, 5.64 on card — WCAG AA */
     --danger: #B42318;
     --ok: #2F6F4E;
     --paper: #1A2744;
@@ -58,10 +66,16 @@
     --panel2: #2d241f;
     --line: #43362d;
     --phosphor: #E07A66;
+    /* The dark palette already clears AA for accent text (6.38 on page,
+       5.70 on card), so the text token is the accent itself. Kept as a named
+       token so the two themes share one rule. */
     --accent: #E07A66;
+    --accent-text: #E07A66;
+    --accent-fill: #E07A66;
     --accent-2: #8BB0B8;
     --accent2: #8BB0B8;
     --signal: #E0A05A;
+    --signal-text: #E0A05A;
     --danger: #F07167;
     --ok: #6FBF90;
     --paper: #F4EFE6;
@@ -95,7 +109,7 @@
   #undo-toast.show { opacity: 1; transform: translate(-50%, 0); }
   #undo-toast .undo-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #undo-toast button {
-    background: var(--accent); color: var(--on-accent); border: 0; border-radius: 999px;
+    background: var(--accent-fill); color: var(--on-accent); border: 0; border-radius: 999px;
     padding: 8px 14px; min-height: 36px; font-weight: 700; font-size: 13px;
   }
   /* Storage meter */
@@ -110,7 +124,7 @@
   /* Long clinical strings must never break the layout on a phone. */
   .card, .jump-box, .log-entry { overflow-wrap: anywhere; }
   .result-num, .compare-value, .tl-day { font-variant-numeric: tabular-nums; }
-  .skip-link { position: fixed; left: 12px; top: -60px; z-index: 200; background: var(--accent); color: var(--on-accent); padding: 10px 14px; border-radius: 10px; font-weight: 650; transition: top 140ms var(--ease); }
+  .skip-link { position: fixed; left: 12px; top: -60px; z-index: 200; background: var(--accent-fill); color: var(--on-accent); padding: 10px 14px; border-radius: 10px; font-weight: 650; transition: top 140ms var(--ease); }
   .skip-link:focus { top: 12px; }
   #live-region { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   html, body { margin: 0; padding: 0; background: var(--ink-page); }
@@ -149,18 +163,18 @@
     background: transparent; border: 0; color: var(--muted);
     font-size: 11px; font-weight: 700; min-height: 48px; border-radius: 12px;
   }
-  .dock button.on { color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); }
+  .dock button.on { color: var(--accent-text); background: color-mix(in srgb, var(--accent) 14%, transparent); }
   .sheet-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
   .sheet-gear { margin-top: 14px; }
   .help-item { border-top: 1px solid var(--line); padding: 10px 0; }
   .help-item:first-child { border-top: 0; }
   .help-item summary { cursor: pointer; font-size: 14px; }
-  .help-item summary::marker { color: var(--accent); }
+  .help-item summary::marker { color: var(--accent-text); }
   .help-where { font-family: var(--mono); font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-left: 8px; }
   .sheet-head { font-family: var(--mono); font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 2px; }
   .display-cluster { display: flex; gap: 4px; align-items: center; }
   .display-cluster .icon-btn { min-width: 34px; padding: 6px 8px; font-size: 12.5px; }
-  .linkish { background: none; border: 0; padding: 0; color: var(--accent); font: inherit; text-align: left; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; min-height: 0; }
+  .linkish { background: none; border: 0; padding: 0; color: var(--accent-text); font: inherit; text-align: left; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; min-height: 0; }
   .linkish:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
   @media (max-width: 520px) { .display-cluster { display: none; } }
   .more-group { margin-top: 6px; border-top: 1px solid var(--line); }
@@ -170,7 +184,7 @@
     font-family: var(--mono); font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted);
   }
   .more-group > summary::-webkit-details-marker { display: none; }
-  .more-group > summary::after { content: " ▾"; color: var(--accent); }
+  .more-group > summary::after { content: " ▾"; color: var(--accent-text); }
   .more-group[open] > summary::after { content: " ▴"; }
   .sheet-grid button {
     text-align: left; background: var(--panel2); border: 0; border-radius: 12px;
@@ -195,7 +209,7 @@
   .tagline { font-size: 15px; color: var(--muted); margin-top: 10px; line-height: 1.55; max-width: 54ch; }
   @media (max-width: 420px) { .jump-open-text { display: none; } }
   #net-chip { flex: 0 0 auto; margin: 0; cursor: default; }
-  #net-chip.stale { color: var(--signal); cursor: pointer; }
+  #net-chip.stale { color: var(--signal-text); cursor: pointer; }
   #net-chip.stale .dot { background: var(--signal); }
   #net-chip.off .dot { background: var(--muted); }
   .offline-chip {
@@ -215,11 +229,11 @@
   }
   .tabs, .tabs.show-modules { display: none !important; }
   body[data-family="gyn"] .ob-only, body[data-family="gen"] .ob-only { display: none !important; }
-  .exam-step.on { background: var(--accent); color: var(--on-accent); }
+  .exam-step.on { background: var(--accent-fill); color: var(--on-accent); }
   .home-group summary { cursor: pointer; font-family: var(--display); font-size: 18px; padding: 4px 0 10px; list-style: none; }
   .home-group summary::-webkit-details-marker { display: none; }
   .jump-miss {
-    background: none; border: 0; color: var(--accent); text-decoration: underline;
+    background: none; border: 0; color: var(--accent-text); text-decoration: underline;
     padding: 0; min-height: 0; font: inherit; text-align: left; cursor: pointer; line-height: 1.45;
   }
   .miss-ok { color: var(--ok); }
@@ -233,7 +247,7 @@
     padding: 10px 14px; min-height: 48px; border-radius: 999px; white-space: nowrap;
     transition: background var(--motion-fast) var(--ease), color var(--motion-fast) var(--ease);
   }
-  .tab.active { color: var(--on-accent); background: var(--accent); }
+  .tab.active { color: var(--on-accent); background: var(--accent-fill); }
   .tab:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
   .panel-view { display: none; }
@@ -260,7 +274,7 @@
 
   .unit-toggle { display: inline-flex; background: var(--panel2); border-radius: 999px; overflow: hidden; margin-bottom: 16px; padding: 3px; }
   .unit-toggle button { background: none; border: none; color: var(--muted); font-family: var(--mono); font-size: 11.5px; padding: 8px 14px; border-radius: 999px; min-height: 36px; }
-  .unit-toggle button.on { background: var(--accent); color: var(--on-accent); }
+  .unit-toggle button.on { background: var(--accent-fill); color: var(--on-accent); }
 
   .field { margin-bottom: 13px; }
   .field label { display: block; font-size: 12.5px; color: var(--muted); margin-bottom: 4px; }
@@ -282,7 +296,7 @@
     color: var(--muted); vertical-align: middle;
   }
   .f-tag.ok { color: var(--accent2); border-color: var(--accent2); }
-  .f-tag.warn { color: var(--signal); border-color: var(--signal); }
+  .f-tag.warn { color: var(--signal-text); border-color: var(--signal); }
   .twin-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
   .f-actions { display: flex; gap: 6px; flex-wrap: wrap; }
   .f-chip {
@@ -291,11 +305,11 @@
     padding: 7px 11px; border-radius: 99px; min-height: 34px;
     transition: border-color var(--motion-fast) var(--ease), color var(--motion-fast) var(--ease);
   }
-  .f-chip:hover, .f-chip:focus-visible { border-color: var(--accent); color: var(--accent); }
+  .f-chip:hover, .f-chip:focus-visible { border-color: var(--accent); color: var(--accent-text); }
   html[data-theme="dark"] .f-chip { background: var(--panel2); color: var(--paper); border-color: var(--line); }
   html[data-theme="dark"] .f-tag { border-color: var(--line); color: var(--muted); }
   html[data-theme="dark"] .f-tag.ok { color: var(--ok); border-color: var(--ok); }
-  html[data-theme="dark"] .f-tag.warn { color: var(--signal); border-color: var(--signal); }
+  html[data-theme="dark"] .f-tag.warn { color: var(--signal-text); border-color: var(--signal); }
   html[data-theme="dark"] .glance-row > div { background: var(--panel2); }
   html[data-theme="dark"] .foll-table input, html[data-theme="dark"] .foll-table select { background: var(--bg); color: var(--paper); }
   html[data-theme="dark"] .f-chart svg { background: transparent; }
@@ -332,7 +346,7 @@
     font-family: var(--mono); font-size: 12px; padding: 10px 14px; border-radius: 999px;
     min-height: 40px; box-shadow: 0 0 0 1px var(--line);
   }
-  .chips button.on { color: var(--on-accent); background: var(--accent); box-shadow: none; font-weight: 600; }
+  .chips button.on { color: var(--on-accent); background: var(--accent-fill); box-shadow: none; font-weight: 600; }
   .field select { width: 100%; }
   .subhead { font-size: 13.5px; color: var(--muted); margin: 2px 0 12px; line-height: 1.55; }
 
@@ -346,11 +360,11 @@
   .chip { display: inline-block; font-family: var(--mono); font-size: 11.5px; color: var(--accent2); background: var(--panel2); padding: 4px 9px; border-radius: 999px; margin: 8px 6px 0 0; }
   .badge { display: inline-block; font-family: var(--mono); font-size: 12.5px; padding: 6px 11px; border-radius: 999px; margin: 8px 6px 0 0; border: 1px solid; }
   .badge.ok { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 35%, white); background: color-mix(in srgb, var(--ok) 10%, white); }
-  .badge.warn { color: var(--signal); border-color: color-mix(in srgb, var(--signal) 35%, white); background: color-mix(in srgb, var(--signal) 12%, white); }
+  .badge.warn { color: var(--signal-text); border-color: color-mix(in srgb, var(--signal) 35%, white); background: color-mix(in srgb, var(--signal) 12%, white); }
   .badge.danger { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 35%, white); background: color-mix(in srgb, var(--danger) 10%, white); }
   .empty { color: var(--muted); font-size: 13.5px; }
   .note { font-size: 12.5px; color: var(--muted); margin-top: 10px; line-height: 1.6; }
-  .note.flag { color: var(--signal); }
+  .note.flag { color: var(--signal-text); }
 
   .multi-scroll { overflow-x: auto; margin-top: 8px; }
   .fetus-slot { border-left: 4px solid var(--line); }
@@ -364,7 +378,7 @@
   table.ref th, table.ref td { text-align: left; padding: 8px 8px; border-bottom: 1px solid var(--line); }
   table.ref th { color: var(--muted); font-weight: 600; font-family: var(--mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.05em; }
   table.ref td.num { font-family: var(--mono); }
-  table.ref tr.hi td { color: var(--signal); }
+  table.ref tr.hi td { color: var(--signal-text); }
 
   .compare-row { display: flex; justify-content: space-between; align-items: baseline; padding: 10px 0; border-bottom: 1px solid var(--line); gap: 10px; }
   .compare-row:last-child { border-bottom: none; }
@@ -376,13 +390,13 @@
   .sw { display: inline-block; width: 10px; height: 2px; margin-right: 5px; vertical-align: middle; }
 
   .footer { max-width: 760px; margin-top: 36px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--muted); line-height: 1.7; }
-  .footer .disclaimer { margin-top: 8px; color: var(--signal); }
+  .footer .disclaimer { margin-top: 8px; color: var(--signal-text); }
   .footer details { margin-top: 10px; }
   .footer summary { cursor: pointer; color: var(--muted); font-family: var(--mono); font-size: 10.5px; }
   .footer a { color: var(--accent2); }
 
   .btn-primary {
-    display: block; width: 100%; background: var(--accent); color: var(--on-accent); border: none;
+    display: block; width: 100%; background: var(--accent-fill); color: var(--on-accent); border: none;
     font-family: var(--sans); font-size: 14px; font-weight: 600; padding: 12px 16px; border-radius: 12px;
     min-height: 44px; margin-top: 4px;
     transition: transform var(--motion-fast) var(--ease), filter var(--motion-fast) var(--ease);
@@ -405,7 +419,7 @@
   .log-entry-actions button.danger { color: var(--danger); }
   .f-patient-list { margin-top: 12px; max-height: 260px; overflow: auto; }
   .log-entry.f-on { box-shadow: 0 0 0 2px var(--accent); }
-  .f-id-chip { font-family: var(--display); font-size: 18px; color: var(--accent); margin: 4px 0 10px; }
+  .f-id-chip { font-family: var(--display); font-size: 18px; color: var(--accent-text); margin: 4px 0 10px; }
   .bpp-grid { display: grid; gap: 10px; }
   .bpp-item { background: var(--panel2); border-radius: 12px; padding: 12px 14px; }
   .bpp-item label.bpp-name { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
@@ -436,7 +450,7 @@
   .topic-card:hover { transform: translateY(-1px); }
   .topic-card h3 { font-family: var(--display); font-size: 20px; font-weight: 600; margin-bottom: 6px; }
   .topic-card p { font-size: 13px; color: var(--muted); line-height: 1.45; }
-  .topic-card .count { font-family: var(--mono); font-size: 11px; color: var(--accent); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 8px; display: block; }
+  .topic-card .count { font-family: var(--mono); font-size: 11px; color: var(--accent-text); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 8px; display: block; }
   .ref-block { margin-bottom: 22px; }
   .ref-block h3 { font-family: var(--display); font-size: 20px; margin-bottom: 8px; }
   .ref-block ul { margin: 0; padding-left: 18px; color: var(--paper); }
@@ -444,7 +458,7 @@
   .ref-block li strong { color: var(--paper); font-weight: 600; }
   .timeline { display: flex; flex-direction: column; gap: 0; }
   .tl-row { display: grid; grid-template-columns: 88px 1fr; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
-  .tl-day { font-family: var(--mono); font-size: 12px; color: var(--accent); }
+  .tl-day { font-family: var(--mono); font-size: 12px; color: var(--accent-text); }
   .tl-body { font-size: 13px; line-height: 1.5; }
   .tl-body strong { font-weight: 600; }
   .impression { background: var(--panel2); border: 0; border-left: 3px solid var(--accent); padding: 14px 16px; border-radius: 0 12px 12px 0; margin-top: 12px; }
@@ -470,7 +484,7 @@
   .digest-row:hover, .digest-row:focus-visible { background: var(--panel2); border-radius: 8px; }
   .digest-k { flex: 1 1 auto; font-size: 12.5px; color: var(--muted); }
   .digest-v { font-family: var(--mono); font-size: 13.5px; text-align: right; font-variant-numeric: tabular-nums; }
-  .digest-row.warn .digest-v { color: var(--signal); }
+  .digest-row.warn .digest-v { color: var(--signal-text); }
   .digest-go { color: var(--muted); font-size: 16px; line-height: 1; }
   .glance-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(132px, 1fr)); gap: 8px; margin: 6px 0 14px; }
   .glance-row > div {
@@ -487,7 +501,7 @@
     font-family: var(--mono); font-size: 13px; padding: 8px; width: 100%; border-radius: 8px;
   }
   .rules-table td { vertical-align: top; font-size: 12px; line-height: 1.45; }
-  .kbd { font-family: var(--mono); font-size: 11px; color: var(--accent); }
+  .kbd { font-family: var(--mono); font-size: 11px; color: var(--accent-text); }
 
   .quiz-stem { font-size: 16.5px; margin: 12px 0 16px; line-height: 1.5; font-family: var(--display); }
   .quiz-progress { height: 4px; background: var(--panel2); border-radius: 99px; margin: 10px 0 16px; overflow: hidden; }
@@ -531,17 +545,17 @@
   .jump-hit:hover, .jump-hit.active { background: var(--panel2); }
   .jump-hit span { color: var(--muted); font-size: 12px; display: block; }
   .jump-row { display: flex; gap: 6px; align-items: stretch; }
-  .jump-star { flex: 0 0 48px; min-height: 48px; border: 0; border-radius: 10px; background: var(--panel2); color: var(--accent); font-size: 16px; }
+  .jump-star { flex: 0 0 48px; min-height: 48px; border: 0; border-radius: 10px; background: var(--panel2); color: var(--accent-text); font-size: 16px; }
   .jump-star.on { background: color-mix(in srgb, var(--accent) 18%, transparent); }
   .jump-group { margin: 12px 2px 6px; font-family: var(--mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
-  .jump-hit em { font-style: normal; color: var(--accent); font-family: var(--mono); font-size: 11px; letter-spacing: 0.04em; }
+  .jump-hit em { font-style: normal; color: var(--accent-text); font-family: var(--mono); font-size: 11px; letter-spacing: 0.04em; }
   .prior-chip { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:10px; }
   .follow-list { margin: 8px 0 0; padding-left: 18px; }
   .follow-list li { margin: 6px 0; line-height: 1.45; }
   .compare-table { width:100%; border-collapse:collapse; font-size:13px; margin-top:8px; }
   .compare-table th, .compare-table td { text-align:left; padding:8px 6px; border-bottom:1px solid var(--line); font-variant-numeric: tabular-nums; }
   .compare-table th { font-family:var(--mono); font-size:10.5px; color:var(--muted); letter-spacing:0.04em; text-transform:uppercase; font-weight:600; }
-  .compare-table tr.live td { color: var(--accent); font-weight: 600; }
+  .compare-table tr.live td { color: var(--accent-text); font-weight: 600; }
   .ddx-block { margin-top:10px; padding:12px 14px; border-radius:12px; background:var(--panel2); }
   .ddx-block h4 { font-size:14px; margin:0 0 6px; }
   .ddx-block ul { margin:0; padding-left:18px; }
@@ -552,7 +566,7 @@
   .week-nav input { width: 72px; text-align: center; font-family: var(--mono); font-size: 18px; background: none; border: 0; border-bottom: 1px solid var(--line); color: var(--paper); }
   .week-chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
   .week-chip-row button { background: var(--panel2); border: 0; color: var(--paper); font-family: var(--mono); font-size: 11px; padding: 8px 10px; border-radius: 999px; min-height: 36px; }
-  .week-chip-row button.on { background: var(--accent); color: var(--on-accent); }
+  .week-chip-row button.on { background: var(--accent-fill); color: var(--on-accent); }
 
   .boot-splash {
     position: fixed; inset: 0; z-index: 1000;
@@ -584,7 +598,7 @@
   }
   .boot-name {
     font-family: var(--display); font-size: 32px; font-weight: 600;
-    color: var(--accent); letter-spacing: -0.02em; margin: 4px 0 0;
+    color: var(--accent-text); letter-spacing: -0.02em; margin: 4px 0 0;
   }
   .boot-sub { font-size: 13px; color: var(--muted); letter-spacing: 0.03em; }
   @media (prefers-reduced-motion: reduce) { .boot-splash { display: none; } }
@@ -1277,6 +1291,11 @@
           <button type="button" class="btn-primary" id="bk-export" style="width:auto;">Export backup</button>
           <label class="btn-ghost" style="width:auto;display:inline-flex;align-items:center;justify-content:center;">Import backup<input type="file" id="bk-import" accept="application/json" hidden></label>
         </div>
+        <div class="check-row" style="margin-top:10px">
+          <input type="checkbox" id="bk-replace">
+          <label for="bk-replace">Replace what is on this device</label>
+        </div>
+        <p class="note" style="margin-top:4px">Importing writes over keys that already exist here, so it can replace newer work with an older file. It is refused unless this is ticked and the device already holds data.</p>
         <p class="note" id="bk-msg"></p>
         <div class="hairline"></div>
         <div class="card-title">Facility letterhead (this device)</div>
@@ -2048,6 +2067,7 @@
         <li><strong>3.4.0</strong> (11 Oct 2026) — Worksheet drafts (continue, duplicate, delete, finalize), report revisions that keep the earlier final copy, optional age/sex/referrer/exam date, a local growth-scan checklist, and a region label that changes spelling only. Formulas unchanged.</li>
         <li><strong>3.3.0</strong> (10 Oct 2026) — NICHD 2017 four-parameter biometric age (Skupski Table 2, millimetres) beside Hadlock 1984. The two are not averaged. Neither replaces an established CRL, ART, or typed obstetric age. Formulas already in the dating engine are unchanged.</li>
         <li><strong>3.2.0</strong> (9 Oct 2026) — Interval comparison now includes CPR, MCA-PSV MoM, breast size, liver, spleen, vessels, atrium, and IPP when those values were saved, and prints the change since the last visit (including UA-PI). Doppler and twin wrap-up name the DV a-wave, uterine-artery PI, and that one biometry set is not discordance or TTTS. Formula audit shows cephalic index, FL/AC, and each parameter’s gestational age. Formulas unchanged.</li>
+        <li><strong>3.47.0</strong> (8 Dec 2026) — The gaps between "correct" and "trustworthy". Three things were audited rather than assumed, and all three were short. <em>Contrast:</em> in the light theme every piece of accented text — the dock labels, the 11&nbsp;px chips, the search-result tags, and the <strong>decision-support disclaimer itself</strong> — was drawn in the brand red, which measures 3.68:1 on the page and 4.10:1 on a card. WCAG AA needs 4.5:1 at those sizes. The dark theme was always fine, which is why nobody saw it. Small text now uses a darker accent and a darker amber (5.05:1 and 5.08:1 on the page), filled buttons use a fill that carries its white label at 4.87:1, and the brand colour is kept for borders, marks and large display numerals where 3:1 is the requirement. A new <code>tools/contrast.js</code> parses both palettes out of this file, applies the real thresholds to every text-on-background pairing <em>including tinted badge and active-item backgrounds</em>, fails against the previous build and passes 42 checks now. <em>Orientation:</em> there was no front door. Home now carries a collapsed <strong>Start here</strong> that states the three-menu model, a safe order of work, and — the part that matters before trusting a number — what the app refuses to do: no invented scores, no silent corrections, no transmission, no proof of ovulation. <em>Restore:</em> importing a backup wrote over every stored key with no confirmation and never said what it replaced, which is the quiet way to lose a clinic’s newer records to an older file. Import now refuses while the device holds data unless “Replace what is on this device” is ticked, reports exactly how many items and reports it wrote, and distinguishes a full disk from a bad file. Every formula, threshold and reference range is unchanged.</li>
         <li><strong>3.46.0</strong> (8 Dec 2026) — Measure and More were dead on arrival, and the cause was one line. To make the page behind a dialog unreachable, <code>openDialog</code> marked every child of <code>&lt;body&gt;</code> <code>inert</code> — every child <em>except the dialog itself</em>. But the Measure and More sheets live <strong>inside</strong> <code>&lt;div id="app"&gt;</code>. Opening one therefore marked its own ancestor inert, and something the browser honours — <code>inert</code> is inherited by descendants — meant every click inside the sheet it had just opened was discarded. The sheet appeared, the items highlighted on hover, and nothing happened. Search and the error form kept working because those overlays sit outside <code>#app</code>, which is why the report was specific to Measure and could still be told apart from a general failure. The rule is now explicit in the code: <strong>never inert an ancestor of the dialog</strong>, and anything not reached stays reachable. The suite could not see this because jsdom does not implement <code>inert</code>; the new <code>tools/inert.js</code> implements the part of the spec that matters and asserts every dialog's own controls are clickable, that a sheet item really navigates, that nothing stays inert after closing, and that the dock reopens it. Against the previous build it fails <strong>eight</strong> checks. Every formula, threshold and reference range is unchanged.</li>
         <li><strong>3.45.0</strong> (8 Dec 2026) — Faster to open, and a way to tell me what is actually wrong. <em>Loading:</em> the service worker served the app shell <strong>network-first</strong>, so every launch — even one with a complete copy already on the device — waited for a round trip to the server before anything could paint. On a slow connection that is seconds of blank screen on every single open. It now serves the cached shell immediately and refreshes it in the background (stale-while-revalidate), so the next launch is current and the current one is instant. When a refreshed shell differs from the one running, the page says so through the existing “Update ready — reload” chip rather than swapping under a half-filled form; a first launch, or any launch with no cache, still waits for the network. <em>Diagnosis:</em> “icons not responding” was not reproducible in the test harness across clean storage, six hostile payloads, blocked storage, missing IndexedDB, repeat panel visits and 176 button clicks — so guessing was clearly not working. About → Report an error now has a <strong>Copy device report</strong> button that states the build, whether this browser could run the app script at all, how many controls were actually connected, and which panels drew nothing. It reads no measurements and no identifiers. Every formula, threshold and reference range is unchanged.</li>
         <li><strong>3.44.0</strong> (8 Dec 2026) — Sections that looked loaded but did nothing, and typing that felt like wading. Both were reproduced before anything was changed. <em>Dead sections:</em> every list and map was read back from localStorage with <code>JSON.parse(text) || []</code>, which only survives JSON that will not parse. A value that parses to the <strong>wrong shape</strong> — an object where an array belongs, or the reverse — went straight into <code>.forEach</code> inside a panel render, threw, and left the screen fully drawn with blank result cards, no timers and inert buttons. One malformed stored record was enough, and nothing was shown to the clinician. All loaders now pass through one shape guard (<code>loadList</code>/<code>loadMap</code>), each panel claims its "ready" flag only <em>after</em> its setup succeeds (it used to claim it first, so a single throw marked a panel done forever), the report's eight blocks fail independently instead of blanking each other, boot is guarded at each binding step and as a whole, and the dock sheets rebuild themselves if ever found empty. A new suite boots the real file against six hostile payloads, so this cannot quietly return. <em>Typing:</em> every keystroke rebuilt biometry, dating, Doppler, impression, BPP, anomaly and the entire report — including the report card, which is not on screen while you type. Keystrokes are now coalesced to one pass per frame, only the fields that feed the panel you are looking at are recomputed, and one debounced pass brings everything else current when you stop. Measured in the test harness: 22.7&nbsp;ms to 0.07&nbsp;ms of work per keystroke. The rendered DOM of all 17 panels is byte-identical to 3.43.0, so no number on screen changed. Every formula, threshold and reference range is unchanged.</li>
@@ -2124,7 +2144,7 @@
   <footer class="footer">
     <p class="disclaimer">MEDICAL DISCLAIMER: Sonogen is decision support for qualified healthcare professionals. It does not replace clinical judgement, institutional protocol, or direct patient evaluation. It is not FDA-cleared or CE-marked as a medical device. Reference ranges come from published literature and may not fit every population. Verify critical measurements before acting. Use at professional risk.</p>
     <p>Sources for every formula and threshold live in the References section. No accounts, no tracking, no cloud — data stay on this device (HIPAA/GDPR-minded: clearing site data deletes them).</p>
-    <p class="note">Sonogen 3.46.0 · Clinical sonography companion. This release fixes the Measure and More menus, which opened but could not be clicked because opening them disabled their own container. Every obstetric formula, threshold and reference range is unchanged.</p>
+    <p class="note">Sonogen 3.47.0 · Clinical sonography companion. This release brings small text up to accessible contrast, adds a start-here explanation of how the app works and what it refuses to do, and makes restoring a backup refuse to overwrite work without an explicit confirmation. Every obstetric formula, threshold and reference range is unchanged.</p>
     <p class="note" hidden>Sonogen 3.42.0 · Clinical sonography companion. This release gives the luteal length a history instead of a single number, and fixes a stale-date bug that could silently move the ovulatory window. Every obstetric formula, threshold and reference range is unchanged.</p>
     <p class="note" hidden>Sonogen 3.41.0 · Clinical sonography companion. This release makes the review claim checkable — a thirteen-item ledger of what was re-read — and turns the exam catalog into a tested contract. Every obstetric formula, threshold and reference range is unchanged.</p>
     <p class="note" hidden>Sonogen 3.40.0 · Clinical sonography companion. This release makes the search forgiving — it offers the spelling or acronym it thinks you meant, only when that finds something — and turns dead ends into the recent searches you actually made. Every obstetric formula, threshold and reference range is unchanged.</p>
@@ -2154,7 +2174,7 @@
   /* If the device report says the script did not run, this line is what makes
      that provable: it is reached once the whole 1.1 MB body has parsed. */
   window.__sonogenScriptRan = true;
-  window.__BUILD = "3.46.0";
+  window.__BUILD = "3.47.0";
   /* "Icons not responding" is, mechanically, "this control has no listener".
      Record which nodes ever received one, so the device report can say how
      many controls were actually connected on the machine that is failing
@@ -13998,6 +14018,35 @@
       device += "</div>";
     }
     if (device) html += '<details class="card home-group"><summary>On this device</summary>' + device + '</details>';
+    /* Orientation, collapsed so it never stands between a regular user and the
+       work, but present on the very first screen: the three-menu model, the
+       order of an examination, and the things this app deliberately will not
+       do. Written as what the app refuses, because that is the part a
+       clinician needs before trusting a number it prints. */
+    html += '<details class="card home-group" id="start-here">' +
+      '<summary>Start here — how this app works, and what it will not do</summary>' +
+      '<p class="home-kicker">Three menus, three jobs</p>' +
+      '<ul class="survey-list">' +
+      '<li><span class="survey-mark ok"></span><span><strong>Measure</strong> — where numbers are entered. Dating, biometry, Doppler, organ sizes. Every panel recomputes as you type, and nothing is saved until you save it.</span></li>' +
+      '<li><span class="survey-mark ok"></span><span><strong>Exam</strong> — where findings become a report. Pick the examination from the catalog, and it tells you the views and measures it expects, plus what is missing.</span></li>' +
+      '<li><span class="survey-mark ok"></span><span><strong>Report</strong> — what a colleague reads. Print or copy it; save a copy only with the patient\u2019s consent.</span></li>' +
+      '</ul>' +
+      '<p class="home-kicker">A safe order of work</p>' +
+      '<ol class="survey-list" style="padding-left:18px">' +
+      '<li>Enter the dating basis first (LMP, CRL, or a known EDD). Every later number depends on it.</li>' +
+      '<li>Enter measurements on Measure, reading the amber notes — they flag a unit error rather than silently correcting it.</li>' +
+      '<li>Open Exam for the workflow you are doing, and clear what it lists as missing.</li>' +
+      '<li>Read the impression, then print from Report.</li>' +
+      '</ol>' +
+      '<p class="home-kicker">What it refuses to do</p>' +
+      '<ul class="survey-list">' +
+      '<li><span class="survey-mark miss"></span><span><strong>No invented scores.</strong> Where the evidence is a list of drivers or a guideline caveat, that is what is shown — the app will not turn OHSS risk, ovarian morphology, or a progesterone rise into a number or a diagnosis.</span></li>' +
+      '<li><span class="survey-mark miss"></span><span><strong>No silent corrections.</strong> An implausible value is flagged and left exactly as typed, never rounded into plausibility.</span></li>' +
+      '<li><span class="survey-mark miss"></span><span><strong>No transmission.</strong> There is no server. Saved reports live in this browser only, and clearing site data deletes them — export a backup instead.</span></li>' +
+      '<li><span class="survey-mark miss"></span><span><strong>No proof of ovulation.</strong> Folliculometry infers from signs and says so; ultrasound cannot prove an oocyte was released.</span></li>' +
+      '</ul>' +
+      '<p class="note">Not a medical device. Decision support only: it organises measurements against cited ranges and does not diagnose. Every threshold carries its source under About \u2192 References, and the review ledger states what was re-read and when.</p>' +
+      '</details>';
     set("home-body", html);
     document.querySelectorAll("#home-body [data-exam]").forEach(function (b) {
       b.addEventListener("click", function () { startExam(b.getAttribute("data-exam")); });
@@ -15269,11 +15318,33 @@
     reader.onload = function () {
       function apply(data) {
         if (!data || (data.v !== 1 && data.v !== 2)) throw new Error("bad");
+        /* Restoring is the one destructive path in the app: everything on this
+           device is replaced by the file. Refuse before writing anything if
+           this device already holds work, unless that is what was asked for.
+           Nothing is deleted — the file writes over the same keys. */
+        var existing = 0;
+        try {
+          for (var i = 0; i < localStorage.length; i++) {
+            var k = localStorage.key(i);
+            if (k && k.indexOf("babsinogen.") === 0) existing++;
+          }
+        } catch (eCount) {}
+        var replaceWanted = !!(document.getElementById("bk-replace") && document.getElementById("bk-replace").checked);
+        if (existing > 0 && !replaceWanted) {
+          set("bk-msg", "This device already holds saved data (" + existing + " item" + (existing === 1 ? "" : "s") + "). Tick “Replace what is on this device” if you intend to overwrite it with this file. Nothing was changed.");
+          return;
+        }
+        var written = 0, failed = 0;
         Object.keys(data.store || {}).forEach(function (k) {
-          if (k.indexOf("babsinogen.") === 0) localStorage.setItem(k, data.store[k]);
+          if (k.indexOf("babsinogen.") !== 0) return;
+          try { localStorage.setItem(k, data.store[k]); written++; } catch (eW) { failed++; }
         });
-        if (data.exams) saveExamStore(data.exams);
-        set("bk-msg", "Backup restored on this device.");
+        if (data.exams) { if (!saveExamStore(data.exams)) failed++; }
+        if (failed) {
+          set("bk-msg", "Restored " + written + " item(s), but " + failed + " could not be written — this browser's storage is full or blocked. The backup file is unchanged; free some space and import it again.");
+          return;
+        }
+        set("bk-msg", "Backup restored on this device: " + written + " item" + (written === 1 ? "" : "s") + " and " + (data.exams ? data.exams.length : 0) + " saved report(s).");
       }
       try {
         var data = JSON.parse(reader.result);
@@ -16403,7 +16474,7 @@
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", function () {
     if (window.self !== window.top) return;
-    var reg = function () { navigator.serviceWorker.register("sw.js?v=84").catch(function () {}); };
+    var reg = function () { navigator.serviceWorker.register("sw.js?v=85").catch(function () {}); };
     if ("requestIdleCallback" in window) requestIdleCallback(reg, { timeout: 2500 });
     else setTimeout(reg, 800);
   });
@@ -16415,7 +16486,7 @@ if ("serviceWorker" in navigator) {
      improvement working offline, on the APK, and when sw.js is bypassed. */
   try {
     var fs = document.createElement("script");
-    fs.src = "follicle-folder-fix.js?v=84";
+    fs.src = "follicle-folder-fix.js?v=85";
     fs.async = true;
     fs.onerror = function () {};
     (document.body || document.head).appendChild(fs);

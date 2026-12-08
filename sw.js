@@ -1,7 +1,7 @@
 /* Sonogen service worker — offline-first, always-fresh HTML.
    Bump CACHE_NAME on every release; the page shows an "Update ready" chip
    when a new worker is waiting, and posts SKIP_WAITING to activate it. */
-const CACHE_NAME = "babsinogen-v84";
+const CACHE_NAME = "babsinogen-v85";
 const ASSETS = [
   "./",
   "./index.html",
