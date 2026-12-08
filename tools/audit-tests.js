@@ -914,6 +914,36 @@ function eq(a, b, name) { ok(a === b, name, { got: a, want: b }); }
       }
     }
 
+    /* ---------- the changelog reads newest-first ---------------------------- */
+    {
+      /* It had been appending BACKWARDS since about 3.28.0: each release was
+         inserted above 3.26.0 rather than below the newest entry, so the
+         current release sat twenty-eight rows down and a reader saw 3.27.0
+         first. Nothing asserted the order. */
+      const card = d.getElementById("changelog-card");
+      ok(!!card, "the changelog card exists");
+      const items = card ? [...card.querySelectorAll("ul > li")] : [];
+      ok(items.length > 50, "the changelog still lists the history", String(items.length));
+      const vers = items
+        .map((li) => (li.textContent || "").match(/^\s*(\d+)\.(\d+)\.(\d+)/))
+        .filter(Boolean)
+        .map((m) => [Number(m[1]), Number(m[2]), Number(m[3])]);
+      ok(vers.length > 50, "most entries carry a version number", String(vers.length));
+      let desc = true;
+      for (let i = 1; i < vers.length; i++) {
+        const a = vers[i - 1], b = vers[i];
+        if (a[0] !== b[0] ? a[0] < b[0] : a[1] !== b[1] ? a[1] < b[1] : a[2] < b[2]) { desc = false; }
+      }
+      ok(desc, "the changelog is ordered newest first, so the current release leads it",
+        vers.slice(0, 4).map((v) => v.join(".")).join(" > "));
+      ok(vers.length && vers[0].join(".") === w.__BUILD,
+        "the newest changelog entry is this build, not an older release",
+        (vers[0] || []).join(".") + " vs " + w.__BUILD);
+      ok(card && card.textContent.trim().indexOf("3." + "") >= 0 &&
+         /^3\./.test(items[0].textContent.trim()),
+        "the first row the reader sees is a versioned release, not a stray note");
+    }
+
     /* ---------- the weight's error reaches every sentence that quotes it ---- */
     {
       /* 3.55.1: the EFW card printed weight-specific limits while the report
