@@ -56,8 +56,18 @@
     }
     enhanceEditorChrome();
 
+    /* This file replaces the app's saver, so it must keep the app's record cap:
+       without it the trim in index.html never runs and the store grows until
+       localStorage throws and the save silently fails. */
     fSaveState = function (s) {
       try {
+        if (typeof fTrimStore === "function") {
+          var trimmed = fTrimStore(s);
+          s = trimmed.store;
+          if (trimmed.dropped > 0 && typeof announce === "function") {
+            announce(trimmed.dropped + " older folder" + (trimmed.dropped === 1 ? "" : "s") + " removed to stay within this device's storage. Export a backup to keep the full archive.");
+          }
+        }
         localStorage.setItem(typeof F_STORE !== "undefined" ? F_STORE : "babsinogen.follicle.v2", JSON.stringify(s));
         return true;
       } catch (e) {

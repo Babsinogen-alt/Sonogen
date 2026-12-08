@@ -36,6 +36,11 @@
     --paper: #1A2744;
     --muted: #6A6158;
     --on-accent: #FFF8F2;
+    /* Fetus identity colours; the dark theme lifts them for contrast. */
+    --fetus-1: #C45C4A;
+    --fetus-2: #355F6B;
+    --fetus-3: #1A2744;
+    --fetus-4: #8C6239;
     --shadow: 0 0 0 1px rgba(26, 39, 68, 0.05), 0 1px 2px rgba(26, 39, 68, 0.05), 0 12px 32px rgba(26, 39, 68, 0.07);
     --mono: ui-monospace, "SF Mono", "Cascadia Code", "Roboto Mono", Menlo, Consolas, monospace;
     --sans: "Segoe UI", "Avenir Next", "Helvetica Neue", -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
@@ -62,6 +67,10 @@
     --paper: #F4EFE6;
     --muted: #B5A99C;
     --on-accent: #1A120f;
+    --fetus-1: #E07A66;
+    --fetus-2: #8BB0B8;
+    --fetus-3: #C2D2E6;
+    --fetus-4: #C99A6A;
     --shadow: 0 0 0 1px rgba(0,0,0,0.45), 0 12px 32px rgba(0,0,0,0.4);
   }
   html[data-theme="dark"] .badge.ok { background: color-mix(in srgb, var(--ok) 16%, transparent); }
@@ -332,10 +341,10 @@
 
   .multi-scroll { overflow-x: auto; margin-top: 8px; }
   .fetus-slot { border-left: 4px solid var(--line); }
-  .fetus-slot[data-fetus-index="0"] { border-left-color: #C45C4A; }
-  .fetus-slot[data-fetus-index="1"] { border-left-color: #355F6B; }
-  .fetus-slot[data-fetus-index="2"] { border-left-color: #1A2744; }
-  .fetus-slot[data-fetus-index="3"] { border-left-color: #8C6239; }
+  .fetus-slot[data-fetus-index="0"] { border-left-color: var(--fetus-1); }
+  .fetus-slot[data-fetus-index="1"] { border-left-color: var(--fetus-2); }
+  .fetus-slot[data-fetus-index="2"] { border-left-color: var(--fetus-3); }
+  .fetus-slot[data-fetus-index="3"] { border-left-color: var(--fetus-4); }
   .fetus-live { margin-top: 8px; }
   .fetus-live p { margin: 4px 0; }
   table.ref { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 6px; }
@@ -721,10 +730,10 @@
     <p style="margin:0">Every calculation runs inside this page — nothing is sent anywhere. Turn JavaScript on for this site (or this installed app) and reload. Saved folders, drafts, and reports stay on the device and are unaffected by this setting.</p>
   </div>
 </noscript>
-<a class="skip-link" href="#view-home" id="skip-to-main">Skip to content</a>
+<a class="skip-link" href="#view-home" id="skip-to-main" data-skip-main>Skip to content</a>
 <div id="live-region" role="status" aria-live="polite" aria-atomic="true"></div>
 <div id="undo-toast" hidden></div>
-<div id="err-overlay" class="jump-overlay" role="dialog" aria-modal="true" aria-labelledby="err-title" hidden>
+<div id="err-overlay" class="jump-overlay" role="dialog" aria-modal="true" aria-labelledby="err-title" tabindex="-1" hidden>
   <div class="jump-box">
     <p class="card-title" id="err-title" style="display:none">Report an error</p>
     <label class="card-title" for="err-text">Report an error (stays on this device)</label>
@@ -755,7 +764,7 @@
     <p class="note" id="err-status"></p>
   </div>
 </div>
-<div id="jump-overlay" class="jump-overlay" role="dialog" aria-modal="true" aria-labelledby="jump-label" hidden>
+<div id="jump-overlay" class="jump-overlay" role="dialog" aria-modal="true" aria-labelledby="jump-label" tabindex="-1" hidden>
   <div class="jump-box">
     <label class="card-title" id="jump-label" for="jump-q">Jump to a module or calculator</label>
     <input id="jump-q" type="search" placeholder="e.g. AC 32 cm, CRL 62, cervix 22, MCA 1.6 MoM" autocomplete="off">
@@ -789,7 +798,7 @@
     <button type="button" data-dock="report">Report</button>
     <button type="button" data-dock="more">More</button>
   </nav>
-  <div id="measure-sheet" class="jump-overlay" role="dialog" aria-modal="true" aria-labelledby="measure-sheet-title" hidden>
+  <div id="measure-sheet" class="jump-overlay" role="dialog" aria-modal="true" aria-labelledby="measure-sheet-title" tabindex="-1" hidden>
     <div class="jump-box">
       <p class="card-title" id="measure-sheet-title">Measure</p>
       <p class="note">Calculators. They fill the one report. They are not separate reports.</p>
@@ -804,7 +813,7 @@
       </div>
     </div>
   </div>
-  <div id="more-sheet" class="jump-overlay" role="dialog" aria-modal="true" aria-labelledby="more-sheet-title" hidden>
+  <div id="more-sheet" class="jump-overlay" role="dialog" aria-modal="true" aria-labelledby="more-sheet-title" tabindex="-1" hidden>
     <div class="jump-box">
       <p class="card-title" id="more-sheet-title">More</p>
       <p class="note">Library and display. Writing and printing stay on Report.</p>
@@ -842,7 +851,7 @@
 
   <div id="exam-bar" hidden></div>
 
-  <section class="panel-view active" id="view-home">
+  <section class="panel-view active" id="view-home" role="region" aria-label="Home">
     <button type="button" class="btn-primary" id="new-exam">New examination</button>
     <div class="btn-row" id="home-utility">
       <a class="btn-ghost" id="install-android" href="sonogen.apk" download="Sonogen.apk" hidden aria-describedby="apk-note" style="display:none;align-items:center;text-decoration:none">Install on this phone</a>
@@ -854,7 +863,7 @@
     <div id="home-body"></div>
   </section>
 
-  <section class="panel-view" id="view-exam">
+  <section class="panel-view" id="view-exam" role="region" aria-label="Examination">
     <div class="card" id="digest-card"></div>
     <div class="layout">
       <div>
@@ -971,7 +980,7 @@
     </div>
   </section>
 
-  <section class="panel-view" id="view-report">
+  <section class="panel-view" id="view-report" role="region" aria-label="Report">
     <p style="font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0 0 12px">One report</p>
         <div class="card" id="report-card">
           <div class="card-title">Report</div>
@@ -1021,7 +1030,7 @@
   </section>
 
   <!-- ===================== TAB 1: BIOMETRY ===================== -->
-  <section class="panel-view" id="view-biometry">
+  <section class="panel-view" id="view-biometry" role="region" aria-label="Biometry and growth">
     <div class="layout">
       <div>
         <div class="card">
@@ -1071,7 +1080,7 @@
   </section>
 
   <!-- ===================== TAB 2: DATING & EDD ===================== -->
-  <section class="panel-view" id="view-dating">
+  <section class="panel-view" id="view-dating" role="region" aria-label="Dating and EDD">
     <div class="layout">
       <div>
         <div class="card">
@@ -1158,7 +1167,7 @@
 
 
   <!-- ===================== TAB: CLINICIAN SCAN WEEKS ===================== -->
-  <section class="panel-view" id="view-weeks">
+  <section class="panel-view" id="view-weeks" role="region" aria-label="Week by week">
     <div class="layout">
       <div>
         <div class="card">
@@ -1186,7 +1195,7 @@
 
 
   <!-- ===================== TAB: PROTOCOLS & PITFALLS ===================== -->
-  <section class="panel-view" id="view-protocol">
+  <section class="panel-view" id="view-protocol" role="region" aria-label="Protocols">
     <div class="layout">
       <div>
         <div class="card">
@@ -1206,7 +1215,7 @@
   </section>
 
   <!-- ===================== TAB 3: DOPPLER ===================== -->
-  <section class="panel-view" id="view-doppler">
+  <section class="panel-view" id="view-doppler" role="region" aria-label="Doppler">
     <div class="layout">
       <div>
         <div class="card">
@@ -1255,7 +1264,7 @@
   </section>
 
   <!-- ===================== TAB 4: ORGAN SIZE ===================== -->
-  <section class="panel-view" id="view-organ">
+  <section class="panel-view" id="view-organ" role="region" aria-label="Organ measurements">
     <div class="card">
       <div class="card-title">Structure</div>
       <div class="chips" id="organ-picker"></div>
@@ -1267,7 +1276,7 @@
   </section>
 
   <!-- ===================== TAB 5: PATIENT LOG ===================== -->
-  <section class="panel-view" id="view-log">
+  <section class="panel-view" id="view-log" role="region" aria-label="Patient log">
     <div class="layout stack">
       <div class="card">
         <div class="card-title">Archive</div>
@@ -1335,7 +1344,7 @@
   </section>
 
   <!-- ===================== TAB 6: ANOMALY SCAN ===================== -->
-  <section class="panel-view" id="view-anomaly">
+  <section class="panel-view" id="view-anomaly" role="region" aria-label="Anomaly markers">
     <div class="card">
       <div class="card-title">System</div>
       <div class="chips" id="anomaly-picker"></div>
@@ -1347,7 +1356,7 @@
   </section>
 
   <!-- ===================== TAB: PREGNANCY IMPRESSION ===================== -->
-  <section class="panel-view" id="view-impress">
+  <section class="panel-view" id="view-impress" role="region" aria-label="Impression">
     <div class="layout">
       <div>
         <div class="card">
@@ -1539,7 +1548,7 @@
   </section>
 
   <!-- ===================== TAB: FOLLICULOMETRY ===================== -->
-  <section class="panel-view" id="view-follicle">
+  <section class="panel-view" id="view-follicle" role="region" aria-label="Folliculometry">
     <div class="layout">
       <div>
         <div class="card">
@@ -1825,24 +1834,24 @@
   </section>
 
   <!-- ===================== TAB 7: QUIZ ===================== -->
-  <section class="panel-view" id="view-quiz">
+  <section class="panel-view" id="view-quiz" role="region" aria-label="Quiz">
     <div class="card" id="quiz-area"></div>
   </section>
 
-  <section class="panel-view" id="view-cases">
+  <section class="panel-view" id="view-cases" role="region" aria-label="Cases">
     <div id="case-of-day"></div>
     <div class="card" id="case-area"></div>
   </section>
 
   <!-- ===================== TAB 8: REFERENCES ===================== -->
-  <section class="panel-view" id="view-refs">
+  <section class="panel-view" id="view-refs" role="region" aria-label="References">
     <div class="card">
       <div class="card-title">How to use these citations</div>
       <p class="subhead">Every formula and threshold in Sonogen is mapped to a published source. Prefer the primary paper or society statement when counselling or writing a formal report. This page is the bibliography; the calculators remain decision support, not a textbook.</p>
     </div>
     <div class="ref-grid">
       <div class="card ref-block">
-        <h3>Dating & EDD</h3>
+        <h2>Dating & EDD</h2>
         <ul>
           <li><strong>Naegele’s rule.</strong> Classic EDD = LMP + 280 days (28-day cycle, ovulation day 14). Cycle-adjusted: EDD = LMP + cycle − luteal + 266.</li>
           <li><strong>CRL.</strong> Robinson HP, Fleming JEE. <em>Br J Obstet Gynaecol</em> 1975. Corrected form: GA(days) = 8.052√(CRL×1.037) + 23.73.</li>
@@ -1885,7 +1894,7 @@
         </ul>
       </div>
       <div class="card ref-block">
-        <h3>Biometry, EFW & growth</h3>
+        <h2>Biometry, EFW & growth</h2>
         <ul>
           <li><strong>HC / cBPD.</strong> HC = 1.62×(BPD+OFD); cBPD = √[(BPD×OFD)/1.265], Doubilet & Greenes, <em>AJR</em> 1984 — dating only, not EFW.</li>
           <li><strong>Cephalic index.</strong> Hadlock et al., <em>AJR</em> 1981: 74–83 (mean 78.3).</li>
@@ -1897,7 +1906,7 @@
         </ul>
       </div>
       <div class="card ref-block">
-        <h3>Fetal Doppler</h3>
+        <h2>Fetal Doppler</h2>
         <ul>
           <li><strong>UA-PI.</strong> INTERGROWTH-21st LMS, Drukker et al., <em>AJOG</em> 2020 Table 6. AEDF/REDF remain absolute findings.</li>
           <li><strong>MCA-PSV.</strong> Mari et al., <em>NEJM</em> 2000: median e^(2.31+0.046×GA); 1.5 MoM anaemia threshold. False positives rise after ~35 weeks.</li>
@@ -1907,7 +1916,7 @@
         </ul>
       </div>
       <div class="card ref-block">
-        <h3>Anomaly markers</h3>
+        <h2>Anomaly markers</h2>
         <ul>
           <li><strong>Ventriculomegaly.</strong> Atrium 10–12 mm mild, 13–15 moderate, >15 severe.</li>
           <li><strong>Posterior fossa.</strong> Dandy–Walker vs Chiari II; TCD (Kotgirwar 2021). 4th ventricle–cisterna magna communication can be normal before 20 weeks.</li>
@@ -1920,7 +1929,7 @@
         </ul>
       </div>
       <div class="card ref-block">
-        <h3>Pregnancy impression, EPL, IUFD & BPP</h3>
+        <h2>Pregnancy impression, EPL, IUFD & BPP</h2>
         <ul>
           <li><strong>SRU early pregnancy (2012, 2024 update).</strong> Definitive TV criteria: CRL ≥7 mm without cardiac activity; MSD ≥25 mm without an embryo; no embryo with heartbeat ≥14 days after a GS without a yolk sac, or ≥11 days after a GS with a yolk sac.</li>
           <li><strong>Suspicious, not diagnostic.</strong> CRL <7 mm no FCA; MSD 16–24 mm no embryo; yolk sac >6 mm; slow early FHR (Doubilet & Benson).</li>
@@ -1931,7 +1940,7 @@
         </ul>
       </div>
       <div class="card ref-block">
-        <h3>Folliculometry</h3>
+        <h2>Folliculometry</h2>
         <ul>
           <li><strong>Nomenclature.</strong> NICHD ovarian follicle workshop 2024 — dominant antral ~10–15 mm; pre-ovulatory often 16–28 mm. A follicle over ~14 mm is usually the ovulatory one (Fertil Steril 1985 review).</li>
           <li><strong>Measurement.</strong> Two orthogonal diameters in the same plane; a third is used for larger follicles (≥15 mm). Mean = (d1+d2)/2 or (d1+d2+d3)/3. A single diameter is not a mean. StatPearls / ISUOG practice.</li>
@@ -1947,7 +1956,7 @@
         </ul>
       </div>
       <div class="card ref-block">
-        <h3>Gynaecology & organ size</h3>
+        <h2>Gynaecology & organ size</h2>
         <ul>
           <li><strong>IOTA Simple Rules.</strong> Timmerman et al., <em>BMJ</em> 2008. Malignant = M-feature(s) and no B-feature; both or neither = inconclusive. ADNEX is not implemented.</li>
           <li><strong>PCOM.</strong> Rotterdam ESHRE/ASRM 2003: \u226512 follicles 2–9 mm in either ovary and/or ovarian volume >10 mL. AE-PCOS 2014 (Dewailly et al.): with modern TV transducers, FNPO \u226520 is preferred; volume >10 mL remains an alternative. International evidence-based PCOS guideline 2018/2023: FNPO \u226520 and/or volume \u226510 mL (8 MHz+ TV). Exclude a dominant follicle >10 mm or corpus luteum. PCOM is not a PCOS diagnosis.</li>
@@ -1980,7 +1989,7 @@
       <p class="note" style="margin-top:0;">“Microsomia” is not standard terminology — use SGA or FGR. AEDF/REDF override UA-PI numbers. CPR <1.0 is a qualitative brain-sparing flag. Paediatric kidney values are means, not pass/fail cutoffs. Recheck bladder wall on a distended bladder. Uterine-artery PI here is not MoM-adjusted. Folliculometry series stay in localStorage; the patient log uses IndexedDB and is off until per-episode consent is ticked. Nothing leaves this device. This app is not FDA-cleared. EFW error is typically ±10–15%. Doppler assumes angle correction <30°. Cycle-adjusted dating is used only when you enter cycle length.</p>
     </div>
     <div class="card ref-block">
-      <h3>Limitations & safety</h3>
+      <h2>Limitations & safety</h2>
       <ul>
         <li>International charts (Hadlock, INTERGROWTH-21st, SRU) may not match every local population.</li>
         <li>TI-RADS, RMI, Bosniak, and IOTA classify a pattern — they are not a histopathology or FNA result.</li>
@@ -1992,7 +2001,7 @@
       </ul>
     </div>
     <div class="card ref-block">
-      <h3>RMI, TI-RADS, Bosniak, BI-RADS</h3>
+      <h2>RMI, TI-RADS, Bosniak, BI-RADS</h2>
       <ul>
         <li><strong>RMI-I.</strong> Jacobs et al., <em>Br J Obstet Gynaecol</em> 1990; 97:922–9. U × M × CA-125. RCOG Green-top 34 commonly uses 200 as the specialist-referral cut-off.</li>
         <li><strong>ACR TI-RADS.</strong> Tessler et al., <em>JACR</em> 2017; 14:587–95. DOI 10.1016/j.jacr.2017.01.046. Points for composition, echogenicity, shape, margin, echogenic foci; TR1–TR5 size thresholds for FNA vs follow-up.</li>
@@ -2009,9 +2018,9 @@
   </section>
 
 
-  <section class="panel-view" id="view-about">
+  <section class="panel-view" id="view-about" role="region" aria-label="About, privacy and changelog">
     <div class="card ref-block" id="privacy-card">
-      <h3>Privacy (this device only)</h3>
+      <h2>Privacy (this device only)</h2>
       <ul>
         <li>No accounts, no cookies for tracking, no analytics, no cloud sync. The same statement is on the public page: <a href="privacy.html">Privacy</a>.</li>
         <li>Calculators run in the browser. Folliculometry folders, quiz/case progress, bookmarks, theme, and text size use localStorage. The optional patient log uses IndexedDB and stays off until per-episode consent is ticked.</li>
@@ -2021,7 +2030,7 @@
       </ul>
     </div>
     <div class="card ref-block" id="changelog-card">
-      <h3>Changelog</h3>
+      <h2>Changelog</h2>
       <ul>
         <li><strong>3.27.0</strong> (1 Dec 2026) — Thyroid tracheal index on the thyroid card. The two lobe widths are divided by the tracheal width. Adult width and index ranges are shown. It does not diagnose goiter. TI-RADS is unchanged.</li>
         <li><strong>3.26.0</strong> (24 Nov 2026) — References now list every Hadlock 1984 age equation used here: each measurement, the four-parameter regression, the arithmetic mean, and the shorter combinations. The calculations are unchanged.</li>
@@ -2050,6 +2059,7 @@
         <li><strong>3.4.0</strong> (11 Oct 2026) — Worksheet drafts (continue, duplicate, delete, finalize), report revisions that keep the earlier final copy, optional age/sex/referrer/exam date, a local growth-scan checklist, and a region label that changes spelling only. Formulas unchanged.</li>
         <li><strong>3.3.0</strong> (10 Oct 2026) — NICHD 2017 four-parameter biometric age (Skupski Table 2, millimetres) beside Hadlock 1984. The two are not averaged. Neither replaces an established CRL, ART, or typed obstetric age. Formulas already in the dating engine are unchanged.</li>
         <li><strong>3.2.0</strong> (9 Oct 2026) — Interval comparison now includes CPR, MCA-PSV MoM, breast size, liver, spleen, vessels, atrium, and IPP when those values were saved, and prints the change since the last visit (including UA-PI). Doppler and twin wrap-up name the DV a-wave, uterine-artery PI, and that one biometry set is not discordance or TTTS. Formula audit shows cephalic index, FL/AC, and each parameter’s gestational age. Formulas unchanged.</li>
+        <li><strong>3.31.0</strong> (7 Dec 2026) — Whole-app audit release. Text from saved data, quiz, cases and reports is now escaped, so a stray angle bracket can no longer break a card or inject markup. The ovarian PCOM call no longer fires on a postmenopausal ovary, and an ovary under 20 years is shown without adult thresholds; the life-stage and age fields are new on the gynae card, following the International PCOS Guideline 2023. Reports are kept to the newest 200 (previously 80, silently), and a save that the device refuses no longer reports success. Folder storage is capped at 120 records with the open folder kept; the cap applies whichever module writes the store. Quiz progress survives a tab switch and offers Resume or Discard. Small preference writes (theme, bookmarks, protocol ticks, case progress, saved templates) announce a storage failure instead of failing silently. Growth-chart lines, grid, markers and legend follow the theme palette, including the dark theme. Every panel is a labelled landmark, the skip link moves real focus, and the references page uses h2 headings in order. Formulas and thresholds elsewhere unchanged.</li>
         <li><strong>3.30.0</strong> (7 Dec 2026) — Data-integrity and usability release. A folliculometry save can no longer fail silently: a full or blocked device now says so instead of showing “Scan saved”. One scan per folder per day is enforced (with an offer to replace), and future-dated scans are refused. A whole set of follicles can be pasted into any diameter box (“R 18x17, L 9x8”, decimals, or one pair per line); Enter and the arrow keys move through the table and add rows; new follicle rows are inserted at the top and take focus. A “fill typical dimensions” preset seeds a normal ovary for editing. The endometrium now has one shared phase-aware engine used by both Folliculometry and the gynae module, so 6.5 mm no longer means two different things in two tabs. The growth charts draw from theme variables, so dark mode no longer shows a white slab, and the new chips and tags have dark rules. The stale APK link is withdrawn in favour of Add to Home screen. Formulas and thresholds elsewhere unchanged.</li>
         <li><strong>3.29.0</strong> (7 Dec 2026) — Folliculometry rebuilt against published practice. Two orthogonal diameters are now the default mean (a third is optional for follicles ≥15 mm) and a single diameter is labelled as such instead of being averaged. Size bands follow ASRM/ISUOG (dominant 10–14, late dominant 14–18, pre-ovulatory 18–25 in natural cycles; protocol-dependent trigger sizes in stimulated cycles). Growth is interpreted against natural (~1.0–2.0 mm/day) and stimulated (~1.5–2.5 mm/day) bands, and a one-day interval is no longer called “slow”. The ovulatory window is computed from cycle length minus luteal length, or from a recorded hCG/agonist trigger. Ovulation signs are counted honestly: every sign is scored once, absolute findings count without a previous scan, and a new “follicle no longer visualised” sign is recognised. LUFS now needs a persisting follicle past the window with luteal change, and — importantly — it outranks secondary signs so a persistent follicle is never called probable ovulation. New “Suggested next step” card gives the interval to the next scan, the mid-luteal progesterone date, and the correct caveats. New ovarian-morphology panel: volume from three diameters (×0.523) and antral count, read against the 2023 adult PCOM thresholds (FNPO ≥20 or volume ≥10 mL), withheld for a transabdominal route, for an ovary containing the dominant follicle or a corpus luteum, and under 20 years. The growth chart shades the expected ovulatory window, draws the 18 mm line, annotates each interval in mm/day and marks a recorded collapse. Print series and copy summary. Save-time validation refuses impossible diameters, partial ovarian volumes, cycle day 0 and a d2 without d1. Fixes: cycle context is no longer rewritten from the form on every render, cycle-day overrides are validated instead of producing NaN, the duplicated free-fluid sign is gone, folder age is persisted, and the demo series carries antral counts. Formulas elsewhere unchanged.</li>
         <li><strong>3.28.0</strong> (7 Dec 2026) — Paint guard ends the unstyled flash and blank-screen risk on slow phones. One-screen patient digest (dating, EDD, GA, weight and centile, Doppler, cervix, follicle series) with a jump to each owning field. Report preview before printing. Keyboard model: / or Ctrl/Cmd+K search, arrows through hits, Esc closes the top layer, Alt+←/→ walks tabs, Ctrl/Cmd+Enter prints, Ctrl/Cmd+Shift+Z undoes. Swipe across Home, Measure, Check &amp; report, Report, and More. Skip link, live announcements, labelled dialogs, and accessible names on every control. One-step undo for deletions and cleared entries. Storage meter and quota warnings. Offline/update chip. Quick folliculometry entry and an at-a-glance series strip. New examination asks before clearing and saves the working copy first. Folder labels no longer repeat the name. Formulas unchanged.</li>
@@ -2091,7 +2101,7 @@
   <footer class="footer">
     <p class="disclaimer">MEDICAL DISCLAIMER: Sonogen is decision support for qualified healthcare professionals. It does not replace clinical judgement, institutional protocol, or direct patient evaluation. It is not FDA-cleared or CE-marked as a medical device. Reference ranges come from published literature and may not fit every population. Verify critical measurements before acting. Use at professional risk.</p>
     <p>Sources for every formula and threshold live in the References section. No accounts, no tracking, no cloud — data stay on this device (HIPAA/GDPR-minded: clearing site data deletes them).</p>
-    <p class="note">Sonogen 3.30.0 · Clinical sonography companion. This release is data-integrity, data-entry and dark-mode work in folliculometry plus one shared endometrium rule; every obstetric formula, threshold and reference range is unchanged.</p>
+    <p class="note">Sonogen 3.31.0 · Clinical sonography companion. This release is a whole-app audit pass: escaping, storage honesty, ovarian-criteria guards, quiz resume, themeable charts and heading structure. Every obstetric formula, threshold and reference range is unchanged.</p>
     <button type="button" class="btn-ghost" id="ref-csv" style="width:auto;margin-top:8px;">Download thresholds CSV</button>
     <p class="note" id="ref-csv-msg">The CSV is the same published bands this app already uses — not a new table.</p>
     <p><button type="button" class="btn-ghost" id="err-open" style="width:auto;">Report an error</button></p>
@@ -2123,7 +2133,11 @@
   function val(id) { var el = document.getElementById(id); return el ? el.value : ""; }
   function checked(id) { var el = document.getElementById(id); return el ? el.checked : false; }
   function set(id, html) { var el = document.getElementById(id); if (el) el.innerHTML = html; }
-  function esc(s) { return String(s); }
+  /* Kept for call sites that only ever pass trusted literals; delegates to
+     the escaping version so a future caller cannot inject markup. */
+  function esc(s) { return fEsc ? fEsc(s) : String(s == null ? "" : s); }
+  /* Test seam: the tools assert that escaping really escapes. */
+  window.__esc = esc;
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
 
   /* Announce a short message to screen readers without moving focus. */
@@ -2220,6 +2234,14 @@
         if (el.closest("label")) { el.setAttribute("data-a11y", "1"); return; }
         var forLabel = label.getAttribute("for");
         if (forLabel && forLabel === el.id) { el.setAttribute("data-a11y", "1"); return; }
+        /* Bind the visible label natively where we can: a real <label for> is
+           clickable, announced once, and survives screen-reader quirks that an
+           aria-label on the control does not. */
+        if (el.id) {
+          label.setAttribute("for", el.id);
+          el.setAttribute("data-a11y", "1");
+          return;
+        }
         el.setAttribute("aria-label", text);
         el.setAttribute("data-a11y", "1");
       });
@@ -2318,6 +2340,22 @@
     announce("This device could not store the " + (feature || "data") + ". Storage may be full. Export a backup under About.");
     try { renderStorageHealth(); } catch (e) {}
   }
+
+  /* Small preference/checklist writes used to swallow every failure, so a full
+     disk looked like "saved". They are not worth a modal, but they are worth
+     one announcement, which storageFailed already dedupes per session. */
+  function saveSmall(key, value, feature) {
+    try {
+      localStorage.setItem(key, typeof value === "string" ? value : JSON.stringify(value));
+      return true;
+    } catch (e) {
+      try { storageFailed(feature || "settings"); } catch (e2) {}
+      return false;
+    }
+  }
+
+  /* Test seam for the storage helper (tools/audit-tests.js). */
+  try { window.__saveSmall = saveSmall; } catch (eSeam) {}
 
   /* Local storage meter, shown under About so a clinician can see the
      device filling up before a save is lost. */
@@ -4307,6 +4345,9 @@
     if (typeof paintMulti === "function") paintMulti();
   }
 
+  /* Test seam (tools/audit-tests.js asserts the chart is palette-driven). */
+  try { window.__growthChart = buildGrowthChart; } catch (eSeam2) {}
+
   function buildGrowthChart(gaWeeks, efwGrams, extras, primary, twinOverlay) {
     var width = 620, height = 240, mL = 42, mR = 12, mT = 12, mB = 24;
     var plotW = width - mL - mR, plotH = height - mT - mB;
@@ -4318,11 +4359,11 @@
     var gridG = [1000, 2000, 3000, 4000];
     var svg = '<svg viewBox="0 0 ' + width + ' ' + height + '" width="100%" role="img" aria-label="Fetal weight growth curve">';
     gridG.forEach(function (g) {
-      svg += '<line x1="' + mL + '" x2="' + (width - mR) + '" y1="' + y(g) + '" y2="' + y(g) + '" stroke="#242D36" stroke-width="1"/>';
-      svg += '<text x="' + (mL - 6) + '" y="' + (y(g) + 3) + '" text-anchor="end" font-size="9" fill="#7C8894" font-family="monospace">' + g + '</text>';
+      svg += '<line x1="' + mL + '" x2="' + (width - mR) + '" y1="' + y(g) + '" y2="' + y(g) + '" stroke="var(--line)" stroke-width="1"/>';
+      svg += '<text x="' + (mL - 6) + '" y="' + (y(g) + 3) + '" text-anchor="end" font-size="9" fill="var(--muted)" font-family="monospace">' + g + '</text>';
     });
     weeks.forEach(function (w) {
-      if (w % 2 === 0) svg += '<text x="' + x(w) + '" y="' + (height - 5) + '" text-anchor="middle" font-size="9" fill="#7C8894" font-family="monospace">' + w + '</text>';
+      if (w % 2 === 0) svg += '<text x="' + x(w) + '" y="' + (height - 5) + '" text-anchor="middle" font-size="9" fill="var(--muted)" font-family="monospace">' + w + '</text>';
     });
     curves.forEach(function (c) {
       var pts = weeks.map(function (w) { return x(w) + "," + y(EFW_TABLE[w][c.idx]); }).join(" ");
@@ -4336,22 +4377,22 @@
           var cols = nichdDcTwinCols(w);
           if (cols) pts.push(x(w) + "," + y(cols[idx]));
         }
-        svg += '<polyline points="' + pts.join(" ") + '" fill="none" stroke="#355F6B" stroke-width="' + (idx === 2 ? 1.8 : 1) + '"' + (idx === 2 ? "" : ' stroke-dasharray="4 3"') + '/>';
+        svg += '<polyline points="' + pts.join(" ") + '" fill="none" stroke="var(--accent-2)" stroke-width="' + (idx === 2 ? 1.8 : 1) + '"' + (idx === 2 ? "" : ' stroke-dasharray="4 3"') + '/>';
       });
     }
     var dots = [];
-    if (efwGrams != null && isFinite(efwGrams)) dots.push({ g: efwGrams, wk: gaWeeks, color: (primary && primary.color) || "#F5A623", label: (primary && primary.label) || "" });
+    if (efwGrams != null && isFinite(efwGrams)) dots.push({ g: efwGrams, wk: gaWeeks, color: (primary && primary.color) || "var(--signal)", label: (primary && primary.label) || "" });
     (extras || []).forEach(function (e) {
       if (!e || e.grams == null || !isFinite(e.grams)) return;
-      dots.push({ g: e.grams, wk: e.weeks || gaWeeks, color: e.color || "#355F6B", label: e.label || "" });
+      dots.push({ g: e.grams, wk: e.weeks || gaWeeks, color: e.color || "var(--accent-2)", label: e.label || "" });
     });
     if (gaWeeks != null && isFinite(gaWeeks)) {
       var px = x(clamp(gaWeeks, minWk, maxWk));
-      svg += '<line x1="' + px + '" x2="' + px + '" y1="' + mT + '" y2="' + (mT + plotH) + '" stroke="#F5A623" stroke-width="1" stroke-dasharray="3 3" opacity="0.55"/>';
+      svg += '<line x1="' + px + '" x2="' + px + '" y1="' + mT + '" y2="' + (mT + plotH) + '" stroke="var(--signal)" stroke-width="1" stroke-dasharray="3 3" opacity="0.55"/>';
     }
     dots.forEach(function (d) {
       var cx = x(clamp(d.wk, minWk, maxWk)), cy = y(d.g);
-      svg += '<circle cx="' + cx + '" cy="' + cy + '" r="5" fill="' + d.color + '" stroke="#0E1216" stroke-width="1.5"/>';
+      svg += '<circle cx="' + cx + '" cy="' + cy + '" r="5" fill="' + d.color + '" stroke="var(--panel)" stroke-width="1.5"/>';
       if (d.label) svg += '<text x="' + (cx + 8) + '" y="' + (cy - 6) + '" font-size="10" fill="' + d.color + '" font-family="sans-serif">' + fEsc(d.label) + "</text>";
     });
     svg += '</svg>';
@@ -4360,8 +4401,8 @@
       dots.forEach(function (d) {
         legend += '<span><i class="sw" style="background:' + d.color + ';width:7px;height:7px;border-radius:50%;display:inline-block"></i>' + fEsc(d.label || "fetus") + "</span>";
       });
-    } else legend += '<span><i class="sw" style="background:#F5A623;width:7px;height:7px;border-radius:50%;display:inline-block"></i>this scan</span>';
-    if (twinOverlay) legend += '<span><i class="sw" style="background:#355F6B"></i>DC twin 10th/50th/90th</span>';
+    } else legend += '<span><i class="sw" style="background:var(--signal);width:7px;height:7px;border-radius:50%;display:inline-block"></i>this scan</span>';
+    if (twinOverlay) legend += '<span><i class="sw" style="background:var(--accent-2)"></i>DC twin 10th/50th/90th</span>';
     legend += "</div>";
     return '<div class="chart-wrap">' + svg + legend + "</div>";
   }
@@ -4887,6 +4928,7 @@
     } else if (organSection === "ovary") {
       html = '<div class="card-title">Ovary</div>' +
         '<div class="field"><label>Life stage</label><div class="row"><select id="ov-stage"><option value="prepubertal">Prepubertal</option><option value="reproductive" selected>Reproductive age</option><option value="postmenopausal">Postmenopausal</option></select></div></div>' +
+        '<div class="field"><label>Age (if under 20, PCOM thresholds are withheld)</label><div class="row"><input id="ov-age" type="number" inputMode="numeric" min="10" max="90" placeholder="years"></div></div>' +
         '<p class="subhead">Volume, ellipsoid formula</p>' +
         '<div class="grid2">' +
         '<div class="field"><label>Length</label><div class="row"><input id="ov-l" type="number" inputMode="decimal" step="0.1" placeholder="\u2014"><span class="suffix">cm</span></div></div>' +
@@ -4938,7 +4980,7 @@
         '<p class="note">RCOG Green-top Guideline 34 commonly uses RMI \u2265200 for gynae-oncology referral. RMI does not replace IOTA in an inconclusive mass.</p>' +
         '</div>';
       set("organ-inputs", html);
-      wireOrganInputs(["ov-stage", "ov-l", "ov-w", "ov-h", "ov-fnpo", "ov-fnpo2", "ov-pcom-excl", "ov-cyst", "ov-morph", "ov-structure", "ov-irregular", "ov-diam", "ov-soliddiam", "ov-shadows", "ov-ascites", "ov-papillary", "ov-colorscore", "ov-meno", "ov-ca125", "rmi-multi", "rmi-solid", "rmi-bilat", "rmi-ascites", "rmi-mets"]);
+      wireOrganInputs(["ov-stage", "ov-age", "ov-l", "ov-w", "ov-h", "ov-fnpo", "ov-fnpo2", "ov-pcom-excl", "ov-cyst", "ov-morph", "ov-structure", "ov-irregular", "ov-diam", "ov-soliddiam", "ov-shadows", "ov-ascites", "ov-papillary", "ov-colorscore", "ov-meno", "ov-ca125", "rmi-multi", "rmi-solid", "rmi-bilat", "rmi-ascites", "rmi-mets"]);
     } else if (organSection === "vessels") {
       html = '<div class="card-title">Abdominal Vessels</div>' +
         '<div class="grid2">' +
@@ -5271,6 +5313,7 @@
 
     } else if (organSection === "ovary") {
       var ovStage = val("ov-stage");
+      var ovAge = num(val("ov-age"));
       var ovVol = ellipsoidVolume(num(val("ov-l")), num(val("ov-w")), num(val("ov-h")));
       if (ovVol != null) {
         if (ovStage === "postmenopausal") {
@@ -5290,8 +5333,17 @@
         html += '<div class="hairline"></div><div class="card-title" style="margin-top:0">PCOM (not PCOS)</div>';
         if (pcomExcl) {
           html += '<div class="badge warn">PCOM not assessed \u2014 a dominant follicle >10 mm or corpus luteum is present. Rotterdam/AE-PCOS exclude that ovary from PCOM counting.</div>';
+          if (ovVol != null) html += organRow("Volume", ovVol.toFixed(1) + " mL", "recorded but not used for the PCOM call on this scan");
         } else if (ovStage === "postmenopausal") {
-          html += '<div class="note">PCOM criteria are for reproductive-age ovaries. Do not apply Rotterdam FNPO counts after menopause.</div>';
+          /* Never let the volume branch below report "PCOM criteria met" on a
+             postmenopausal ovary: thresholds do not exist for that age group. */
+          html += '<div class="badge warn">PCOM thresholds not applicable \u2014 postmenopausal</div>';
+          html += '<div class="note">PCOM criteria are for reproductive-age ovaries. Do not apply Rotterdam or 2023 FNPO / volume thresholds after menopause; a discrete ovarian structure is the finding to describe instead.</div>';
+          if (ovVol != null) html += organRow("Volume", ovVol.toFixed(1) + " mL", "postmenopausal ovaries are small and volume is not a threshold at this stage");
+        } else if (ovAge != null && ovAge < 20) {
+          html += '<div class="badge warn">PCOM thresholds not applicable under 20 years</div>';
+          html += '<div class="note">Multifollicular ovarian appearance is common in adolescence; the International PCOS Guideline 2023 advises against applying PCOM criteria in this age group. Report the morphology descriptively.</div>';
+          if (ovVol != null) html += organRow("Volume", ovVol.toFixed(1) + " mL", "recorded descriptively \u2014 no PCOM threshold applied");
         } else {
           var fnMax = null;
           if (fnpo != null && fnpo2 != null) fnMax = Math.max(fnpo, fnpo2);
@@ -6755,7 +6807,7 @@
     try { return JSON.parse(localStorage.getItem(PROTO_STORE) || "{}") || {}; } catch (e) { return {}; }
   }
   function protoSave(map) {
-    try { localStorage.setItem(PROTO_STORE, JSON.stringify(map)); } catch (e) {}
+    saveSmall(PROTO_STORE, map, "protocol checklist");
   }
   var PROTOCOLS = [
     { id: "t1v", label: "T1 viability",
@@ -7122,6 +7174,30 @@
   var QUIZ_BANK = [{"topic": "dating", "q": "A woman is sure of her LMP. At 7w2d by LMP, CRL dates the pregnancy 6 days earlier. Per ACOG Committee Opinion 700, what should you do?", "options": ["Keep the LMP EDD; 6 days is within the 7-day first-trimester CRL window after 9 weeks, so LMP stands", "Redate to the ultrasound EDD — at ≤8w6d the threshold is >5 days", "Average the two EDDs", "Wait until the anatomy scan to decide"], "correct": 1, "explain": "At ≤8w6d, a discrepancy >5 days prompts redating to ultrasound. Six days exceeds that threshold."}, {"topic": "dating", "q": "CRL is 62 mm at a dating scan. Which statement is most accurate?", "options": ["MSD should be used instead because it is more precise after 8 weeks", "CRL is the preferred first-trimester dating parameter in this size range", "BPD is more accurate than CRL at this size", "Dating should be deferred until FL is measurable"], "correct": 1, "explain": "CRL remains the most accurate single dating method through the first trimester (typically until CRL ~84 mm)."}, {"topic": "dating", "q": "A 5-week scan shows a mean sac diameter of 18 mm and no embryo. How should MSD be used?", "options": ["As a precise EDD that replaces any later CRL", "As a rough GA estimate (≈ MSD mm + 30 days) only until CRL is measurable", "To diagnose miscarriage immediately", "It should never be used for dating"], "correct": 1, "explain": "MSD dating is a rule of thumb used only before CRL is available. Failure criteria are a separate judgement (e.g. large empty sac)."}, {"topic": "dating", "q": "MSD is 26 mm with no visible embryo and no yolk sac. The most appropriate concern is:", "options": ["Normal very early pregnancy — return in 4 weeks", "Early pregnancy failure until proven otherwise (large empty sac)", "Definite molar pregnancy", "Definite twin gestation"], "correct": 1, "explain": "A mean sac diameter ≥25 mm without an embryo is a recognised threshold raising concern for early pregnancy failure."}, {"topic": "dating", "q": "At 20w0d by LMP, composite ultrasound GA is 18w3d (11-day gap). ACOG 700 at 16–21w6d uses which threshold?", "options": ["5 days — redate", "7 days — keep LMP", "10 days — redate because 11 days exceeds it", "21 days — keep LMP"], "correct": 2, "explain": "16w0d–21w6d: redating if the discrepancy is >10 days."}, {"topic": "dating", "q": "A first visit at 32 weeks has no prior dating. Ultrasound and LMP differ by 12 days. Best counselling?", "options": ["Redate automatically; 12 days always exceeds every ACOG threshold", "Do not redate on third-trimester ultrasound alone if FGR is possible — the window is ±21–30 days", "CRL now is more accurate than LMP", "Ignore LMP entirely whenever any scan exists"], "correct": 1, "explain": "≥28 weeks the ACOG discrepancy threshold is 21 days, and third-trimester biometry is a poor redating tool if the fetus may be small."}, {"topic": "dating", "q": "A dolichocephalic head (CI 69) is used for second-trimester dating. Which BPD should enter the Hadlock dating equations?", "options": ["Raw BPD, always", "Shape-corrected BPD (Doubilet & Greenes), because CI is outside 74–83", "OFD instead of BPD", "AC, which is the best dating parameter"], "correct": 1, "explain": "cBPD substitutes for raw BPD in dating when CI is abnormal. EFW formulas still use raw BPD."}, {"topic": "dating", "q": "Which parameter is generally the least reliable for dating in the second and third trimesters, despite being central to growth?", "options": ["HC", "Corrected BPD", "AC", "FL"], "correct": 2, "explain": "AC is growth-sensitive, so a discordant AC more often reflects the pregnancy than an error in dates."}, {"topic": "dating", "q": "Naegele’s rule used in this app calculates EDD as:", "options": ["LMP + 266 days (conceptional age)", "LMP + 280 days", "CRL days + 40 weeks", "LMP + 9 calendar months exactly"], "correct": 1, "explain": "EDD = first day of LMP + 280 days."}, {"topic": "dating", "q": "At 6w0d a heart rate of 88 bpm is recorded. Using Doubilet & Benson week-banded limits, this is best described as:", "options": ["Normal for 6 weeks (expected ~90–110)", "Tachycardia", "A validated early-pregnancy bradycardia red flag in this band", "Not detectable at 6 weeks"], "correct": 2, "explain": "Around 6 weeks the lower cutoff is about 100 bpm (<6.3 weeks). 88 bpm is below that red-flag band and warrants close clinical correlation."}, {"topic": "dating", "q": "FHR is 168 bpm at 9w4d. The most accurate comment is:", "options": ["Pathological tachycardia — deliver", "Near the physiological peak of FHR (about 150–175 bpm at 9–10 weeks); interpret in GA context", "Below the 110–160 range so it is bradycardia", "Diagnostic of thyrotoxicosis"], "correct": 1, "explain": "FHR peaks near 9–10 weeks before declining toward 110–160 bpm by ~14 weeks."}, {"topic": "dating", "q": "From about 14 weeks onward, sustained FHR >160 bpm is termed:", "options": ["Normal variant with no name", "Tachycardia", "Bradycardia", "Deceleration"], "correct": 1, "explain": "Standard obstetric terms: tachycardia >160, bradycardia <110, after the early peak has resolved."}, {"topic": "dating", "q": "A 12-week scan has both CRL and a biparietal diameter. For dating you should prefer:", "options": ["BPD because the head is now measurable", "CRL", "Average of CRL and BPD", "MSD"], "correct": 1, "explain": "While CRL remains in range, it outranks later biometric parameters."}, {"topic": "dating", "q": "LMP EDD and CRL EDD differ by 4 days at 10w0d. Per ACOG 700 (9w0d–13w6d threshold 7 days):", "options": ["Redate to ultrasound", "LMP dating can stand", "Always discard LMP in the first trimester", "Repeat CRL in 48 hours before any EDD is issued"], "correct": 1, "explain": "4 days is within the 7-day window at 9–13+6 weeks."}, {"topic": "dating", "q": "Why should you avoid redating a 30-week fetus with a small AC solely because biometry is 18 days behind LMP?", "options": ["Third-trimester ultrasound is exact", "The fetus may be growth-restricted; changing dates can mask FGR", "AC is the best dating parameter then", "ACOG requires redating any gap >14 days after 28 weeks"], "correct": 1, "explain": "The third-trimester threshold is 21 days, and a small fetus should not be ‘made younger’ on a single late scan."}, {"topic": "dating", "q": "Which pairing of trimester label used in this app is correct?", "options": ["1st trimester <12 weeks; 2nd 12–24; 3rd ≥24", "1st <14 weeks; 2nd 14–<28; 3rd ≥28", "1st <10; 2nd 10–20; 3rd ≥20", "Trimesters are not defined"], "correct": 1, "explain": "The app uses <14, 14–<28, and ≥28 weeks."}, {"topic": "dating", "q": "A patient has no LMP and a 22-week anatomy scan only. Best dating approach in this app?", "options": ["Invent an LMP 22 weeks ago", "Use composite Hadlock biometry (preferring HC/cBPD/FL over AC)", "Use MSD", "Refuse to assign an EDD"], "correct": 1, "explain": "Composite second-trimester biometry assigns GA; AC is down-weighted for dating."}, {"topic": "dating", "q": "An FHR of 142 bpm at 6w1d, taken alone, is best described as:", "options": ["Reassuringly normal for 6 weeks", "Faster than the ~90–110 bpm band expected this early — correlate, do not over-call from one reading", "Diagnostic of twins", "Bradycardia"], "correct": 1, "explain": "At 6 weeks 140 is above the expected early band; it is ‘outside expected range’, not a diagnosis."}, {"topic": "dating", "q": "CRL-based GA is 8w0d. The corresponding EDD is obtained by:", "options": ["Adding 280 days to the scan date", "Adding (280 − GA in days) to the scan date", "Adding 40 weeks to the CRL in mm", "Subtracting 14 days from Naegele’s rule"], "correct": 1, "explain": "Ultrasound EDD = scan date + (280 − current GA in days)."}, {"topic": "dating", "q": "A 11–13+6 week nuchal scan is also used for dating. If CRL and LMP disagree by 8 days, you should:", "options": ["Keep LMP (threshold is 10 days until 14 weeks)", "Redate — the threshold from 9w0d–13w6d is >7 days", "Use NT instead of CRL for dates", "Use BPD"], "correct": 1, "explain": "8 days exceeds the 7-day ACOG window in that CRL band."}, {"topic": "biometry", "q": "BPD, HC, AC and FL are all entered. Which Hadlock EFW equation does this app select?", "options": ["Hadlock I (AC, FL)", "Hadlock II (BPD, AC, FL)", "Hadlock III (HC, AC, FL)", "Hadlock IV (BPD, HC, AC, FL)"], "correct": 3, "explain": "All four parameters trigger Hadlock IV, the preferred combination when complete."}, {"topic": "biometry", "q": "Only AC and FL are measurable (head is engaged). EFW can still be calculated using:", "options": ["No formula exists", "Hadlock I (AC+FL)", "Hadlock IV with imputed BPD", "HC-only Hadlock"], "correct": 1, "explain": "AC+FL is the minimum pair for Hadlock I."}, {"topic": "biometry", "q": "EFW is 9th centile at 34 weeks in a fetus with normal UA Doppler and serial growth along the 9th. Best label?", "options": ["Severe SGA (<3rd) and therefore definite FGR", "SGA (<10th) — size descriptor; FGR needs a pathological process, often serial + Doppler", "LGA", "Macrosomia grade 1"], "correct": 1, "explain": "SGA is a size label. FGR is a diagnosis that needs more than one small EFW."}, {"topic": "biometry", "q": "EFW 2nd centile at 30 weeks with high UA-PI and reduced AC. Most accurate statement?", "options": ["Call this ‘microsomia’ as the counterpart to macrosomia", "Severe SGA with Doppler suggesting a pathological process (FGR work-up)", "Reassuring AGA", "Macrosomia"], "correct": 1, "explain": "‘Microsomia’ is not standard. <3rd is severe SGA; Doppler/AC pattern supports an FGR pathway."}, {"topic": "biometry", "q": "Term EFW 4200 g at the 70th centile. Which is true?", "options": ["This is LGA because 4200 g is always >90th", "This meets Grade 1 macrosomia (≥4000 g) but is not LGA if still <90th", "Grade 3 macrosomia", "Macrosomia and LGA are identical"], "correct": 1, "explain": "Macrosomia is an absolute-weight threshold; LGA is percentile-based. They can diverge."}, {"topic": "biometry", "q": "Cephalic index is 88. This head shape is:", "options": ["Dolichocephaly (long, narrow)", "Brachycephaly (short, rounded)", "Mesocephaly", "Not calculable without FL"], "correct": 1, "explain": "CI >83 = brachycephaly; <74 = dolichocephaly; 74–83 normal."}, {"topic": "biometry", "q": "Why is shape-corrected BPD not substituted into Hadlock EFW?", "options": ["cBPD is less accurate than raw BPD for everything", "EFW equations were validated on raw BPD; cBPD is for dating when CI is abnormal", "ACOG forbids any BPD in EFW", "cBPD requires MRI"], "correct": 1, "explain": "Keep raw BPD in EFW; use cBPD for dates when the head is misshapen."}, {"topic": "biometry", "q": "HC/AC is 1.25 at 34 weeks (expected nearer 1.0). This pattern is most consistent with:", "options": ["Symmetric growth", "Asymmetric, head-sparing growth restriction", "Macrosomia", "Anencephaly"], "correct": 1, "explain": "A high HC/AC late in pregnancy is the classic brain-sparing / small-abdomen pattern."}, {"topic": "biometry", "q": "FL/AC is 26% at 28 weeks. Interpretation?", "options": ["Normal 20–24% band", "Suggests a relatively small AC (asymmetric restriction)", "Diagnostic of achondroplasia", "Suggests macrosomia"], "correct": 1, "explain": "FL/AC is fairly GA-independent (~22±2%). >24% implies AC small relative to femur."}, {"topic": "biometry", "q": "FL/AC is 18% with a large AC at 36 weeks. More consistent with:", "options": ["Asymmetric FGR", "A relatively large abdomen (macrosomia pattern)", "Lethal skeletal dysplasia", "Normal FL/AC"], "correct": 1, "explain": "<20% implies AC large relative to FL."}, {"topic": "biometry", "q": "At 16 weeks BPD/FL is 2.4 (this screen flags values <2 between 13–18 weeks). This result is:", "options": ["Below the screen cutoff, so concerning for dysplasia", "Above 2, so this particular early dysplasia screen is not failed", "Diagnostic of thanatophoric dysplasia", "Uninterpretable before 24 weeks"], "correct": 1, "explain": "Wang et al.: BPD/FL <2 between 13–18 weeks is the concerning direction. 2.4 is above that cut, so the screen is not failed."}, {"topic": "biometry", "q": "Hadlock EFW inputs must be in:", "options": ["Millimetres for all equations", "Centimetres (the app converts if you toggle mm)", "Inches", "Z-scores"], "correct": 1, "explain": "Published Hadlock log10 equations use centimetres."}, {"topic": "biometry", "q": "Growth centiles in this app apply to which GA window?", "options": ["12–42 weeks", "24–41 weeks (Hadlock 1991 / Gardosi–Mikolajczyk SD method)", "Any GA after CRL", "Term only"], "correct": 1, "explain": "The embedded table is 24–41 weeks; outside that the app flags out-of-range."}, {"topic": "biometry", "q": "A single EFW at the 8th centile without a prior scan. Best practice?", "options": ["Diagnose FGR now", "Describe SGA if <10th, and plan serial growth ± Doppler rather than a one-off label of FGR", "Diagnose constitutional smallness with certainty", "Ignore because 8th is AGA"], "correct": 1, "explain": "FGR needs a pathological trajectory, not one size point."}, {"topic": "biometry", "q": "Grade 2 macrosomia in ACOG PB 216 is:", "options": ["≥3500 g", "≥4000 g", "≥4500 g", "≥90th centile regardless of grams"], "correct": 2, "explain": "Grade 1 ≥4000, Grade 2 ≥4500, Grade 3 ≥5000 g."}, {"topic": "biometry", "q": "BPD 9.2 cm, OFD 11.5 cm. HC in this app is:", "options": ["π×(9.2+11.5)", "1.62×(9.2+11.5) ≈ 33.5 cm", "(9.2+11.5)/2", "BPD×OFD"], "correct": 1, "explain": "HC = 1.62×(BPD+OFD)."}, {"topic": "biometry", "q": "A fetus plots on the 50th at 28 weeks and the 8th at 34 weeks. This change matters because:", "options": ["Centile crossing is irrelevant if still >3rd", "A falling centile with a small AC is more concerning than a stable 9th-centile fetus", "You should redate to make the second scan 50th", "This is LGA"], "correct": 1, "explain": "Trajectory is the growth signal; a dropping centile prompts Doppler and surveillance."}, {"topic": "biometry", "q": "Why might Hadlock I (AC+FL only) be less accurate than Hadlock IV?", "options": ["It uses the wrong units", "It omits head measurements that usually improve the estimate when they are valid", "AC is not in Hadlock I", "Hadlock I is for twins only"], "correct": 1, "explain": "Adding BPD and/or HC generally improves accuracy when the head is measurable and unmoulded."}, {"topic": "biometry", "q": "CI is 78. Shape-corrected BPD compared with raw BPD should be:", "options": ["Much larger", "Nearly identical", "Equal to OFD", "Undefined"], "correct": 1, "explain": "Near-normal CI means cBPD ≈ raw BPD."}, {"topic": "biometry", "q": "LGA is defined as EFW:", "options": ["≥4000 g at any GA", "≥90th percentile for GA", "≥97th only", "≥50th"], "correct": 1, "explain": "LGA is percentile-based; macrosomia is not."}, {"topic": "doppler", "q": "At 32 weeks UA-PI is above the INTERGROWTH 95th but end-diastolic flow is present. Next priority?", "options": ["Deliver tonight solely on PI", "Correlate with AC/EFW trend and repeat; AEDF/REDF would outrank the number", "Ignore PI if the 50th is unpublished", "Diagnose anaemia"], "correct": 1, "explain": "Elevated PI is a surveillance prompt. Absent/reversed EDF are the qualitative emergencies."}, {"topic": "doppler", "q": "Reversed umbilical end-diastolic flow is noted. PI is 0.90. Interpretation?", "options": ["PI is normal so REDF can be ignored", "REDF is a critical finding regardless of the PI value", "This is physiological after 34 weeks", "Calculate CPR only; skip qualitative flow"], "correct": 1, "explain": "AEDF/REDF override the PI numeral."}, {"topic": "doppler", "q": "MCA-PSV is 1.55 MoM at 28 weeks in an alloimmunised pregnancy. This meets Mari’s threshold for:", "options": ["Preeclampsia", "Moderate-to-severe fetal anaemia risk", "Brain-sparing (that is CPR, not PSV)", "Mandatory immediate CS without further testing"], "correct": 1, "explain": "≥1.5 MoM is Mari’s anaemia-risk threshold. Management still follows the clinical pathway."}, {"topic": "doppler", "q": "MCA-PSV 1.6 MoM at 37 weeks. Extra caution because:", "options": ["The threshold falls after 35 weeks", "False positives for anaemia rise after about 35 weeks", "MCA-PSV cannot be measured after 34 weeks", "MoM is invalid at term"], "correct": 1, "explain": "Mari 2005: specificity worsens late in gestation."}, {"topic": "doppler", "q": "MCA-PI 1.10, UA-PI 1.25. CPR is:", "options": ["1.14 — normal (≥1.0)", "0.88 — <1.0, qualitative brain-sparing pattern", "2.35 — uterine artery", "Not calculable without PSV"], "correct": 1, "explain": "CPR = MCA-PI/UA-PI = 1.10/1.25 = 0.88."}, {"topic": "doppler", "q": "Bilateral uterine notching at 16 weeks. Best comment?", "options": ["Diagnostic of preeclampsia now", "May still be physiological this early; reassess at 22–24 weeks before treating as abnormal", "Impossible before 24 weeks", "Equivalent to REDF"], "correct": 1, "explain": "Notching often persists into the mid-second trimester normally."}, {"topic": "doppler", "q": "Bilateral notching plus uterine PI above the 95th at 24 weeks. Associated with:", "options": ["Lower FGR/preeclampsia risk", "Increased preeclampsia/FGR risk (independent of a single fetal PI)", "Fetal anaemia specifically", "Normal placentation guaranteed"], "correct": 1, "explain": "Persistent notching ≥24 weeks and high UtA-PI are maternal-side risk markers."}, {"topic": "doppler", "q": "Ductus venosus a-wave is reversed in a 29-week FGR fetus. This most specifically suggests:", "options": ["A normal variant of high PI", "Central decompensation — urgent senior review of timing", "Isolated renal disease", "That UA Doppler can be skipped"], "correct": 1, "explain": "Absent/reversed DV a-wave is a late FGR staging flag."}, {"topic": "doppler", "q": "INTERGROWTH UA-PI in this app is based on:", "options": ["A single 95th cutoff of 1.45 at all gestations", "Published LMS equations (λ, μ, σ) so 5th/50th/95th and an approximate centile can be shown", "MoM adjusted for maternal weight", "RI, not PI"], "correct": 1, "explain": "Drukker et al. AJOG 2020 Table 6."}, {"topic": "doppler", "q": "First-trimester (11–13+6) uterine-artery PI 95th used here is about:", "options": ["1.00", "1.60", "2.35", "5.0"], "correct": 2, "explain": "Early pregnancy resistance is higher; ~2.35 vs ~1.60 later."}, {"topic": "doppler", "q": "MCA-PSV median in this app uses:", "options": ["A flat 40 cm/s", "e^(2.31 + 0.046×GA weeks) (Mari 2000)", "GA × 2", "UA-PI × 10"], "correct": 1, "explain": "Exponential median rising with GA."}, {"topic": "doppler", "q": "CPR 1.2 with AEDF in the umbilical artery. Which dominates the impression?", "options": ["CPR ≥1 so the fetus is fine", "AEDF — a significant qualitative UA finding even if CPR is not <1", "Uterine notch only", "MCA-PSV"], "correct": 1, "explain": "Never let a ratio hide absent end-diastolic flow."}, {"topic": "doppler", "q": "UA-PI below the 5th with forward diastolic flow. Typically:", "options": ["Equivalent to REDF", "Low impedance; isolated low PI is not the concerning pattern", "Mandatory steroids", "Anaemia until proven otherwise"], "correct": 1, "explain": "High PI / AEDF / REDF are the placental-resistance problems."}, {"topic": "doppler", "q": "Why is uterine PI here not a customised MoM?", "options": ["MoM is obsolete", "The app uses population 95ths; ethnicity, weight and height adjustments are more precise where available", "UtA Doppler is not used in obstetrics", "Only the notch matters"], "correct": 1, "explain": "Scope note: fixed 95th, not fully customised."}, {"topic": "doppler", "q": "DV PI of 0.48 at 38 weeks versus an expected ~0.44. Best reading?", "options": ["Grossly abnormal — deliver now", "Close to the expected late-gestation trend; the a-wave quality matters more", "PI should rise throughout the third trimester", "DV cannot be sampled after 32 weeks"], "correct": 1, "explain": "PI declines slowly; a-wave direction is the red flag."}, {"topic": "doppler", "q": "Brain-sparing means:", "options": ["UA-PI lower than MCA-PI", "MCA-PI lower than UA-PI (CPR <1)", "High MCA-PSV only", "Uterine notching"], "correct": 1, "explain": "Redistribution lowers MCA impedance relative to the umbilical artery."}, {"topic": "doppler", "q": "A free-loop UA sample shows REDF; a sample at the fetal end does not. You should:", "options": ["Ignore both", "Document site: impedance is higher toward the fetus; still treat any true REDF as significant and repeat with standard technique", "Average them", "Use only uterine Doppler"], "correct": 1, "explain": "Sampling site changes PI; standardised free-loop technique is preferred, but REDF is never dismissed casually."}, {"topic": "doppler", "q": "MCA Doppler for anaemia must be sampled:", "options": ["Near the corpus callosum at 0° is optional", "In the proximal MCA, near the origin, with a low insonation angle", "In a free loop of cord", "Only transabdominally after 40 weeks"], "correct": 1, "explain": "Mari technique: proximal MCA, angle-corrected."}, {"topic": "doppler", "q": "Elevated UA-PI plus CPR <1 plus small AC at 34 weeks is a package most consistent with:", "options": ["Isolated macrosomia", "Placental insufficiency / FGR physiology", "Open neural tube defect", "Inevitable TTTS"], "correct": 1, "explain": "Size + high UA resistance + brain-sparing is the classic FGR Doppler picture."}, {"topic": "doppler", "q": "If UA EDF is present and PI is at the 50th, MCA-PSV 1.1 MoM, CPR 1.4 — the anaemia and placental-resistance screens are:", "options": ["Both frankly abnormal", "Neither meeting usual action thresholds in this app", "AEDF by definition", "UtA notching equivalent"], "correct": 1, "explain": "All sit in reassuring bands; still correlate clinically."}, {"topic": "anomaly", "q": "Atrial width 13 mm at 22 weeks. Classification used here:", "options": ["Normal (<10 mm)", "Mild (10–12 mm)", "Moderate (13–15 mm)", "Severe (>15 mm)"], "correct": 2, "explain": "13–15 mm is moderate ventriculomegaly; atrium is largely GA-independent."}, {"topic": "anomaly", "q": "Lemon sign, banana sign, effaced cisterna magna, and a lumbosacral defect. Expected cisterna magna:", "options": ["Enlarged >10 mm (Dandy–Walker)", "Obliterated/effaced (Chiari II with open spinal defect)", "Normal 8 mm", "Irrelevant"], "correct": 1, "explain": "Chiari II pulls the hindbrain down and obliterates the cisterna magna."}, {"topic": "anomaly", "q": "Cisterna magna 12 mm, absent vermis, splayed hemispheres at 24 weeks. Most consistent with:", "options": ["Chiari II", "Dandy–Walker malformation spectrum", "Holoprosencephaly", "Normal variant at this GA"], "correct": 1, "explain": "Enlarged cisterna magna + vermian agenesis/hypoplasia = Dandy–Walker continuum."}, {"topic": "anomaly", "q": "At 18 weeks a communication is seen between the 4th ventricle and cisterna magna, vermis otherwise formed. You should:", "options": ["Diagnose Dandy–Walker immediately", "Know this connection can still be physiological before 20 weeks — follow rather than over-call", "Diagnose Chiari II", "Assume anencephaly"], "correct": 1, "explain": "The vermis completes later; isolated early ‘communication’ is not diagnostic."}, {"topic": "anomaly", "q": "NT 9 mm at 12 weeks. Among aneuploidy associations, this degree is most often linked with:", "options": ["Trisomy 21 only", "Turner syndrome (very large NT, typically ≥8.5 mm)", "A normal variant", "Isolated clubfoot"], "correct": 1, "explain": "Rough bands: <4.5 mm more T21; 4.5–8.4 more T18/13; ≥8.5 more Turner — never a karyotype on NT alone."}, {"topic": "anomaly", "q": "Second-trimester nuchal fold 6.2 mm. ACOG/SMFM regard this as:", "options": ["Irrelevant after 14 weeks", "The strongest second-trimester sonographic T21 marker (~17-fold)", "Diagnostic of hydrops", "A first-trimester NT equivalent at any GA"], "correct": 1, "explain": "NF ≥6 mm is a major soft marker, not a diagnosis."}, {"topic": "anomaly", "q": "Hypotelorism and a monoventricle. Most associated spectrum:", "options": ["Frontal encephalocele", "Holoprosencephaly", "Chiari II", "Achondroplasia"], "correct": 1, "explain": "Reduced interorbital distance tracks with holoprosencephaly."}, {"topic": "anomaly", "q": "Hypertelorism plus a midline frontal skull defect. Look specifically for:", "options": ["Renal agenesis", "Frontal encephalocele", "Duodenal atresia", "Posterior urethral valves"], "correct": 1, "explain": "Wide spacing with a frontal defect suggests encephalocele."}, {"topic": "anomaly", "q": "Cardiothoracic circumference ratio 0.58. This suggests:", "options": ["Normal (<0.5)", "Cardiomegaly (circumference method)", "Pulmonary hypoplasia specifically", "You used the area-method cutoff by mistake and it is normal"], "correct": 1, "explain": "Circumference CTR <0.5 is the convention in this app. 0.58 is high. Area-method normals are ~0.25–0.35 — do not mix."}, {"topic": "anomaly", "q": "Chest/AC 0.75, bowed femurs, narrow thorax. Greatest immediate concern beyond the bones:", "options": ["Isolated IUGR", "Pulmonary hypoplasia from thoracic constraint", "Macrosomia", "Placenta praevia"], "correct": 1, "explain": "Chest/AC <0.83 with a narrow chest is a pulmonary-hypoplasia risk pattern in severe dysplasia."}, {"topic": "anomaly", "q": "FL/foot 0.75 with short bowed femurs. Versus isolated FGR, this ratio:", "options": ["Stays near 1 in dysplasia and falls in FGR", "Falls in severe dysplasia (cut ~0.87) while FGR tends to keep femur ≈ foot", "Diagnoses T21", "Is unused before 30 weeks"], "correct": 1, "explain": "Femur and foot track together in FGR; dysplasia shortens the femur more."}, {"topic": "anomaly", "q": "Multiple fractures, poor mineralisation, bowed bones. Most like:", "options": ["Achondroplasia", "Osteogenesis imperfecta", "Cleidocranial dysplasia", "Normal"], "correct": 1, "explain": "Fractures + demineralisation point to OI more than isolated rhizomelia."}, {"topic": "anomaly", "q": "Achondroplasia, unlike thanatophoric dysplasia, is often:", "options": ["Lethal and obvious at 12 weeks", "Not sonographically obvious until later in the third trimester", "A clavicle-only disease", "Diagnosed by NT"], "correct": 1, "explain": "Heterozygous achondroplasia frequently presents late."}, {"topic": "anomaly", "q": "Male fetus, thick-walled dilated bladder, bilateral pyelectasis, oligohydramnios. Lead diagnosis to exclude:", "options": ["Unilateral UPJ obstruction", "Posterior urethral valves", "Simple renal cyst", "Physiological pyelectasis only"], "correct": 1, "explain": "Bladder-outlet pattern in a male is classic PUV until proven otherwise."}, {"topic": "anomaly", "q": "Unilateral 8 mm pelvis, normal bladder, normal contralateral kidney at 24 weeks (threshold 5 mm at 21–30w). More like:", "options": ["PUV", "Unilateral UPJ obstruction (or isolated pyelectasis) — follow", "Bilateral renal agenesis", "Always vesicoureteric reflux only"], "correct": 1, "explain": "Unilateral without bladder changes is not PUV."}, {"topic": "anomaly", "q": "AFI 4 cm, normal anatomy, normal growth. First question for the mother:", "options": ["Family history of dysplasia", "Fluid leakage (possible PPROM)", "Recent air travel", "Preferred mode of delivery"], "correct": 1, "explain": "Unexplained oligohydramnios → ask about rupture. ACOG prefers SDP <2 cm to label oligohydramnios."}, {"topic": "anomaly", "q": "AFI 28 cm and a double-bubble. Most likely fetal explanation:", "options": ["Renal agenesis", "Duodenal atresia (polyhydramnios from obstructed swallowing pathway)", "PPROM", "Placental insufficiency"], "correct": 1, "explain": "GI obstruction + polyhydramnios is the classic pairing."}, {"topic": "anomaly", "q": "Which does not cause polyhydramnios?", "options": ["Maternal diabetes", "Impaired swallowing", "Bilateral renal agenesis", "Hydrops"], "correct": 2, "explain": "No fetal urine → oligohydramnios, not polyhydramnios."}, {"topic": "anomaly", "q": "Placental thickness 65 mm at 34 weeks. This meets a common third-trimester placentomegaly flag of:", "options": [">20 mm", ">40 mm (that is the second-trimester flag)", ">60 mm in the third trimester", "100 mm only"], "correct": 2, "explain": "Second trimester ~40 mm; third ~60 mm."}, {"topic": "anomaly", "q": "Absent nasal bone at 12 weeks is best treated as:", "options": ["A normal variant to ignore", "An aneuploidy marker that modifies NT-based risk, not a standalone karyotype", "Proof of T18", "A dating parameter"], "correct": 1, "explain": "Soft marker — combine with NT/biochemistry/NIPT pathway."}, {"topic": "follicle", "q": "Natural cycle, CD 12, single follicle mean 21 mm, trilaminar endometrium 9 mm, smooth wall. Best label in this app?", "options": ["Confirmed ovulation", "Pre-ovulatory follicle with peri-ovulatory endometrium — impending ovulation is possible, not proven", "Baseline", "LUFS"], "correct": 1, "explain": "Size + trilaminar lining ≠ oocyte release. Need serial signs."}, {"topic": "follicle", "q": "Yesterday 22 mm smooth follicle; today collapsed cyst, small POD fluid, typical corpus luteum. Impression?", "options": ["Indeterminate — need five more signs", "Findings consistent with recent ovulation (collapse + CL + fluid)", "Anovulation", "Ectopic pregnancy diagnosed"], "correct": 1, "explain": "A cluster of independent signs supports ‘consistent with ovulation’, still not laboratory proof of oocyte release."}, {"topic": "follicle", "q": "Cycle length 35 days, luteal length assumed 14. Expected ovulation is around day:", "options": ["14 always", "21 (35 − 14)", "28", "7"], "correct": 1, "explain": "Do not assume a 28-day cycle."}, {"topic": "follicle", "q": "Irregular cycles 40–90 days. A single CD 14 scan with no follicle ≥10 mm means:", "options": ["Proven anovulation for the year", "Calendar-day rules are unreliable — you cannot call anovulation from day 14 in an irregular cycle", "Ovulation has already happened because day 14 passed", "IUI should be booked today"], "correct": 1, "explain": "Irregular cycles need serial tracking or biochemistry, not a 14-day assumption."}, {"topic": "follicle", "q": "A 22 mm follicle persists 4 days past the expected window, secretory endometrium, no collapse. Concern for:", "options": ["Confirmed ovulation", "Possible LUFS / unruptured follicle — do not assume oocyte release", "Normal corpus luteum", "Ovarian torsion only"], "correct": 1, "explain": "Persistent mature follicle without collapse ± luteinised wall/secretory lining raises LUFS."}, {"topic": "follicle", "q": "Which combination is the weakest evidence of ovulation?", "options": ["Collapse + CL + POD fluid", "A 22 mm follicle on a presumed day 14", "Crenation + new internal echoes + secretory shift", "Typical ring-of-fire CL after documented shrinkage"], "correct": 1, "explain": "Diameter and calendar day are not ovulation."}, {"topic": "follicle", "q": "hCG trigger this morning; lead follicle 18 mm in an IUI gonadotropin cycle. Best counselling from this tool?", "options": ["The app schedules IUI automatically at 12 hours", "Oocyte maturation is typically ~36–40 h after hCG; IUI timing follows local protocol (often 24–36 h), and the tool does not book procedures", "Trigger is only used when the follicle is ≥25 mm", "No scan is needed after trigger"], "correct": 1, "explain": "Protocol-dependent timing; the app does not schedule."}, {"topic": "follicle", "q": "Endometrium 5.5 mm, trilaminar, on trigger day in IVF. Fair comment?", "options": ["Pregnancy is impossible", "<7 mm is often called thin in ART series; pattern still matters and it is not an absolute barrier", "Thickness >12 mm is required", "Secretory lining is required before trigger"], "correct": 1, "explain": "Thin lining is a risk factor, not a veto."}, {"topic": "follicle", "q": "Natural-cycle growth from 14 mm to 17 mm in 48 hours. Rate is:", "options": ["0.5 mm/day — stagnant", "1.5 mm/day — within the usual ~1–2 mm/day follicular-phase range", "5 mm/day — always OHSS", "Negative, so ovulation occurred"], "correct": 1, "explain": "3 mm / 2 days = 1.5 mm/day."}, {"topic": "follicle", "q": "Growth <0.5 mm/day over ≥48 h while still follicular, no ovulation signs. This app treats that as:", "options": ["Normal slowing before every ovulation", "Stagnation — a prompt to reassess, not a diagnosis by itself", "Proof of LUFS", "A reason to ignore endometrium"], "correct": 1, "explain": "Slow growth is a trend flag."}, {"topic": "follicle", "q": "Corpus luteum typically appears as:", "options": ["Thin-walled simple cyst, avascular", "Thick-walled crenulated cystic structure, often with peripheral (‘ring of fire’) flow", "Solid shadowing dermoid", "Free fluid without an ovarian lesion"], "correct": 1, "explain": "CL supports ovulation, not pregnancy."}, {"topic": "follicle", "q": "ART stimulation with 18 follicles ≥12 mm. The folliculometry module should:", "options": ["Calculate a numeric OHSS risk score", "Note the multiple large-follicle cohort and defer OHSS-risk tools to the treating protocol — this app does not score OHSS", "Call this a natural cycle", "Assume all will ovulate spontaneously today"], "correct": 1, "explain": "Scope limit: no OHSS calculator."}, {"topic": "follicle", "q": "Single visit, CD 11, 16 mm follicle, no prior scan. Final interpretation should say:", "options": ["Confirmed ovulation", "Serial imaging is insufficient to confirm ovulation; a further scan is needed", "Anovulation", "LUFS"], "correct": 1, "explain": "Folliculometry is trend-based. One visit cannot prove rupture."}, {"topic": "follicle", "q": "Clomiphene cycle: lead follicle 23 mm, endometrium 8 mm trilaminar. Compared with many gonadotropin protocols:", "options": ["Clomiphene follicles are often larger at trigger/ovulation (commonly ~20–24 mm)", "Clomiphene must trigger at exactly 14 mm", "Endometrium is irrelevant on clomiphene", "Size 23 mm proves rupture"], "correct": 0, "explain": "Oral-agent cycles often ovulate from larger follicles than gonadotropin/IUI cutoffs."}, {"topic": "follicle", "q": "How should mean follicle diameter be entered?", "options": ["Longest diameter only", "Mean of 2 or 3 orthogonal diameters in mm", "Volume-only, never linear", "In centimetres to match Hadlock"], "correct": 1, "explain": "Two diameters if round; three if >15 mm and asymmetric."}, {"topic": "follicle", "q": "Trilaminar lining becoming homogeneous/secretory after collapse is:", "options": ["Proof of intrauterine pregnancy", "Supportive endometrial shift, not standalone proof of rupture", "A miscarriage sign", "Always an artefact"], "correct": 1, "explain": "One sign among several."}, {"topic": "follicle", "q": "Dominant follicle in nomenclature terms is typically:", "options": ["<2 mm", "About 10–16 mm and clearly ahead of the cohort", "Always ≥25 mm", "Any anechoic structure"], "correct": 1, "explain": "NICHD imaging bands: dominant antral ~10–15 mm, pre-ovulatory often ≥16 mm."}, {"topic": "follicle", "q": "After agonist trigger, a 20 mm follicle is still smooth 12 hours later. You should:", "options": ["Diagnose failed trigger at 12 hours", "Wait — collapse is assessed later (typically 36–48 h), not at 12 h", "Assume LUFS", "Convert to IUI immediately solely on smoothness"], "correct": 1, "explain": "Too early to expect collapse."}, {"topic": "follicle", "q": "Free fluid in the POD after documented collapse. Differential includes:", "options": ["Follicular rupture fluid — supportive if other signs fit, not specific for ectopic", "Always ruptured ectopic", "Always ascites from OHSS even in a natural cycle with one follicle", "Always bladder"], "correct": 0, "explain": "Small POD fluid is a supportive ovulation sign; context matters."}, {"topic": "follicle", "q": "Why does this app refuse a single millimetre cut-off for ‘mature’?", "options": ["Because the literature shows a range (natural ~18–25 mm, stimulated protocols often ~16–22 mm) and individuals vary", "Because follicles cannot be measured", "Because only LH kits matter", "Because 14 mm is universally mature"], "correct": 0, "explain": "Ranges, not a magic number."}, {"topic": "organ", "q": "Premenopausal woman, 45 mm simple ovarian cyst, no M-features, acoustic shadows absent, colour score 1. IOTA Simple Rules most likely:", "options": ["Malignant because of size alone", "Benign if B-features are present without M-features", "Inconclusive automatically at 45 mm", "ADNEX 80% risk — the app calculates this"], "correct": 1, "explain": "Size alone is not an M-feature. B without M = benign. ADNEX is not implemented."}, {"topic": "organ", "q": "A mass has both a B-feature and an M-feature. Simple Rules result is:", "options": ["Malignant", "Benign", "Inconclusive — expert ultrasound or a validated model, not a forced binary", "Always physiological"], "correct": 2, "explain": "M + B together, or neither, = inconclusive."}, {"topic": "organ", "q": "IOTA colour score 4 (very strong flow) is:", "options": ["B5 (benign)", "M5 (malignant feature)", "Irrelevant to Simple Rules", "The same as score 1"], "correct": 1, "explain": "Score 1 = no flow = B5; score 4 = M5."}, {"topic": "organ", "q": "Postmenopausal woman with bleeding, endometrium 3 mm, no focal lesion. Using this app’s bleeding-context threshold (~≤5 mm):", "options": ["High-risk until hysterectomy", "Below the usual reassuring cutoff in the bleeding context — still correlate, not a biopsy veto by software", "The 11 mm asymptomatic cutoff applies", "Thickness is ignored after menopause"], "correct": 1, "explain": "Bleeding: lower threshold (~4–5 mm). Asymptomatic: higher (~11 mm)."}, {"topic": "organ", "q": "Asymptomatic postmenopausal lining 12 mm. Compared with the ~11 mm asymptomatic flag:", "options": ["Reassuring by that particular threshold", "Above the asymptomatic cutoff used here — needs clinical correlation (and the bleeding cutoff is different)", "Diagnostic of cancer", "Normal secretory phase"], "correct": 1, "explain": "Context switches the number."}, {"topic": "organ", "q": "Reproductive-age endometrium must be read with:", "options": ["One 5 mm rule for everyone", "Cycle phase (menstrual / proliferative / peri-ovulatory / secretory)", "Only BMI", "Only CA-125"], "correct": 1, "explain": "Premenopausal thickness is phase-dependent."}, {"topic": "organ", "q": "Adult spleen 22 cm. This app additionally flags:", "options": ["Normal Rosenberg adult length", "Massive splenomegaly (>20 cm), beyond a simple ‘above age reference’", "Cirrhosis specifically", "A Riedel lobe"], "correct": 1, "explain": ">20 cm is called massive here."}, {"topic": "organ", "q": "Riedel lobe on a liver-span measurement. You should:", "options": ["Always call hepatomegaly", "Treat it as a recognised anatomical variant, not true hepatomegaly by itself", "Diagnose cirrhosis", "Ignore all liver measurements"], "correct": 1, "explain": "A tongue of right lobe can mimic a long span."}, {"topic": "organ", "q": "Paediatric kidney length in this app is framed as:", "options": ["A hard pass/fail upper limit like adult 12 cm", "A population mean comparator, not a strict cutoff", "Identical to spleen tables", "Unused"], "correct": 1, "explain": "Emamian means vs Rosenberg-style upper limits."}, {"topic": "organ", "q": "Bladder wall looks thick on a near-empty bladder. Next step:", "options": ["Report trabeculation as definite", "Recheck on a comfortably distended bladder — thresholds differ with fill", "Measure PVR only in children", "Ignore wall thickness always"], "correct": 1, "explain": "Apparent thickening is often underfilling."}, {"topic": "organ", "q": "Adult PVR 250 mL after attempted void. Flagged because:", "options": ["PVR >50 mL is used", "PVR >200 mL in an adult suggests incomplete emptying in this app", "Any urine left is pathological", "PVR is only for prostate volume"], "correct": 1, "explain": ">200 mL adult flag."}, {"topic": "organ", "q": "Prostate volume uses which formula?", "options": ["Length only", "0.52 × L × W × H (ellipsoid — same convention as bladder and ovary)", "PSA × 2", "Weight in grams from CT"], "correct": 1, "explain": "Consistent ellipsoid coefficient 0.52."}, {"topic": "organ", "q": "IPP 12 mm with a comfortably full bladder. Grade?", "options": ["I (<5 mm)", "II (5–10 mm)", "III (>10 mm)", "Not graded if volume <30 cc"], "correct": 2, "explain": "Grade III >10 mm. IPP correlates only weakly with volume."}, {"topic": "organ", "q": "IPP should be measured with the bladder:", "options": ["Bone-dry", "Comfortably full (~150–250 mL)", "Overdistended to 1 L", "Fill does not matter"], "correct": 1, "explain": "Same principle as wall thickness."}, {"topic": "organ", "q": "Infrarenal aorta 3.4 cm. This meets:", "options": ["Normal calibre", "AAA definition (≥3 cm or >1.5× the expected segment)", "The 5.5 cm elective-repair discussion threshold", "Portal hypertension"], "correct": 1, "explain": "Aneurysm definition ≠ repair threshold (often 5.5 cm)."}, {"topic": "organ", "q": "Portal vein 15 mm with otherwise unexplained splenomegaly. Concern for:", "options": ["Normal portal calibre (≤13 mm here)", "Possible portal hypertension — check flow direction/velocity", "AAA", "Hepatic artery diameter, which this app uses instead of RI"], "correct": 1, "explain": "PV >13 mm prompts a portal-hypertension look. Hepatic artery is RI, not diameter."}, {"topic": "organ", "q": "Hepatic artery RI 0.85 (app normal <0.7). This is:", "options": ["A diameter problem", "An elevated resistive index — interpret with transplant/parenchymal context, not a calibre", "Proof of AAA", "Ignored because veins matter more"], "correct": 1, "explain": "No standard HA diameter; RI is the parameter."}, {"topic": "organ", "q": "Small-bowel ‘rule of 3s’ does NOT include:", "options": ["Wall <3 mm", "Diameter <3 cm", "≤3 air-fluid levels", "Length <30 cm"], "correct": 3, "explain": "Length is not part of the rule of 3s."}, {"topic": "organ", "q": "Colon 7.5 cm, caecum 8.0 cm. Using this app’s thresholds (colon <6, caecum <9):", "options": ["Both dilated", "Colon dilated; caecum still under 9 cm", "Both normal", "Appendix-only disease"], "correct": 1, "explain": "Caecum is allowed more distension."}, {"topic": "organ", "q": "Why does the app refuse a single postmenopausal ovarian-volume cutoff?", "options": ["Volumes cannot be measured", "The literature does not agree on one number; visibility of a discrete ovary/mass matters more than a fabricated millilitre line", "All postmenopausal ovaries are 6.1 mL", "IOTA requires a volume"], "correct": 1, "explain": "Honest scope limit."}];
   var quizTopic = null;
   var quizAnswers = [];
+  /* A 40-item topic is a sit-down; losing it on a tab switch is a bug, not a
+     feature. Progress is written on every answer and cleared on submit. */
+  var QUIZ_PROGRESS_KEY = "babsinogen.quiz.progress.v1";
+  function quizSaveLoad() {
+    try {
+      var raw = localStorage.getItem(QUIZ_PROGRESS_KEY);
+      if (!raw) return null;
+      var q = JSON.parse(raw);
+      if (!q || !q.topic || !Array.isArray(q.answers) || !q.answers.length) return null;
+      if (!QUIZ_TOPICS.some(function (t) { return t.id === q.topic; })) return null;
+      return q;
+    } catch (e) { return null; }
+  }
+  function quizSavePush() {
+    if (!quizTopic || quizSubmitted) return;
+    try {
+      localStorage.setItem(QUIZ_PROGRESS_KEY, JSON.stringify({
+        topic: quizTopic, index: quizIndex, answers: quizAnswers, when: new Date().toISOString()
+      }));
+    } catch (e) {}
+  }
+  function quizSaveClear() {
+    try { localStorage.removeItem(QUIZ_PROGRESS_KEY); } catch (e) {}
+  }
   var quizIndex = 0;
   var quizSubmitted = false;
 
@@ -7147,13 +7223,28 @@
     return "Review recommended before relying on this content";
   }
 
+  /* Real escaping. This used to map every match to itself (a no-op), so quiz
+     and case text was injected as markup. Order matters: & first. */
   function esc(s) {
-    return String(s).replace(/[&<>]/g, function (c) {
-      return c === "&" ? "&" : (c === "<" ? "<" : ">");
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      if (c === "&") return "&amp;";
+      if (c === "<") return "&lt;";
+      if (c === ">") return "&gt;";
+      if (c === '"') return "&quot;";
+      return "&#39;";
     });
   }
 
   function renderQuiz() {
+    /* Reopening the quiz tab should not silently drop a topic in progress. */
+    if (!quizTopic && !quizSubmitted) {
+      var pending = quizSaveLoad();
+      if (pending) {
+        quizTopic = pending.topic;
+        quizAnswers = pending.answers.slice();
+        quizIndex = Math.min(pending.index || 0, Math.max(0, quizAnswers.length - 1));
+      }
+    }
     if (!quizTopic) { renderQuizHome(); return; }
     var bank = topicQuestions(quizTopic);
     if (quizSubmitted) { renderQuizResults(bank); return; }
@@ -7184,21 +7275,23 @@
     document.querySelectorAll(".quiz-option").forEach(function (b) {
       b.addEventListener("click", function () {
         quizAnswers[quizIndex] = Number(b.getAttribute("data-i"));
+        quizSavePush();
         renderQuiz();
       });
     });
     var prevBtn = document.getElementById("quiz-prev");
     if (prevBtn) prevBtn.addEventListener("click", function () {
-      quizIndex = Math.max(0, quizIndex - 1); renderQuiz();
+      quizIndex = Math.max(0, quizIndex - 1); quizSavePush(); renderQuiz();
     });
     var nextBtn = document.getElementById("quiz-next");
     if (nextBtn) nextBtn.addEventListener("click", function () {
-      quizIndex = Math.min(bank.length - 1, quizIndex + 1); renderQuiz();
+      quizIndex = Math.min(bank.length - 1, quizIndex + 1); quizSavePush(); renderQuiz();
     });
     document.getElementById("quiz-submit").addEventListener("click", function () {
       var unanswered = quizAnswers.filter(function (a) { return a == null; }).length;
       if (unanswered > 0 && !confirm(unanswered + " question(s) unanswered — submit anyway?")) return;
       quizSubmitted = true;
+      quizSaveClear();
       renderQuiz();
     });
   }
@@ -7206,6 +7299,15 @@
   function renderQuizHome() {
     var html = '<div class="card-title">Clinical quiz</div>';
     html += '<p class="subhead">Eight topics, 40 scenario-based questions each (320 items). Explanations appear after you submit that topic. Every item uses a threshold or rule that is already in a calculator or the References section — not a homemade score. Certificates are a local self-assessment record, not CME.</p>';
+    var savedQ = quizSaveLoad();
+    if (savedQ) {
+      var sMeta = topicMeta(savedQ.topic);
+      var sDone = (savedQ.answers || []).filter(function (a) { return a != null; }).length;
+      html += '<div class="impression"><h3>Unfinished topic</h3><p><strong>' + fEsc(sMeta ? sMeta.name : savedQ.topic) + '</strong> — ' +
+        sDone + ' of ' + (savedQ.answers || []).length + ' answered, question ' + ((savedQ.index || 0) + 1) + '.</p>' +
+        '<div class="btn-row"><button type="button" class="btn-primary" id="quiz-resume" style="width:auto;">Resume</button>' +
+        '<button type="button" class="btn-ghost" id="quiz-discard">Discard</button></div></div>';
+    }
     html += '<div class="topic-grid">';
     QUIZ_TOPICS.forEach(function (t) {
       var n = topicQuestions(t.id).length;
@@ -7217,6 +7319,23 @@
     });
     html += '</div>';
     set("quiz-area", html);
+    var resumeBtn = document.getElementById("quiz-resume");
+    if (resumeBtn) resumeBtn.addEventListener("click", function () {
+      var q = quizSaveLoad();
+      if (!q) { renderQuiz(); return; }
+      quizTopic = q.topic;
+      quizAnswers = (q.answers || []).slice();
+      quizIndex = Math.min(q.index || 0, Math.max(0, quizAnswers.length - 1));
+      quizSubmitted = false;
+      renderQuiz();
+      announce("Resumed the unfinished topic.");
+    });
+    var discardBtn = document.getElementById("quiz-discard");
+    if (discardBtn) discardBtn.addEventListener("click", function () {
+      quizSaveClear();
+      renderQuizHome();
+      announce("Unfinished topic discarded.");
+    });
     document.querySelectorAll(".topic-card").forEach(function (b) {
       b.addEventListener("click", function () {
         quizTopic = b.getAttribute("data-topic");
@@ -7224,6 +7343,7 @@
         quizAnswers = new Array(n).fill(null);
         quizIndex = 0;
         quizSubmitted = false;
+        quizSavePush();
         renderQuiz();
       });
     });
@@ -7368,10 +7488,31 @@
     } catch (e) {}
     return { records: [], activeId: null };
   }
+  /* Records are capped so one import or a long series cannot push the origin
+     over quota and silently stop every later save in the app. */
+  var F_RECORD_CAP = 120;
+  function fTrimStore(st) {
+    var list = (st && st.records) ? st.records : [];
+    if (list.length <= F_RECORD_CAP) return { store: st, dropped: 0 };
+    /* Keep the open folder and the most recently touched ones. */
+    var keep = list.slice().sort(function (a, b) {
+      if (a.id === st.activeId) return -1;
+      if (b.id === st.activeId) return 1;
+      return (b.updatedAt || "").localeCompare(a.updatedAt || "");
+    }).slice(0, F_RECORD_CAP);
+    var ids = {};
+    keep.forEach(function (r) { ids[r.id] = 1; });
+    return { store: { records: keep, activeId: st.activeId }, dropped: list.length - keep.length };
+  }
   /* Returns true/false like saveExamStore. A silent catch here meant a phone
      with a full disk showed "Scan saved" for a record that was never written,
      which is the one failure mode a clinical tracker cannot have. */
   function fSaveState(s) {
+    var trimmed = fTrimStore(s);
+    s = trimmed.store;
+    if (trimmed.dropped > 0) {
+      try { announce(trimmed.dropped + " older folder" + (trimmed.dropped === 1 ? "" : "s") + " removed to stay within this device's storage. Export a backup to keep the full archive."); } catch (eA) {}
+    }
     try {
       localStorage.setItem(F_STORE, JSON.stringify(s));
       return true;
@@ -9703,7 +9844,9 @@
   function caseMark(id, ok) {
     var p = caseProgress();
     p[id] = { ok: !!ok, t: Date.now() };
-    try { localStorage.setItem(CASE_STORE, JSON.stringify(p)); } catch (e) {}
+    /* saveSmall already announces a failure once per session; nothing more to
+       show here, and a silent catch would hide a full disk. */
+    saveSmall(CASE_STORE, p, "case progress");
   }
   function caseById(id) {
     for (var i = 0; i < CASE_BANK.length; i++) if (CASE_BANK[i].id === id) return CASE_BANK[i];
@@ -9866,7 +10009,7 @@
   ];
   function applyTheme(dark) {
     document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
-    try { localStorage.setItem("babsinogen.theme", dark ? "dark" : "light"); } catch (e) {}
+    saveSmall("babsinogen.theme", dark ? "dark" : "light", "theme preference");
     var btn = document.getElementById("theme-toggle");
     if (btn) {
       btn.textContent = dark ? "Light room" : "Dark room";
@@ -9874,6 +10017,13 @@
     }
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute("content", dark ? "#16110e" : "#C45C4A");
+    /* Charts mix CSS variables (which follow the theme) with generated SVG.
+       Repaint the ones already on screen so nothing keeps the old palette. */
+    try {
+      if (typeof renderBiometry === "function") renderBiometry();
+      if (typeof renderDating === "function") renderDating();
+      if (window.__follReady && typeof renderFolliculometry === "function") renderFolliculometry();
+    } catch (eTheme) {}
   }
   function refreshRedFlags() {
     var items = [];
@@ -9907,7 +10057,7 @@
   function loadMarks() {
     try { return JSON.parse(localStorage.getItem("babsinogen.jump.v1") || "{}") || {}; } catch (e) { return {}; }
   }
-  function saveMarks(o) { try { localStorage.setItem("babsinogen.jump.v1", JSON.stringify(o)); } catch (e) {} }
+  function saveMarks(o) { saveSmall("babsinogen.jump.v1", o, "bookmarks"); }
 
   function fmtWd(weeks) {
     if (weeks == null || !isFinite(weeks)) return "";
@@ -10524,9 +10674,21 @@
   function loadExamStore() {
     try { return JSON.parse(localStorage.getItem(EXAM_KEY) || "[]") || []; } catch (e) { return []; }
   }
+  var EXAM_CAP = 200;
   function saveExamStore(rows) {
-    try { localStorage.setItem(EXAM_KEY, JSON.stringify(rows.slice(-80))); return true; }
-    catch (e) { storageFailed("saved reports"); return false; }
+    var list = rows || [];
+    var dropped = Math.max(0, list.length - EXAM_CAP);
+    try {
+      localStorage.setItem(EXAM_KEY, JSON.stringify(list.slice(-EXAM_CAP)));
+      if (dropped) {
+        /* Trimming must never be silent: the oldest reports on this device are
+           the ones a clinician is least likely to re-open but most likely to
+           expect to still exist. */
+        announce(dropped + " older saved report" + (dropped === 1 ? "" : "s") + " removed to stay within this device's storage. Export a backup to keep a full archive.");
+        try { storageFailed("additional saved reports"); } catch (e2) {}
+      }
+      return true;
+    } catch (e) { storageFailed("saved reports"); return false; }
   }
   var DRAFT_KEY = "babsinogen.draft.v1";
   var DRAFTS_KEY = "babsinogen.drafts.v1";
@@ -13243,7 +13405,7 @@
     if (gaW != null && fetuses.some(function (f) { return f.grams != null; })) {
       var plotable = fetuses.filter(function (f) { return f.grams != null && gaW >= 24 && gaW <= 41; });
       if (plotable.length) {
-        var cols = ["#F5A623", "#355F6B", "#8C6239", "#1A2744"];
+        var cols = ["var(--fetus-1)", "var(--fetus-2)", "var(--fetus-3)", "var(--fetus-4)"];
         growthHtml += buildGrowthChart(gaW, plotable[0].grams, plotable.slice(1).map(function (f, i) {
           return { grams: f.grams, weeks: gaW, color: cols[(i + 1) % cols.length], label: f.id };
         }), { color: cols[0], label: plotable[0].id }, dcChartOn && gaW <= 38);
@@ -13594,7 +13756,10 @@
       try {
         var all = JSON.parse(localStorage.getItem("babsinogen.templates.v1") || "{}") || {};
         all[name] = val("ex-impression") || "";
-        localStorage.setItem("babsinogen.templates.v1", JSON.stringify(all));
+        if (!saveSmall("babsinogen.templates.v1", all, "template")) {
+          window.alert("This template could not be saved — storage is full or blocked. Nothing was changed.");
+          return;
+        }
         var sel = document.getElementById("ex-template");
         if (sel && !sel.querySelector('option[value="' + name.replace(/"/g, "") + '"]')) {
           var o = document.createElement("option");
@@ -13632,7 +13797,8 @@
       snap.revises = rev.revises;
       var rows = loadExamStore();
       rows.push(snap);
-      saveExamStore(rows);
+      var examWrote = saveExamStore(rows);
+      if (!examWrote) return;
       reopenLineage = { date: snap.date, revision: snap.revision };
       discardDraft();
       set("ex-save-msg", snap.revision > 1
@@ -14392,6 +14558,26 @@
         if (prevName && prevName !== name) announce(labelForTab(name));
       }
     }
+    /* The skip link must move keyboard focus, not only the hash: without this,
+       the next Tab returns to the header instead of the page body. Wired here,
+       where showTab exists. */
+    (function wireSkipLink() {
+      var link = document.querySelector("[data-skip-main]");
+      if (!link) return;
+      link.addEventListener("click", function (ev) {
+        ev.preventDefault();
+        var name = (link.getAttribute("href") || "#view-home").replace("#", "").replace(/^view-/, "");
+        showTab(name, { quiet: true });
+        var target = document.getElementById("view-" + name) || document.getElementById(name);
+        if (target) {
+          target.setAttribute("tabindex", "-1");
+          try { target.focus({ preventScroll: false }); } catch (eF) {}
+          try { target.scrollIntoView({ block: "start" }); } catch (eF2) {}
+        }
+        announce("Skipped to content.");
+      });
+    })();
+
     function labelForTab(name) {
       var map = { home: "Home", exam: "Check and report", report: "Report", dating: "Dating and due date", biometry: "Biometry and estimated weight", doppler: "Doppler", anomaly: "Anomaly markers", impress: "BPP and context", follicle: "Folliculometry", organ: "Organ size", log: "Saved reports", quiz: "Quiz", cases: "Cases", protocol: "Protocols", weeks: "Scan weeks", refs: "References", about: "About" };
       return map[name] || name;
@@ -14620,7 +14806,7 @@
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", function () {
     if (window.self !== window.top) return;
-    var reg = function () { navigator.serviceWorker.register("sw.js?v=68").catch(function () {}); };
+    var reg = function () { navigator.serviceWorker.register("sw.js?v=69").catch(function () {}); };
     if ("requestIdleCallback" in window) requestIdleCallback(reg, { timeout: 2500 });
     else setTimeout(reg, 800);
   });
@@ -14632,7 +14818,7 @@ if ("serviceWorker" in navigator) {
      improvement working offline, on the APK, and when sw.js is bypassed. */
   try {
     var fs = document.createElement("script");
-    fs.src = "follicle-folder-fix.js?v=68";
+    fs.src = "follicle-folder-fix.js?v=69";
     fs.async = true;
     fs.onerror = function () {};
     (document.body || document.head).appendChild(fs);

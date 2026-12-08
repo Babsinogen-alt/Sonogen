@@ -31,6 +31,17 @@ This repository is a **static GitHub Pages app** (`index.html` plus icons). Open
 
 Teaching series are on the Folliculometry tab: **Load ovulatory example** and **Load irregular / inconclusive**.
 
+## What changed in 3.31.0 (whole-app audit pass)
+
+- **Escaping is real.** Both escaping helpers had been identity functions, so quiz, case and report text was injected as markup. `esc()` now escapes `& < > " '`, with `fEsc` as the single implementation.
+- **Ovarian criteria are no longer misapplied.** A postmenopausal ovary shows volume as a description and states that the PCOM thresholds do not apply; an ovary under 20 years shows no adult thresholds (International PCOS Guideline 2023 is adult, transvaginal only). New life-stage and age fields, cited in the card.
+- **Storage honesty.** Reports are capped at 200 and the trim is announced; a refused write aborts the success message instead of claiming a save. Folder storage is capped at 120 records (open folder kept), and the independent `follicle-folder-fix.js` saver honours the same cap.
+- **Preference writes report failure.** Theme, bookmarks, protocol ticks, case progress and saved templates route through `saveSmall()`, which announces once per session instead of swallowing the error.
+- **Quiz progress survives a tab switch** and offers Resume or Discard; progress clears on submit.
+- **Charts follow the theme.** Growth-chart curves, grid, ticks, markers and legend use palette variables, including a new `--fetus-1…4` identity palette; the theme toggle repaints biometry, dating and folliculometry charts.
+- **Structure.** Each panel is a labelled `region`, the skip link moves real keyboard focus, references use `h2` under the `h1`, dialogs take focus, and labels are bound with `for=`.
+- Tests: `tools/audit.js` (whole-app click/boot audit) and `tools/audit-tests.js` (41 assertions over each fix above), both in `npm run check`.
+
 ## What changed in 3.30.0 (data integrity, entry speed, dark mode)
 
 - **A save can no longer fail silently.** `fSaveState` now returns a result and, on a full or blocked device, tells the user and points at the backup — previously the exception was swallowed and the UI still said “Scan saved”.
