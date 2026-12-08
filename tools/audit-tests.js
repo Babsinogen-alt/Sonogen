@@ -802,6 +802,17 @@ function eq(a, b, name) { ok(a === b, name, { got: a, want: b }); }
       ok(!/not adopted here/.test(ledgerTxt), "the ledger no longer says the v2025 wording is unadopted");
     }
 
+    /* A JavaScript unicode escape in static markup is not processed by HTML,
+       so it reaches the screen literally. The refs and about panels are static
+       markup outside any script, so nothing there may hold one. */
+    {
+      const rawHtml = require("fs").readFileSync(require("path").join(__dirname, "..", "index.html"), "utf8");
+      const parts = rawHtml.split(/(<script[\s\S]*?<\/script>)/);
+      const staticParts = parts.filter((p) => !p.startsWith("<script"));
+      const hit = staticParts.some((p) => /\\u[0-9a-fA-F]{4}/.test(p));
+      ok(!hit, "no JavaScript unicode escape leaks into static markup, where it renders literally");
+    }
+
     /* The SRU criteria themselves must be unchanged: 7 mm and 25 mm. */
     ok(/CRL\s*≥?\s*7\s*mm|7 mm/.test(refs) || /CRL.*7 mm/i.test(bodyText), "the CRL 7 mm criterion is still stated");
     ok(/25\s*mm/.test(bodyText), "the MSD 25 mm criterion is still stated");
