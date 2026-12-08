@@ -25,6 +25,12 @@ function normalise(s) {
     .replace(/\b\d+ saved reports?\b/g, "<N> saved reports")
     .replace(/\b\d+ drafts?\b/g, "<N> drafts")
     .replace(/\/"title":"[^"]*\"/g, "")
+    /* The log panel stamps wall-clock times ("just now", "1 min ago",
+       "hh:mm:ss"), which a fixed normaliser cannot match. Strip the whole
+       timestamp column rather than the numbers around it. */
+    .replace(/\b\d+ (second|sec|min|minute|hour|hr)s? ago\b/g, "<AGO>")
+    .replace(/\bjust now\b/g, "<AGO>")
+    .replace(/\b\d{2}:\d{2}:\d{2}\b/g, "<CLOCK>")
     .replace(/\b\d+ of \d+ abbreviations shown\b/, "<COUNT> abbreviations shown")
     .replace(/\s+/g, " ")
     .trim();

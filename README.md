@@ -31,6 +31,16 @@ This repository is a **static GitHub Pages app** (`index.html` plus icons). Open
 
 Teaching series are on the Folliculometry tab: **Load ovulatory example** and **Load irregular / inconclusive**.
 
+## What changed in 3.36.0 (the luteal phase is measured, not assumed)
+
+The deferred "luteal-length tracking" item, done as one source of truth rather than a new widget.
+
+- **`Ovulation date (if known)`** on the tracking cycle. When it is set, the luteal length is *measured*: the ovulatory window, next-step advice, series header, copy summary and print-out all read from that date, and the assumed 14 days stops being used.
+- **One priority order**, in `fExpectedOv`: recorded ovulation date → trigger estimate (hCG ≈ 36–40 h, agonist one day earlier) → cycle length − luteal length. Every card, the chart shading and the print line now agree by construction.
+- **Stated honestly**: the field note and the print summary say which source is in force, how many days have elapsed since ovulation, and that **under 10 days is a short luteal phase** (normal ≈ 11–16). The assumed length is clamped to 10–16 rather than propagated if nonsense is typed.
+- **Guards**: a stored ovulation date before cycle day 1, or in the future, is shown empty instead of silently moving the window.
+- Tests: `follicle2.js` **232 → 243** — measured-beats-assumed, measured-beats-trigger, trigger fallback and agonist offset, clamping, and the pre-cycle-date guard.
+
 ## What changed in 3.35.0 (OHSS drivers and AMH, listed not scored)
 
 Two deferred items, built the way the standing rule requires: a driver list with sources, never an invented score.

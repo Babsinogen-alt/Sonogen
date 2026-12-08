@@ -336,7 +336,38 @@ function near(a, b, tol, name) { ok(a != null && Math.abs(a - b) <= tol, name, {
   // day 1 was set above, so the field must carry the derived day exactly
   eq(d.getElementById("f-cd").value, "11", "the cycle-day field auto-fills from day 1 + scan date");
 
-    /* ================= OHSS drivers and AMH context (3.35.0) ================= */
+    /* ================= Measured luteal length (3.36.0) ================= */
+  {
+    const cyc = { cd1: "2026-11-02", cycleLen: "28", luteal: "14", type: "natural" };
+    const byCycle = w.__expectedOv(cyc);
+    ok("with no ovulation date the window comes from cycle − luteal", byCycle.day === 14 && byCycle.source === "cycle", JSON.stringify(byCycle));
+
+    const measured = w.__expectedOv(Object.assign({}, cyc, { ovDate: "2026-11-16" })); // day 15
+    ok("a recorded ovulation date wins over the assumption", measured.day === 15 && measured.source === "observed", JSON.stringify(measured));
+
+    const withTrigger = w.__expectedOv(Object.assign({}, cyc, { ovDate: "2026-11-16", triggerType: "hcg", triggerDate: "2026-11-14" }));
+    ok("a recorded ovulation date also wins over a trigger estimate", withTrigger.source === "observed" && withTrigger.day === 15, JSON.stringify(withTrigger));
+
+    const trig = w.__expectedOv(Object.assign({}, cyc, { triggerType: "hcg", triggerDate: "2026-11-14" }));
+    ok("without an ovulation date the trigger estimate still applies", trig.source === "trigger" && trig.day === 16, JSON.stringify(trig));
+    const ag = w.__expectedOv(Object.assign({}, cyc, { triggerType: "agonist", triggerDate: "2026-11-14" }));
+    ok("an agonist trigger is estimated one day earlier", ag.day === 15, JSON.stringify(ag));
+
+    const lf = w.__lutealFacts(Object.assign({}, cyc, { ovDate: "2026-11-16" }));
+    ok("the luteal phase is marked measured when a date exists", lf.source === "observed" && lf.ovDay === 15, JSON.stringify(lf));
+    ok("a measured luteal length reports days elapsed, not a verdict", typeof lf.since === "number" && lf.since >= 0, JSON.stringify(lf));
+    ok("the assumed length is still reported for reference", lf.assumed === 14, String(lf.assumed));
+    const lfNone = w.__lutealFacts(cyc);
+    ok("with no date the luteal length is marked assumed", lfNone.source === "assumed" && lfNone.ovDay === null, JSON.stringify(lfNone));
+
+    ok("an out-of-range assumed luteal length is clamped, not propagated", w.__lutealFacts({ luteal: "3" }).assumed === 10 && w.__lutealFacts({ luteal: "40" }).assumed === 16, JSON.stringify([w.__lutealFacts({ luteal: "3" }).assumed, w.__lutealFacts({ luteal: "40" }).assumed]));
+    ok("a pre-cycle ovulation date cannot set a negative cycle day", (function () {
+      const r = w.__expectedOv({ cd1: "2026-11-10", ovDate: "2026-11-01", cycleLen: "28", luteal: "14" });
+      return r.source === "cycle";
+    })(), JSON.stringify(w.__expectedOv({ cd1: "2026-11-10", ovDate: "2026-11-01", cycleLen: "28", luteal: "14" })));
+  }
+
+  /* ================= OHSS drivers and AMH context (3.35.0) ================= */
   /* The contract: a driver LIST with published bands, never a risk score. */
   {
     const stimCycle = { type: "art", triggerType: "hcg", cd1: "2026-11-20", cycleLen: "28", luteal: "14" };
