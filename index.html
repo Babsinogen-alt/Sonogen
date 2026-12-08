@@ -133,9 +133,11 @@
     -webkit-text-size-adjust: 100%;
     -webkit-font-smoothing: antialiased;
     background:
-      radial-gradient(900px 420px at 8% -10%, rgba(196, 92, 74, 0.16), transparent 55%),
-      radial-gradient(720px 380px at 100% 0%, rgba(53, 95, 107, 0.12), transparent 50%),
+      radial-gradient(900px 420px at 8% -10%, rgba(196, 92, 74, 0.18), transparent 55%),
+      radial-gradient(720px 380px at 100% 0%, rgba(53, 95, 107, 0.14), transparent 50%),
+      radial-gradient(680px 520px at 50% 108%, rgba(140, 98, 57, 0.10), transparent 60%),
       var(--ink-page);
+    background-attachment: fixed;
   }
   h1, h2, h3, p { margin: 0; }
   h1, h2, h3 { text-wrap: balance; }
@@ -444,10 +446,23 @@
   .topic-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
   @media (min-width: 640px) { .topic-grid { grid-template-columns: 1fr 1fr; } }
   .topic-card {
-    text-align: left; background: var(--panel); border: 0; border-radius: 18px; padding: 18px 18px 16px;
-    box-shadow: var(--shadow); min-height: 108px; color: var(--paper);
+    text-align: left; border: 1px solid var(--line); border-radius: 18px; padding: 18px 18px 16px;
+    min-height: 108px; color: var(--paper); position: relative; overflow: hidden;
+    background: linear-gradient(165deg, color-mix(in srgb, var(--accent) 7%, var(--panel)) 0%, var(--panel) 62%);
+    box-shadow: var(--shadow);
+    transition: transform var(--motion-fast) var(--ease), border-color var(--motion-fast) var(--ease);
   }
-  .topic-card:hover { transform: translateY(-1px); }
+  .topic-card::after {
+    content: "→"; position: absolute; right: 16px; bottom: 14px; font-family: var(--mono);
+    font-size: 15px; color: var(--accent-text); opacity: 0.65;
+  }
+  .topic-card:nth-child(3n+2) {
+    background: linear-gradient(165deg, color-mix(in srgb, var(--accent2) 8%, var(--panel)) 0%, var(--panel) 62%);
+  }
+  .topic-card:nth-child(3n+3) {
+    background: linear-gradient(165deg, color-mix(in srgb, var(--signal) 9%, var(--panel)) 0%, var(--panel) 62%);
+  }
+  .topic-card:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
   .topic-card h3 { font-family: var(--display); font-size: 20px; font-weight: 600; margin-bottom: 6px; }
   .topic-card p { font-size: 13px; color: var(--muted); line-height: 1.45; }
   .topic-card .count { font-family: var(--mono); font-size: 11px; color: var(--accent-text); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 8px; display: block; }
@@ -503,6 +518,24 @@
   .rules-table td { vertical-align: top; font-size: 12px; line-height: 1.45; }
   .kbd { font-family: var(--mono); font-size: 11px; color: var(--accent-text); }
 
+  /* Per-option rationales on the results screen. Colour alone never carries
+     the meaning: each row also says "right" or "wrong" in words. */
+  .why-list { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 6px; }
+  .why-item {
+    display: grid; grid-template-columns: 1fr; gap: 2px;
+    padding: 9px 12px; border-radius: 10px; background: var(--panel2);
+    border-left: 3px solid var(--line);
+  }
+  .why-item.ok { border-left-color: var(--ok); background: color-mix(in srgb, var(--ok) 7%, var(--panel2)); }
+  .why-item.danger { border-left-color: var(--danger); background: color-mix(in srgb, var(--danger) 6%, var(--panel2)); }
+  .why-tag {
+    font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--muted); font-weight: 600;
+  }
+  .why-item.ok .why-tag { color: var(--ok); }
+  .why-item.danger .why-tag { color: var(--danger); }
+  .why-opt { font-size: 13px; font-weight: 600; color: var(--paper); }
+  .why-text { font-size: 13px; line-height: 1.5; color: var(--muted); }
   .quiz-stem { font-size: 16.5px; margin: 12px 0 16px; line-height: 1.5; font-family: var(--display); }
   .quiz-progress { height: 4px; background: var(--panel2); border-radius: 99px; margin: 10px 0 16px; overflow: hidden; }
   .quiz-progress > span { display: block; height: 100%; background: var(--accent); border-radius: 99px; }
@@ -2062,6 +2095,7 @@
         <li><strong>3.4.0</strong> (11 Oct 2026) — Worksheet drafts (continue, duplicate, delete, finalize), report revisions that keep the earlier final copy, optional age/sex/referrer/exam date, a local growth-scan checklist, and a region label that changes spelling only. Formulas unchanged.</li>
         <li><strong>3.3.0</strong> (10 Oct 2026) — NICHD 2017 four-parameter biometric age (Skupski Table 2, millimetres) beside Hadlock 1984. The two are not averaged. Neither replaces an established CRL, ART, or typed obstetric age. Formulas already in the dating engine are unchanged.</li>
         <li><strong>3.2.0</strong> (9 Oct 2026) — Interval comparison now includes CPR, MCA-PSV MoM, breast size, liver, spleen, vessels, atrium, and IPP when those values were saved, and prints the change since the last visit (including UA-PI). Doppler and twin wrap-up name the DV a-wave, uterine-artery PI, and that one biometry set is not discordance or TTTS. Formula audit shows cephalic index, FL/AC, and each parameter’s gestational age. Formulas unchanged.</li>
+        <li><strong>3.53.0</strong> (8 Dec 2026) — Two hundred harder questions, an explanation for every wrong option, and four topics that did not exist. <em>The quiz grows.</em> The bank had 320 items in eight topics, each testing a single fact. It now carries <strong>757 in twelve</strong>, and the 437 new ones are clinical vignettes in USMLE shape: a patient, a number, a decision. They live in <code>data/quiz-pack/</code>, one module per topic, and <code>node tools/banks.js packs</code> merges them into <code>data/banks.v1.json</code> — so the file the app fetches is still the file it uses, and re-running the merge cannot duplicate an item. Coverage was the point: dating 83, biometry 83, Doppler 83, anomaly 85, follicle 74, organ 74, gynaecology 59, lexicon 66, impression 45, and four topics added outright — <strong>early pregnancy &amp; OB emergency</strong>, <strong>gynaecology deep dive</strong>, <strong>physics, artefacts &amp; safety</strong> and the <strong>biophysical profile</strong>. <em>Every option is explained.</em> Each new item carries a rationale for all four choices. The results screen renders them index-aligned with the options: the correct one is labelled <em>why this is right</em>, the one you picked <em>why your answer is wrong</em>, and the others <em>why this is wrong</em>. Colour never carries that meaning alone — the labels are words. <em>The shortcuts are closed.</em> The packs are written with the answer first, so the merge rotates each option list and its four rationales together into a position that keeps the key spread (15/126/126/125 across A–D) and prefers a slot that is not the longest option. A verify step now asserts, per item, that exactly one rationale is marked correct, that it sits on the answer key, that every rationale is substantive, and that no two stems or options duplicate. <em>Four real bugs, found by the tests rather than guessed.</em> Submitting a topic with nothing answered graded every item wrong and offered a 0% result and a certificate; an empty attempt is now refused with a sentence saying why. The quiz home page claimed &ldquo;eight topics, 40 questions each&rdquo;, which had been false since the first extra topic landed — it now counts the bank. A quiz topic that resolved to no questions crashed the render; it now says so and offers the way back. And the typo repair in search kept only the 8,000 commonest words in the bank, which was fine at 320 questions and silently stopped repairing genuine clinical words once the advanced pack pushed them past the cut; the cap is gone. <em>Loading.</em> Opening the quiz while the banks were still on the wire showed &ldquo;0 scenarios&rdquo; on every card — a false statement, not just a slow screen — so the quiz home now requests the banks and re-renders when they land. <em>Appearance.</em> The topic cards carry a soft wash of the brand, cyan and amber palettes with an arrow, and the page wash has a third warm pool. <em>Evidence:</em> ten new browser assertions sit the whole physics topic and check four rationale rows per item and both word labels; the build checks counts, rationales, the answer key and duplicates. 279 checks. Every formula, threshold and reference range is unchanged.</li>
         <li><strong>3.52.0</strong> (8 Dec 2026) — The quarterly re-check, done and written down. <em>Two lexicons were revised.</em> The IOTA Group published a new consensus statement in April 2026 (<em>Ultrasound Obstet Gynecol</em> 2026;67:702&ndash;724): the ten B- and M-features behind Simple Rules are unchanged, but the statement retires several descriptive terms, defines a solid component as at least 3&nbsp;mm in one diameter, and now recommends a <strong>two-step strategy</strong> &mdash; benign descriptors, then the ADNEX model, with the risk read against O-RADS bands. The ACR published <strong>BI-RADS&reg; v2025</strong>: <em>complex cystic and solid</em> becomes <strong>mixed solid and cystic</strong>, <em>not parallel</em> and <em>not circumscribed</em> become <strong>non-parallel</strong> and <strong>non-circumscribed</strong>, the <em>combined</em> posterior pattern gives way to <strong>shadowing</strong>, <strong>lobulated</strong> returns as a mass shape, and a whole <strong>non-mass lesion</strong> category appears. This app still classifies with the 2008 Simple Rules and computes no ADNEX percentage, and still describes masses in 2013 breast wording. Rather than pretend otherwise, the ovarian panel and the review ledger now say exactly that, name the editions, and list the descriptors a report should carry whichever path the department uses. ACR TI-RADS was checked too: still 2017, because no revision has been published. <em>One word had to go.</em> A scan with cardiac activity present was reported as &ldquo;consistent with a <strong>viable</strong> intrauterine pregnancy&rdquo;. The 2024 SRU first-trimester lexicon discourages <em>viable</em> and <em>nonviable</em> &mdash; at an early scan they predict a future outcome the image cannot show, and at any gestation viability is a counselling judgement about delivery. It now reads &ldquo;consistent with an intrauterine pregnancy with cardiac activity present&rdquo;, which is what the images support. The MSD note on Dating follows the same lexicon: &ldquo;early pregnancy loss&rdquo;, not &ldquo;early pregnancy failure&rdquo;. <em>Evidence:</em> seventeen new assertions check that no retired term appears as a finding, that no scan is called viable, that the ledger cites the 2026 IOTA volume and pages and the v2025 breast edition, and that the app states it has <em>not</em> adopted the newer breast wording. The snapshot's percent normaliser collapsed the four O-RADS boundary figures, which is why the About panel records 1,592 characters added for 1,583 of real markup. 267 checks. Every threshold and criterion is unchanged.</li>
         <li><strong>3.51.0</strong> (8 Dec 2026) — The gynae organ view stops guessing the cycle phase, and stops issuing orders. <em>The defect:</em> the endometrial context selector offered three options — postmenopausal with bleeding, postmenopausal asymptomatic, and &ldquo;premenopausal&rdquo; — and the premenopausal branch applied the <strong>late follicular</strong> thresholds to every value it was given, labelling the result &ldquo;Thin for the late follicular phase&rdquo;. A 4&nbsp;mm lining on day 3, which is normal while the cavity is shedding, was therefore flagged as thin against a phase the reader had never claimed. The shared engine already knew the menstrual phase was different; the panel simply never asked. <em>The fix:</em> the selector now asks <em>where in the cycle</em> — during or just after a period, early follicular, late follicular / peri-ovulatory, secretory, or not stated — and the reference range and wording for that phase are quoted, from the same engine Folliculometry uses. With no phase stated the panel shows the phase-dependent ranges and makes no thin/thick call at all. During shedding no green verdict is printed, because the engine&rsquo;s own sentence says thickness there is not a lining-quality assessment. <em>And the postmenopausal cards:</em> &ldquo;Above threshold — biopsy indicated&rdquo; became the threshold plus what the guideline does with it, because the app reports thresholds and does not order procedures; &ldquo;Reassuring, low risk&rdquo; was removed entirely, since postmenopausal bleeding is investigated whatever the thickness and a thin lining does not exclude every cause. <em>Evidence:</em> 33 new assertions drive the real selector and the rendered card through all five contexts, including that an unstated phase is never read as late follicular, that 4&nbsp;mm during a period is not called thin, that 4&nbsp;mm in the late follicular phase still is, and that neither postmenopausal branch issues an order or a risk verdict. 250 checks. Every formula, threshold and reference range is unchanged.</li>
         <li><strong>3.50.0</strong> (8 Dec 2026) — A number the app should never have produced. <em>The defect:</em> expected ovulation is modelled as cycle length minus luteal length, and the two inputs were clamped independently to 21–90 and 10–16 days. Clamping each field on its own manufactures cycles that cannot exist: 21 days with a 16-day luteal phase returned &ldquo;ovulation on day 5&rdquo;, a five-day follicular phase, and a typed cycle length of 7 or 14 was silently promoted to 21 and answered anyway. Because the mid-luteal progesterone window is derived from that day, the error did not stay in a label — it moved the date on which the app told a clinician to sample. <em>The fix:</em> the cycle is now checked for internal consistency first. The admitted ranges are unchanged (21–90 days, 10–16 days, and at least 6 days before ovulation), but a combination that cannot be true returns <em>no</em> ovulation day rather than a wrong one, and the panel, the trend narrative, the copied series text and the progesterone card all say which two numbers conflict and which field to correct. A recorded ovulation date and a documented trigger still outrank the calendar, so a measured window is never suppressed by an inconsistent cycle length. <em>Evidence:</em> twenty new assertions in the folliculometry suite cover every refusal, both outranking sources, the four boundary cases that must still be accepted, and the two things that must not happen — the day-5 window and the invented sample date — checked through the rendered panel, not just the engine. 309 checks. Every formula, threshold and reference range is unchanged.</li>
@@ -2185,7 +2219,7 @@
   /* If the device report says the script did not run, this line is what makes
      that provable: it is reached once the whole 1.1 MB body has parsed. */
   window.__sonogenScriptRan = true;
-  window.__BUILD = "3.52.1";
+  window.__BUILD = "3.53.0";
   /* "Icons not responding" is, mechanically, "this control has no listener".
      Record which nodes ever received one, so the device report can say how
      many controls were actually connected on the machine that is failing
@@ -7353,10 +7387,22 @@
   var quizIndex = 0;
   var quizSubmitted = false;
 
-  QUIZ_TOPICS = QUIZ_TOPICS.concat([{id:'lexicon', name:'Lexicon, TI-RADS & scan windows', blurb:'BI-RADS helper, ACR TI-RADS, Bosniak, NT and anatomy windows.'}]);
-  /* The lexicon questions now live in data/banks.v1.json. */
+  /* The lexicon questions live in data/banks.v1.json, and the advanced pack
+     adds 24 more under the same topic id, so the card counts both. */
+  QUIZ_TOPICS = QUIZ_TOPICS.concat([{id:'lexicon', name:'Lexicon & scoring systems', blurb:'BI-RADS v2025, ACR TI-RADS, Bosniak, O-RADS, ADNEX, NT and the SRU wording.'}]);
+  /* The impression questions are registered below, where they always were. */
   QUIZ_TOPICS.splice(4, 0, {"id": "impress", "name": "Impression, EPL, IUFD & BPP", "blurb": "SRU demise rules, stillbirth labelling, Manning BPP, and conservative impression wording."});
   /* The impression questions now live in data/banks.v1.json. */
+  /* Three topics exist only in the advanced packs under data/quiz-pack/: a
+     body-cavity topic the six original ones do not cover, the physics and
+     artefacts that explain the picture, and the early-pregnancy/emergency
+     material that the SRU 2024 lexicon governs. */
+  QUIZ_TOPICS = QUIZ_TOPICS.concat([
+    {"id": "early", "name": "Early pregnancy & OB emergency", "blurb": "SRU 2024 lexicon, ectopic, molar pregnancy, vasa praevia, cord prolapse and accreta."},
+    {"id": "gynae", "name": "Gynaecology deep dive", "blurb": "Endometrium thresholds, IOTA and Simple Rules, ovarian reserve, torsion and the calls the app refuses to make."},
+    {"id": "physics", "name": "Physics, artefacts & safety", "blurb": "Shadowing, enhancement, aliasing, resolution trade-offs, ALARA, and the thermal and mechanical indices."},
+    {"id": "bpp", "name": "Biophysical profile & fetal surveillance", "blurb": "Manning BPP, the modified BPP, sleep states, and the traps of a reassuring score."}
+  ]);
   function topicQuestions(id) {
     return QUIZ_BANK.filter(function (q) { return q.topic === id; });
   }
@@ -7408,8 +7454,15 @@
         quizIndex = Math.min(pending.index || 0, Math.max(0, quizAnswers.length - 1));
       }
     }
-    if (!quizTopic) { renderQuizHome(); return; }
+    if (!quizTopic) { quizNeedsBanks(); renderQuizHome(); return; }
     var bank = topicQuestions(quizTopic);
+    /* A topic with nothing in it is a build fault, not a state the reader can
+       reach — but it renders as a crash if it ever happens (an empty bank from
+       a failed fetch, a topic id that no longer matches the data). Say so and
+       offer a way back instead of throwing inside the render. */
+    if (!bank.length) { quizTopic = null; renderQuizHome(); return; }
+    var idxSafe = Math.max(0, Math.min(quizIndex || 0, bank.length - 1));
+    if (idxSafe !== quizIndex) quizIndex = idxSafe;
     if (quizSubmitted) { renderQuizResults(bank); return; }
     var q = bank[quizIndex];
     var meta = topicMeta(quizTopic);
@@ -7452,6 +7505,10 @@
     });
     document.getElementById("quiz-submit").addEventListener("click", function () {
       var unanswered = quizAnswers.filter(function (a) { return a == null; }).length;
+      /* Submitting a topic with nothing answered used to grade every item as
+         wrong, which is not a result — it is an empty attempt. Ask for at
+         least one answer so the percentage means something. */
+      if (answered === 0) { alert("Answer at least one question before submitting — an empty attempt has no score."); return; }
       if (unanswered > 0 && !confirm(unanswered + " question(s) unanswered — submit anyway?")) return;
       quizSubmitted = true;
       quizSaveClear();
@@ -7461,7 +7518,8 @@
 
   function renderQuizHome() {
     var html = '<div class="card-title">Clinical quiz</div>';
-    html += '<p class="subhead">Eight topics, 40 scenario-based questions each (320 items). Explanations appear after you submit that topic. Every item uses a threshold or rule that is already in a calculator or the References section — not a homemade score. Certificates are a local self-assessment record, not CME.</p>';
+    var tot = quizTotals();
+    html += '<p class="subhead">' + tot.topics + ' topics, ' + tot.items + ' scenario-based questions. Explanations appear after you submit that topic — the advanced items also explain why each of the other three options is wrong. Every item uses a threshold or rule that is already in a calculator or the References section — not a homemade score. Certificates are a local self-assessment record, not CME.</p>';
     var savedQ = quizSaveLoad();
     if (savedQ) {
       var sMeta = topicMeta(savedQ.topic);
@@ -7512,6 +7570,29 @@
     });
   }
 
+  /* Why each option is right or wrong. Only the advanced packs carry this;
+     the original 320 items explain the correct answer only, so the list is
+     rendered when present and omitted silently when it is not. */
+  function quizRationale(q, picked) {
+    if (!q || !Array.isArray(q.rationale) || q.rationale.length !== q.options.length) return "";
+    var rows = q.options.map(function (opt, i) {
+      var kind = i === q.correct ? "ok" : (i === picked ? "danger" : "muted");
+      var mark = i === q.correct ? "Why this is right" : (i === picked ? "Why your answer is wrong" : "Why this is wrong");
+      return '<li class="why-item ' + kind + '"><span class="why-tag">' + mark + '</span>' +
+        '<span class="why-opt">' + esc(opt) + '</span>' +
+        '<span class="why-text">' + esc(q.rationale[i]) + '</span></li>';
+    }).join("");
+    return '<ul class="why-list">' + rows + '</ul>';
+  }
+
+  /* The quiz-home prose counts what is actually in the bank instead of
+     asserting a number that has to be remembered. */
+  function quizTotals() {
+    var n = 0;
+    QUIZ_TOPICS.forEach(function (t) { n += topicQuestions(t.id).length; });
+    return { topics: QUIZ_TOPICS.length, items: n };
+  }
+
   function renderQuizResults(bank) {
     var meta = topicMeta(quizTopic);
     var correctCount = 0;
@@ -7524,6 +7605,7 @@
         '<div class="' + (isCorrect ? "badge ok" : "badge danger") + '">Your answer: ' + (picked != null ? esc(q.options[picked]) : "(not answered)") + '</div>' +
         (isCorrect ? "" : '<div class="badge ok">Correct: ' + esc(q.options[q.correct]) + '</div>') +
         '<div class="note" style="margin-top:8px;">' + esc(q.explain) + '</div>' +
+        quizRationale(q, picked) +
         '</div>';
     }).join("");
     var pct = Math.round((correctCount / bank.length) * 100);
@@ -11173,6 +11255,18 @@
   var BANKS_FILE = "data/banks.v1.json";
   var banksState = { status: "idle", waiters: [] };
   function banksReady() { return banksState.status === "ready"; }
+  /* Normally the banks are fetched after the first paint, and the quiz home
+     renders from whatever is in memory. That is right for a reader: the extra
+     file must not delay the first answer. It is wrong for the first look at
+     the quiz while the fetch is still on the wire, because every topic card
+     would then say "0 scenarios" — a false statement about the bank. So the
+     quiz home asks for them, and the ready handler re-renders it. */
+  function quizNeedsBanks() {
+    if (banksReady()) return false;
+    try { ensureBanks(); } catch (e) {}
+    return true;
+  }
+  try { window.__quizNeedsBanks = quizNeedsBanks; } catch (e) {}
   function ensureBanks() {
     return new Promise(function (resolve) {
       if (banksState.status === "ready") { resolve(true); return; }
@@ -11199,6 +11293,13 @@
         try { applyCaseFigs(); } catch (eF) {}
         try { BANK_INDEX = []; } catch (e) {}
         finish(true);
+        /* Anything drawn while the banks were still on the wire is stale now:
+           the quiz counts, the quiz itself, the case list and the glossary all
+           read from these arrays. Re-render only the panel being looked at. */
+        try {
+          if (window.__currentTab === "quiz") renderQuiz();
+          else if (window.__currentTab === "cases" && typeof renderCases === "function" && !caseId) renderCases();
+        } catch (eR) {}
       }
       function fail() {
         /* Offline with nothing cached, or the file is unreadable. The reason
@@ -11357,7 +11458,12 @@
         if (w.length <= 18 && w.length >= 4) set[w] = (set[w] || 0) + 1;
       });
     });
-    BANK_VOCAB = Object.keys(set).filter(function (w) { return set[w] >= 2; }).slice(0, 8000);
+    /* No cap. This used to keep the 8,000 commonest words, which was fine
+       while the bank held 320 questions — but the advanced pack pushed real
+       clinical words past the cut, and a capped vocabulary silently stops
+       repairing a typo of a word that is on the next screen. The set is
+       deduplicated and about 20 KB of strings. */
+    BANK_VOCAB = Object.keys(set).filter(function (w) { return set[w] >= 2; });
     return BANK_VOCAB;
   }
   try { Object.defineProperty(window, "__bankVocab", { get: function () { return bankVocab(); } }); } catch (eV) {}
@@ -16525,7 +16631,7 @@
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", function () {
     if (window.self !== window.top) return;
-    var reg = function () { navigator.serviceWorker.register("sw.js?v=91").catch(function () {}); };
+    var reg = function () { navigator.serviceWorker.register("sw.js?v=92").catch(function () {}); };
     if ("requestIdleCallback" in window) requestIdleCallback(reg, { timeout: 2500 });
     else setTimeout(reg, 800);
   });
@@ -16537,7 +16643,7 @@ if ("serviceWorker" in navigator) {
      improvement working offline, on the APK, and when sw.js is bypassed. */
   try {
     var fs = document.createElement("script");
-    fs.src = "follicle-folder-fix.js?v=91";
+    fs.src = "follicle-folder-fix.js?v=92";
     fs.async = true;
     fs.onerror = function () {};
     (document.body || document.head).appendChild(fs);
