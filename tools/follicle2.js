@@ -697,9 +697,16 @@ function near(a, b, tol, name) { ok(a != null && Math.abs(a - b) <= tol, name, {
   ok(/var\(--panel\)/.test(chartHtml) && /var\(--accent\)/.test(chartHtml), "the chart colours come from theme variables");
   const darkRules = (html.match(/html\[data-theme="dark"\] \.f-(chip|tag)/g) || []).length;
   ok(darkRules >= 3, "the new folliculometry chips have dark-theme rules", darkRules);
+  /* The APK is rebuilt from this page by tools/build-apk.py, so the link is
+     offered again. What matters is that it points at the file the build writes
+     and that the note tells the truth about replacing an older install. */
   const apk = d.getElementById("install-android");
-  ok(apk && (apk.hidden === true || apk.style.display === "none"), "the stale APK link is not offered");
-  ok(/Add to Home screen/.test(d.getElementById("apk-note").textContent), "the install note points at the current install path");
+  ok(apk && apk.hidden !== true && apk.style.display !== "none", "the APK download is offered");
+  ok(apk && apk.getAttribute("href") === "sonogen.apk", "the APK link points at the file the build writes", apk && apk.getAttribute("href"));
+  ok(apk && /download="Sonogen\.apk"/.test(apk.outerHTML), "the APK downloads under a recognisable name");
+  const note = d.getElementById("apk-note").textContent;
+  ok(/uninstall it first/i.test(note), "the install note says an older install must go first");
+  ok(/Add to Home screen/.test(note), "the install note keeps the non-sideload path");
 
   /* ---------- export paths ---------- */
   const recNow = (JSON.parse(w.localStorage.getItem("babsinogen.follicle.v2") || "{}").records || []).filter((r) => r.id === activeId)[0];

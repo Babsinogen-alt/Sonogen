@@ -1,1 +1,6 @@
 node_modules/
+
+# APK signing key: generated on first build, never committed.
+.apk-signing/
+
+__pycache__/

@@ -850,8 +850,8 @@
   <section class="panel-view active" id="view-home" role="region" aria-label="Home">
     <button type="button" class="btn-primary" id="new-exam">New examination</button>
     <div class="btn-row" id="home-utility">
-      <a class="btn-ghost" id="install-android" href="sonogen.apk" download="Sonogen.apk" hidden aria-describedby="apk-note" style="display:none;align-items:center;text-decoration:none">Install on this phone</a>
-      <p class="note" id="apk-note" style="margin:8px 0 0;">To install on Android, open this page in Chrome and use <strong>Add to Home screen</strong> — you get the current version and it updates itself. The downloadable APK on this site is an older build, so it is no longer offered here.</p>
+      <a class="btn-ghost" id="install-android" href="sonogen.apk" download="Sonogen.apk" aria-describedby="apk-note" style="display:inline-flex;align-items:center;text-decoration:none">Download the Android app (.apk)</a>
+      <p class="note" id="apk-note" style="margin:8px 0 0;">This APK is the same version you are reading now, and it works offline. Open the file after downloading and allow installs from your browser when Android asks. If you already have Sonogen from 2025, uninstall it first — that build was signed with a different key, so this one cannot install over it. Prefer not to sideload? <strong>Add to Home screen</strong> in Chrome always follows the live site.</p>
       <button type="button" class="btn-ghost" id="home-backup">Export backup</button>
       <button type="button" class="btn-ghost" id="home-search">Search</button>
     </div>
@@ -2175,7 +2175,8 @@
     <p class="disclaimer">MEDICAL DISCLAIMER: Sonogen is decision support for qualified healthcare professionals. It does not replace clinical judgement, institutional protocol, or direct patient evaluation. It is not FDA-cleared or CE-marked as a medical device. Reference ranges come from published literature and may not fit every population. Verify critical measurements before acting. Use at professional risk.</p>
     <p>Sources for every formula and threshold live in the References section. No accounts, no tracking, no cloud — data stay on this device (HIPAA/GDPR-minded: clearing site data deletes them).</p>
     
-    <p class="note">Sonogen 3.56.0 · Clinical sonography companion. A white page, a version history removed, and four fields added where the app was asking a clinician to hold something in their head. Nothing about a formula, a threshold or a reference range changed.</p>
+    <p class="note">Sonogen 3.57.0 · Clinical sonography companion. This release rebuilds the Android app from this page, so the download on this site is the current version instead of a 2025 build, and puts the install button back. The build is signed with a new key, so an older Sonogen must be uninstalled first. Nothing about a formula, a threshold or a reference range changed.</p>
+    <p class="note" hidden>Sonogen 3.56.0 · Clinical sonography companion. A white page, a version history removed, and four fields added where the app was asking a clinician to hold something in their head. Nothing about a formula, a threshold or a reference range changed.</p>
 
     <p class="note" hidden>Sonogen 3.42.0 · Clinical sonography companion. This release gives the luteal length a history instead of a single number, and fixes a stale-date bug that could silently move the ovulatory window. Every obstetric formula, threshold and reference range is unchanged.</p>
     <p class="note" hidden>Sonogen 3.41.0 · Clinical sonography companion. This release makes the review claim checkable — a thirteen-item ledger of what was re-read — and turns the exam catalog into a tested contract. Every obstetric formula, threshold and reference range is unchanged.</p>
@@ -2217,7 +2218,7 @@
   /* If the device report says the script did not run, this line is what makes
      that provable: it is reached once the whole 1.1 MB body has parsed. */
   window.__sonogenScriptRan = true;
-  window.__BUILD = "3.56.0";
+  window.__BUILD = "3.57.0";
   /* "Icons not responding" is, mechanically, "this control has no listener".
      Record which nodes ever received one, so the device report can say how
      many controls were actually connected on the machine that is failing
@@ -17560,7 +17561,7 @@
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", function () {
     if (window.self !== window.top) return;
-    var reg = function () { navigator.serviceWorker.register("sw.js?v=101").catch(function () {}); };
+    var reg = function () { navigator.serviceWorker.register("sw.js?v=103").catch(function () {}); };
     if ("requestIdleCallback" in window) requestIdleCallback(reg, { timeout: 2500 });
     else setTimeout(reg, 800);
   });
@@ -17572,18 +17573,11 @@ if ("serviceWorker" in navigator) {
      improvement working offline, on the APK, and when sw.js is bypassed. */
   try {
     var fs = document.createElement("script");
-    fs.src = "follicle-folder-fix.js?v=101";
+    fs.src = "follicle-folder-fix.js?v=103";
     fs.async = true;
     fs.onerror = function () {};
     (document.body || document.head).appendChild(fs);
   } catch (eFix) {}
-})();
-
-(function () {
-  /* The bundled APK is an older build, so the download link stays hidden and
-     the install note points at Add to Home screen instead. */
-  var install = document.getElementById("install-android");
-  if (install) { install.hidden = true; install.style.display = "none"; }
 })();
 
 (function () {

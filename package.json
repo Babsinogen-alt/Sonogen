@@ -19,7 +19,10 @@
     "browser": "node tools/browser.js",
     "snapshot": "node tools/snapshot.js",
     "snapshot:update": "node tools/snapshot.js --update",
-    "check": "node tools/banks.js verify && node tools/harness.js && node tools/a11y.js && node tools/contrast.js && node tools/flow.js && node tools/follicle2.js && node tools/audit-tests.js && node tools/resilience.js && node tools/inert.js && node tools/banks-boot.js && node tools/snapshot.js && node tools/check-count.js",
-    "count": "node tools/check-count.js"
+    "check": "node tools/banks.js verify && node tools/harness.js && node tools/a11y.js && node tools/contrast.js && node tools/flow.js && node tools/follicle2.js && node tools/audit-tests.js && node tools/resilience.js && node tools/inert.js && node tools/banks-boot.js && node tools/snapshot.js && node tools/apk-tests.js && node tools/check-count.js",
+    "count": "node tools/check-count.js",
+    "apk": "python3 tools/build-apk.py",
+    "apk:check": "python3 tools/build-apk.py --check",
+    "apk:test": "node tools/apk-tests.js"
   }
 }
