@@ -813,6 +813,139 @@ function eq(a, b, name) { ok(a === b, name, { got: a, want: b }); }
       ok(!hit, "no JavaScript unicode escape leaks into static markup, where it renders literally");
     }
 
+    /* ---------- the deployed page, not the source (3.55.1) ---------- */
+
+    /* These four all shipped green because nothing read what the page
+       actually SAID: a citation that the panel no longer used, a changelog
+       entry that carried another version's text, a version line that had
+       stopped matching the build stamp, and a capitalisation helper that
+       mangled a sentence opening with a non-ASCII character. */
+    {
+      const rawHtml = require("fs").readFileSync(require("path").join(__dirname, "..", "index.html"), "utf8");
+      const refsEl = d.getElementById("view-refs");
+      const refsTxt = refsEl ? refsEl.textContent : "";
+
+      /* 1. The References ledger must not cite an edition the panel retired. */
+      ok(!/BI-RADS[^.]{0,40}5th [Ee]dition/.test(refsTxt),
+        "the References ledger does not still cite the 2013 BI-RADS 5th edition",
+        (refsTxt.match(/BI-RADS[^.]{0,60}/) || [""])[0]);
+      ok(/BI-RADS/.test(refsTxt) && /v2025/.test(refsTxt),
+        "the References ledger names the v2025 edition the breast panel uses");
+
+      /* 2. The exam catalog front matter must agree with its own panel. */
+      ok(!/BI-RADS Atlas 5th edition/.test(rawHtml),
+        "the exam catalog does not advertise a BI-RADS edition the lexicon no longer uses");
+      /* Read the catalog from the page the user actually gets: the Home
+         worklist renders one row per exam, so a retired edition named in the
+         entry shows up there. (window.__examCatalog is a probe, not the
+         array, so it is not the thing to assert against.) */
+      {
+        const rows = [...d.querySelectorAll("#home-exams button, #home-exams .home-exam, [data-exam-id]")]
+          .map((b) => b.textContent || "");
+        const joined = rows.join(" | ") || rawHtml;
+        ok(!/BI-RADS Atlas 5th edition/.test(joined),
+          "the exam catalog does not advertise a BI-RADS edition the lexicon no longer uses");
+        ok(/BI-RADS/.test(rawHtml) && !/ACR BI-RADS Atlas 5th edition/.test(rawHtml),
+          "no part of the page names the retired 5th edition as current");
+      }
+
+      /* 3. One changelog entry per version, each saying its own thing.  A
+         silent s.replace() once duplicated 3.54.1's text into 3.54.0. */
+      const changelog = d.getElementById("changelog-card") || d.getElementById("view-about");
+      const changeTxt = changelog ? changelog.textContent : "";
+      if (changeTxt) {
+        const seen = {};
+        const heads = changeTxt.match(/\b3\.\d+\.\d+\b/g) || [];
+        heads.forEach((v) => { seen[v] = (seen[v] || 0) + 1; });
+        /* A version may be mentioned (a fix referencing the release before
+           it), so compare each entry's own text for another version's
+           distinctive sentence instead of counting mentions. */
+        const dupPhrase = /PCOM line on References/;
+        const entry540 = changeTxt.slice(changeTxt.indexOf("3.54.0"), changeTxt.indexOf("3.53.0"));
+        ok(!dupPhrase.test(entry540),
+          "the 3.54.0 changelog entry no longer repeats the 3.54.1 PCOM story");
+        ok(/PCOM entry on References/.test(changeTxt) || /PCOM/.test(changeTxt),
+          "the PCOM escape fix is still described somewhere in the changelog");
+      }
+
+      /* 4. The visible version line must match the build stamp, so it cannot
+         silently stop announcing the current release. */
+      /* jsdom has no layout, so offsetParent is always null here: "visible"
+         means not hidden, which is the property the bug was about. */
+      const noteEls = [...d.querySelectorAll("footer .note")].filter((el) =>
+        /Sonogen \d+\.\d+\.\d+/.test(el.textContent || ""));
+      const visible = noteEls.filter((el) => !el.hasAttribute("hidden"));
+      ok(visible.length >= 1, "the footer carries a visible version line", String(visible.length));
+      ok(visible.every((el) => (el.textContent || "").includes("Sonogen " + w.__BUILD)),
+        "the visible footer version line names the current build, not an older one",
+        (visible[0] ? visible[0].textContent : "").slice(0, 40));
+
+      /* 5. capFirst() must capitalise a LETTER, not a code unit.  O-RADS 5
+         opens with a >= sign, which used to reach the impression as an
+         ASCII fold of it. */
+      if (typeof w.capFirst === "function") {
+        ok(w.capFirst("almost certainly benign") === "Almost certainly benign",
+          "capFirst capitalises an ordinary sentence", w.capFirst("almost certainly benign"));
+        ok(w.capFirst("\u226550% high risk") === "\u226550% high risk",
+          "capFirst leaves a sentence opening with a non-ASCII sign untouched",
+          w.capFirst("\u226550% high risk"));
+        ok(w.capFirst("   low risk").indexOf("Low") === 3,
+          "capFirst skips leading spaces before capitalising");
+        ok(w.capFirst("") === "" && w.capFirst(null) === "",
+          "capFirst tolerates empty and null input");
+      } else {
+        ok(false, "capFirst is exposed for testing");
+      }
+      if (w.__oradsBand) {
+        const top = w.__oradsBand(0.75);
+        ok(top && top.id === 5, "a 75% risk lands in O-RADS 5",
+          top && String(top.id));
+        ok(top && /^\u2265/.test(top.band),
+          "the O-RADS 5 percentage label still carries the >= sign", top && top.band);
+        /* Every band sentence must survive the capitalisation the impression
+           applies to it. */
+        const all = [0.005, 0.05, 0.3, 0.75].map((p) => w.__oradsBand(p));
+        ok(all.every((b) => w.capFirst(b.text) === b.text || /^[\x20-\x7e]/.test(b.text)),
+          "capitalising a band sentence never inserts or corrupts a character",
+          all.map((b) => w.capFirst(b.text).slice(0, 10)).join(" / "));
+        ok(w.capFirst(all[0].text) === "Almost certainly benign \u2014 conservative management is possible if there are no symptoms",
+          "the O-RADS 2 sentence capitalises to its first letter and no more",
+          w.capFirst(all[0].text).slice(0, 20));
+      }
+    }
+
+    /* ---------- the weight's error reaches every sentence that quotes it ---- */
+    {
+      /* 3.55.1: the EFW card printed weight-specific limits while the report
+         body still said "typically +/-10-15%". Two numbers for one fetus. */
+      const rawHtml = require("fs").readFileSync(require("path").join(__dirname, "..", "index.html"), "utf8");
+      ok(!/line \+= "\. EFW error is typically/.test(rawHtml.replace(/\\\\u00b1/g, "\u00b1").replace(/\\\\u2013/g, "\u2013")) ||
+         /efwErrorBand\(snap\.efw\)/.test(rawHtml),
+        "the report body takes its EFW error from efwErrorBand, not a flat number");
+      ok(/var efwBandReport = null;/.test(rawHtml),
+        "the report's band is declared at the top of the block, not inside a branch");
+      const eb = w.efwErrorBand;
+      ok(typeof eb === "function", "efwErrorBand is exposed for testing");
+      if (typeof eb === "function") {
+        const t = eb(2135);
+        ok(t && /\d+%/.test(t.text), "a 2135 g estimate returns a percentage band", t && t.text);
+        ok(t && t.low > 0 && t.high > t.low, "the band is a gram range with a positive lower edge",
+          t && (t.low + "-" + t.high));
+        ok(t && Math.abs((t.high - 2135) / 2135 - (2135 - t.low) / 2135) < 0.02,
+          "the band is symmetric about the estimate");
+        /* The published spread is not one number: it is widest under 1 kg
+           and above 4 kg, narrowest at term. A flat percentage would be a
+           fabricated precision. */
+        const tiny = eb(700), term = eb(3300), large = eb(4300);
+        const pct = (b) => parseFloat(b.text);
+        ok(pct(tiny) > pct(term) && pct(large) > pct(term),
+          "the band is wider at both extremes than at term, as published",
+          [tiny, term, large].map((b) => b.text).join(" / "));
+        ok(new Set([tiny.text, term.text, large.text]).size >= 2,
+          "the band is weight-specific rather than a single flat percentage");
+      }
+    }
+
     /* ---------- liver in three planes, HC precision, EFW band, mean case (3.55.0) ---------- */
     {
       w.__showTab("organ");
