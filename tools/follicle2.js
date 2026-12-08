@@ -336,7 +336,78 @@ function near(a, b, tol, name) { ok(a != null && Math.abs(a - b) <= tol, name, {
   // day 1 was set above, so the field must carry the derived day exactly
   eq(d.getElementById("f-cd").value, "11", "the cycle-day field auto-fills from day 1 + scan date");
 
-    /* ================= Mid-luteal progesterone (3.37.0) ================= */
+    /* ================= Luteal length across cycles (3.42.0) ================= */
+  {
+    const rec = { lutealHistory: [] };
+    /* One cycle, ovulation day 15, next day 1 ten days later. */
+    w.__archiveLuteal({ lutealHistory: [], cycle: { cd1: "2026-10-01", ovDate: "2026-10-15" } });
+    const r1 = { lutealHistory: [] };
+    r1.cycle = { cd1: "2026-10-01", ovDate: "2026-10-15" };
+    w.__archiveLuteal(r1);
+    ok("a cycle with an ovulation date is remembered", (r1.lutealHistory || []).length === 1, JSON.stringify(r1.lutealHistory));
+    ok("re-flushing the same cycle does not duplicate it", (function () {
+      w.__archiveLuteal(r1); w.__archiveLuteal(r1); return r1.lutealHistory.length === 1;
+    })(), JSON.stringify(r1.lutealHistory));
+    ok("a cycle with no ovulation date is not archived", (function () {
+      const r = { lutealHistory: [] };
+      w.__archiveLuteal({ lutealHistory: [], cycle: { cd1: "2026-10-01" } });
+      w.__archiveLuteal(r); r.cycle = { cd1: "2026-11-01" }; w.__archiveLuteal(r);
+      return (r.lutealHistory || []).length === 0;
+    })());
+
+    /* Two cycles: the first closes at the second's day 1. */
+    const two = { lutealHistory: [] };
+    w.__archiveLuteal({ lutealHistory: [], cycle: { cd1: "2026-10-01", ovDate: "2026-10-15" } });
+    const r2 = { lutealHistory: [] };
+    r2.cycle = { cd1: "2026-10-01", ovDate: "2026-10-15" }; w.__archiveLuteal(r2);
+    r2.cycle = { cd1: "2026-10-26", ovDate: "" }; w.__archiveLuteal(r2);
+    const rows = w.__lutealSeries(r2);
+    ok("the history keeps one row per cycle", rows.length === 1, JSON.stringify(rows));
+    ok("a closed cycle is measured to the next day 1, not to today", rows[0].days === 11 && rows[0].closed === true, JSON.stringify(rows[0]));
+    ok("a closed 11-day luteal phase reads as within range", /11–16/.test(rows[0].band), rows[0].band);
+    ok("the closed row is not shown as a lower bound", rows[0].lowerBound === false);
+
+    /* One open cycle: a lower bound, never a length. */
+    const open = { lutealHistory: [] };
+    open.cycle = { cd1: "2026-10-01", ovDate: "2026-10-15" }; w.__archiveLuteal(open);
+    const oRow = w.__lutealSeries(open)[0];
+    ok("an unclosed cycle is a lower bound", oRow.lowerBound === true && oRow.closed === false, JSON.stringify(oRow));
+    ok("the table prints a lower bound as ≥", /≥ \d+ d/.test(w.__lutealSeriesHtml(open)), w.__lutealSeriesHtml(open).slice(0, 240));
+
+    /* A short cycle is named short, and is not turned into a diagnosis. */
+    const shortRec = { lutealHistory: [] };
+    shortRec.cycle = { cd1: "2026-10-01", ovDate: "2026-10-18" }; w.__archiveLuteal(shortRec);
+    shortRec.cycle = { cd1: "2026-10-25", ovDate: "" }; w.__archiveLuteal(shortRec);
+    const sRow = w.__lutealSeries(shortRec)[0];
+    ok("a 7-day luteal phase is called short", sRow.days === 7 && sRow.short === true && /short/.test(sRow.band), JSON.stringify(sRow));
+    const sHtml = w.__lutealSeriesHtml(shortRec);
+    ok("a short cycle is not called a deficiency", /not a luteal-phase deficiency diagnosis/.test(sHtml), sHtml.slice(-260));
+    ok("the short-cycle row names the reasons the number can mislead", /mistimed ovulation date/.test(sHtml));
+    ok("the empty state invites the data rather than guessing", /No cycle recorded yet/.test(w.__lutealSeriesHtml({})), w.__lutealSeriesHtml({}).slice(0, 120));
+
+    /* The live cycle closes the previous one immediately (found by testing the
+       panel, not the engine: a moved day 1 used to leave the old ovulation date
+       attached and produced a day −10 row). */
+    ok("a live day 1 closes the previous cycle without a reload", (function () {
+      const r = { lutealHistory: [{ cd1: "2026-10-01", ovDate: "2026-10-15" }] };
+      const rows = w.__lutealSeries(r, { cd1: "2026-10-26", ovDate: "" });
+      return rows.length >= 1 && rows.some((x) => x.cd1 === "2026-10-01" && x.closed === true && x.days === 11);
+    })(), JSON.stringify(w.__lutealSeries({ lutealHistory: [{ cd1: "2026-10-01", ovDate: "2026-10-15" }] }, { cd1: "2026-10-26", ovDate: "" })));
+    ok("an ovulation date that predates its own day 1 is ignored, not read as a negative day", (function () {
+      const r = w.__expectedOv({ cd1: "2026-10-26", ovDate: "2026-10-15", cycleLen: "28", luteal: "14" });
+      return r.source === "cycle" && r.day > 0;
+    })(), JSON.stringify(w.__expectedOv({ cd1: "2026-10-26", ovDate: "2026-10-15", cycleLen: "28", luteal: "14" })));
+    ok("the history never prints a negative cycle day", w.__lutealSeries({ lutealHistory: [{ cd1: "2026-10-26", ovDate: "2026-10-15" }] }).every((x) => x.ovDay >= 1), JSON.stringify(w.__lutealSeries({ lutealHistory: [{ cd1: "2026-10-26", ovDate: "2026-10-15" }] })));
+
+    /* Sanity: an ovulation date before day 1 cannot create a negative cycle. */
+    ok("an ovulation date before day 1 is not archived", (function () {
+      const r = { lutealHistory: [] };
+      r.cycle = { cd1: "2026-10-10", ovDate: "2026-10-01" }; w.__archiveLuteal(r);
+      return (r.lutealHistory || []).length === 0;
+    })());
+  }
+
+  /* ================= Mid-luteal progesterone (3.37.0) ================= */
   {
     const cyc = { cd1: "2026-11-02", cycleLen: "28", luteal: "14", ovDate: "2026-11-16" };
     const hi = w.__progAssess(Object.assign({}, cyc, { prog: "42", progUnit: "nmol" }));

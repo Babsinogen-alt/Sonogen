@@ -31,6 +31,15 @@ This repository is a **static GitHub Pages app** (`index.html` plus icons). Open
 
 Teaching series are on the Folliculometry tab: **Load ovulatory example** and **Load irregular / inconclusive**.
 
+## What changed in 3.42.0 (luteal length gets a history — and a stale-date bug falls out)
+
+- **One row per cycle** in Folliculometry: day 1, the recorded ovulation day, and the measured luteal length. A cycle closes the moment the next day 1 exists, so the answer appears when day 1 is corrected, not one interaction later.
+- **A lower bound is not a length.** Until the next day 1 is entered the row reads **“≥ N days”**, because a luteal phase is only knowable once the next period starts.
+- Names **short** cycles (<10 days), reports the **median of completed cycles**, and says outright that one short cycle is a finding to follow with a repeat — not a luteal-phase deficiency diagnosis (a mistimed ovulation date, a short follicular phase or a delayed period all give the same number).
+- **The bug this found:** moving day 1 forward past a recorded ovulation date left that date attached to the new cycle, producing a **negative cycle day** and silently shifting the ovulatory window, the next-scan advice and the progesterone date behind it. Day 1 now clears the stale date and explains why; `fExpectedOv` refuses an ovulation date that predates its own day 1; the table refuses the impossible row.
+- Tests: `follicle2.js` **256 → 273** — archive dedupe, lower bound, short wording, live-day-1 close, negative-day guard.
+- **The snapshot harness was still lying, differently.** The residual "drift" was not rendering at all: the only difference between the two hashed strings was **attribute order** on one input (`data-wired="1" data-a11y="1"` versus the reverse), written by whichever wiring path ran first. Both are harness-internal markers, so they are now normalised out. Found by dumping both hashed strings and diffing them rather than guessing at a delay — the earlier settle-wait had masked the symptom without finding the cause. Three consecutive runs: identical hash, `290,863` chars.
+
 ## What changed in 3.41.0 (the review claim becomes checkable, and the exam catalog becomes a test)
 
 - **A review ledger on About.** The app claimed "last reviewed 26 Sep 2026" with a quarterly re-check as the plan; that date was stale, and a date alone proves nothing. Thirteen numbered entries now name the rule re-read and the sentence that depends on it: SRU viability + the PUL refusal, ACOG 700 windows, Hadlock/NICHD/Chitty centiles, ISUOG growth and Doppler, Quintero + Delphi TAPS, follicle size bands, Rotterdam/AE-PCOS/2023 PCOM with every withhold rule, the OHSS bands + no-score contract, AMH conversion, the **NICE versus ASRM** progesterone disagreement, ACR TI-RADS, BI-RADS with no point score, IOTA/RMI.

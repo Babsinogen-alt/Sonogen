@@ -31,6 +31,12 @@ function normalise(s) {
     .replace(/\b\d+ (second|sec|min|minute|hour|hr)s? ago\b/g, "<AGO>")
     .replace(/\bjust now\b/g, "<AGO>")
     .replace(/\b\d{2}:\d{2}:\d{2}\b/g, "<CLOCK>")
+    /* Two harness-internal marker attributes are written by whichever path
+       wires the control first, so their ORDER varies between runs while the
+       markup is identical (data-wired then data-a11y, or the reverse). That
+       produced a "drift" that was really attribute ordering — caught by
+       diffing the two hashed strings, not by guessing. Drop both. */
+    .replace(/\sdata-(wired|a11y)="1"/g, "")
     .replace(/\b\d+ of \d+ abbreviations shown\b/, "<COUNT> abbreviations shown")
     .replace(/\s+/g, " ")
     .trim();
