@@ -534,7 +534,7 @@ function eq(a, b, name) { ok(a === b, name, { got: a, want: b }); }
      state the build, whether the app script actually parsed and ran, and how
      many controls were connected — the three facts that separate "script never
      arrived" from "script ran and the wiring failed". */
-  ok(w.__BUILD === "3.45.0", "the build stamp is present", w.__BUILD);
+  ok(w.__BUILD === "3.46.0", "the build stamp is present", w.__BUILD);
   ok(w.__sonogenScriptRan === true, "the script reports that it parsed and ran");
   ok(w.__bootRan === true, "the boot entry point reports that it completed");
   {
@@ -548,7 +548,7 @@ function eq(a, b, name) { ok(a === b, name, { got: a, want: b }); }
       await sleep(60);
     }
     const text = copy[0] || d.getElementById("err-device-msg").textContent || "";
-    ok(/build: 3\.45\.0/.test(text), "the report names the build", text.slice(0, 40));
+    ok(/build: 3\.46\.0/.test(text), "the report names the build", text.slice(0, 40));
     ok(/app script ran: yes/.test(text), "the report states whether the app script ran", text.slice(0, 60));
     ok(/buttons in document: \d+, connected: \d+/.test(text), "the report counts wired controls");
     const m = text.match(/connected: (\d+)/);

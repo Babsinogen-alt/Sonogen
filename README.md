@@ -31,6 +31,50 @@ This repository is a **static GitHub Pages app** (`index.html` plus icons). Open
 
 Teaching series are on the Folliculometry tab: **Load ovulatory example** and **Load irregular / inconclusive**.
 
+## What changed in 3.46.0 (Measure and More were dead on arrival)
+
+**The most useful bug report so far: "Everything under measure is not
+responding to clicks."** That single sentence, plus "search still works",
+localised it to one line.
+
+`openDialog` made the page behind a dialog unreachable by marking every child
+of `<body>` `inert` — every child **except the dialog element itself**. But the
+Measure and More sheets live **inside** `<div id="app">`. So opening one marked
+its own ancestor inert, and `inert` is inherited: the browser discarded every
+click inside the sheet it had just opened. The sheet appeared, items highlighted
+on hover, and nothing happened.
+
+Search and the error form kept working because those overlays sit outside
+`#app`.
+
+```js
+// before — inerted the dialog's own parent
+body.children.forEach(c => { if (c !== el) c.setAttribute("inert", ""); });
+
+// after — never inert an ancestor of the dialog
+body.children.forEach(c => { if (c === el || c.contains(el)) return; ... });
+```
+
+Anything *not* reached stays reachable, which is the failure direction that
+cannot lock a clinician out of a control.
+
+**Why the suites missed it:** jsdom does not implement `inert`, so every
+"button clicked, panel changed" assertion passed while a real browser discarded
+the click. New `tools/inert.js` implements the part of the spec that matters —
+an activation event is never delivered to a node with an inert ancestor — and
+asserts that:
+
+- every dialog is not itself inside an inert subtree
+- no control inside a dialog is trapped behind inert
+- a sheet item **actually navigates**
+- nothing remains inert after all dialogs close
+- the dock reopens a sheet and it is still usable
+
+Against the previous build it fails **8** checks; against this one, 31/31 pass.
+
+`npm run check` now runs it, so a dialog that inerts its own container cannot
+ship again.
+
 ## What changed in 3.45.0 (instant open from cache, and a device report)
 
 **Loading: the shell was network-first.** Every launch — including one with a
