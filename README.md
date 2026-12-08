@@ -31,6 +31,14 @@ This repository is a **static GitHub Pages app** (`index.html` plus icons). Open
 
 Teaching series are on the Folliculometry tab: **Load ovulatory example** and **Load irregular / inconclusive**.
 
+## What changed in 3.39.0 (search that forgives a typo, and dead ends that aren't)
+
+- **A live status line** says how many modules matched and that Enter opens the first. **Enter now opens the first hit of whichever list is populated** — a term with no module lands on its teaching entry instead of doing nothing.
+- **Repairs instead of an empty sheet**, tried in order and only offered when they find something: the acronym built from a phrase's initials (`renal artery stenosis` → `RAS`), the same word with its **first letter wrong** (`olygohydramnios` → `oligohydramnios`), or a word **one character away** from a term the app actually prints — checked against a vocabulary of ~1,600 words mined from the banks. The repair is shown as a hit with the change named; the box is never edited behind the reader's back, and a term that already matches is never "repaired".
+- **Dead ends show the last six searches** kept on this device: clickable to run again, clearable in place. Queries are remembered, results never are.
+- The search field is labelled for what it does and carries an `aria-live` status region.
+- Tests: `audit-tests.js` **117 → 136** — each repair, no suggestion when nothing would be found, no "repair" of a working term, memory capped at six strings, and clearing removing the key. Measured cost: vocabulary build **15 ms once**, suggestion **7 ms** for four queries.
+
 ## What changed in 3.38.0 (the search reaches the teaching banks)
 
 The app carried five hand-written banks — **320 quiz questions, 45 cases, 14 protocols, 20 red flags, 161 glossary entries** — and none of them was searchable. Typing the right term produced "no matching module".

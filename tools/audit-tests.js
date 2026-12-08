@@ -74,6 +74,55 @@ function eq(a, b, name) { ok(a === b, name, { got: a, want: b }); }
     ok(d.querySelectorAll(".topic-card").length >= 6, "returning to the quiz home re-renders the topics");
   }
 
+  /* ---------- search suggestions and memory (3.39.0) ---------- */
+  {
+    const sug = w.__searchSuggest;
+    ok(typeof sug === "function", "the suggestion engine is exposed");
+    eq(sug("olygohydramnios").q, "oligohydramnios", "a wrong first letter is repaired");
+    ok(/letter/.test(sug("olygohydramnios").why), "the repair says what it changed", sug("olygohydramnios").why);
+    eq(sug("oligohydramnis").q, "oligohydramnios", "a dropped letter is repaired");
+    eq(sug("renal artery stenosis").q, "ras", "a phrase suggests the acronym built from its initials");
+    eq(sug("zzzzqqq"), null, "nonsense produces no suggestion");
+    eq(sug("oligohydramnios"), null, "a term that already matches is not 'repaired'");
+
+    /* The suggestion must render as a clickable hit and open its target. */
+    w.__showTab("home");
+    const qBox = d.getElementById("jump-q");
+    d.getElementById("jump-overlay").hidden = false;
+    d.getElementById("jump-overlay").classList.add("open");
+    qBox.value = "olygohydramnios";
+    qBox.dispatchEvent(new w.Event("input", { bubbles: true }));
+    const group = d.querySelector("#jump-bank .jump-group");
+    ok(group && /did you mean/i.test(group.textContent), "the suggestion is announced, not applied silently", group && group.textContent);
+    const sHit = d.querySelector("#jump-bank .bank-hit");
+    ok(!!sHit, "the suggestion is itself a hit", !!sHit);
+    ok(/Found under that spelling/.test(sHit ? sHit.textContent : ""), "the hit says it was found under another spelling", sHit && sHit.textContent.slice(0, 90));
+    if (sHit) sHit.click();
+    await sleep(250);
+    ok(w.__currentTab === "flag" || w.__currentTab === "protocol" || w.__currentTab === "about" || w.__currentTab === "quiz" || w.__currentTab === "cases", "the suggestion opens a real panel", w.__currentTab);
+
+    /* Recall: the terms used are remembered on the device, never the results. */
+    const raw = w.localStorage.getItem("babsinogen.searchlog");
+    ok(!!raw, "a search that was used is remembered", raw);
+    let mem = [];
+    try { mem = JSON.parse(raw || "[]"); } catch (e) { mem = null; }
+    ok(Array.isArray(mem) && mem.length > 0 && mem.length <= 6, "the memory is a short list of strings", mem);
+    ok(mem.every((x) => typeof x === "string" && x.length < 80), "the memory holds queries only, not results", mem && mem[0]);
+
+    /* A dead end shows the memory rather than an empty sheet. */
+    qBox.value = "zzzzqqq";
+    qBox.dispatchEvent(new w.Event("input", { bubbles: true }));
+    const deadGroup = d.querySelector("#jump-bank .jump-group");
+    ok(deadGroup && /Nothing matched/.test(deadGroup.textContent), "a dead end says so", deadGroup && deadGroup.textContent);
+    ok(d.querySelectorAll("#jump-bank .jump-again").length > 0, "a dead end offers the recent searches back");
+    const clear = d.querySelector("#jump-bank .jump-clear");
+    ok(!!clear, "the recent searches can be cleared from the same place");
+    if (clear) clear.click();
+    await sleep(150);
+    eq(w.localStorage.getItem("babsinogen.searchlog"), null, "clearing removes the stored search terms");
+    ok(d.getElementById("jump-status").textContent.length > 0, "the status line explains the result count");
+  }
+
   /* ---------- escaping ---------- */
   const esc = w.__esc;
   ok(typeof esc === "function", "an escaping helper is exposed");
