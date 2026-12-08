@@ -113,6 +113,37 @@ checks.push({
   extra: filled.length ? filled.length + " occurrence(s)" : undefined
 });
 
+/* The page is white, at the operator's request (3.56.0). A cream page is the
+   thing that was asked out, and three warm radial pools over a cream base are
+   how it was cream, so all of it is asserted rather than described. */
+{
+  checks.push({ ok: light.bg === "#FFFFFF", name: "light page background is white, not cream (" + light.bg + ")" });
+  checks.push({ ok: dark.bg !== "#FFFFFF", name: "dark theme keeps its own background (" + dark.bg + ")" });
+  const bodyRule = css.slice(css.indexOf("html, body {"), css.indexOf("}", css.indexOf("html, body {")));
+  checks.push({ ok: /background:\s*var\(--ink-page\)/.test(bodyRule), name: "the page paints the white token" });
+  const bodyStart = css.indexOf("  body {");
+  const bodyBlock = bodyStart < 0 ? "" : css.slice(bodyStart, css.indexOf("\n  }", bodyStart));
+  checks.push({
+    ok: !/radial-gradient/.test(bodyBlock),
+    name: "no page wash: the body carries no radial gradient",
+    extra: (bodyBlock.match(/radial-gradient[^;]*/g) || []).slice(0, 2).join(" / ") || undefined
+  });
+  /* A cream is a warm off-white: high red, lower blue, and not pure white.
+     White itself, neutral greys and the tinted label colour are not cream. */
+  const cream = Object.entries(light)
+    .filter(([, v]) => typeof v === "string" && /^#[0-9A-F]{6}$/i.test(v))
+    .filter(([, v]) => {
+      const r = parseInt(v.slice(1, 3), 16), b = parseInt(v.slice(5, 7), 16);
+      return v.toUpperCase() !== "#FFFFFF" && r > 240 && r - b >= 8;
+    })
+    .map(([k, v]) => k + ":" + v);
+  checks.push({
+    ok: cream.length === 0,
+    name: "no light palette token is still a warm cream",
+    extra: cream.join(" ") || undefined
+  });
+}
+
 const fails = checks.filter((c) => !c.ok);
 console.log(JSON.stringify({ checks: checks.length, fails: fails.map((f) => f.name + (f.extra !== undefined ? " → " + JSON.stringify(f.extra) : "")) }, null, 2));
 process.exit(fails.length ? 1 : 0);
