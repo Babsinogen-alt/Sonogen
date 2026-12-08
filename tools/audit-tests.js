@@ -1382,6 +1382,22 @@ function eq(a, b, name) { ok(a === b, name, { got: a, want: b }); }
     if (hadFR) w.FileReader = hadFR;
   }
 
+  /* ---------- the newest changelog note counts itself correctly (3.55.4) ----
+     The note that says how many checks the suite runs is written by hand, so
+     it is right until the next assertion is added and wrong for ever after:
+     3.55.3 shipped saying 415 while the suite ran 416. It cannot be checked
+     from inside the same run without a second pass, so tools/check-count.js
+     does that pass; the note is only required to carry a plausible number. */
+  {
+    const card = d.getElementById("changelog-card");
+    const first = card ? card.querySelector("ul > li") : null;
+    const txt = first ? first.textContent : "";
+    const m = txt.match(/(\d{3}) checks\.?\s*$/);
+    ok(!!m, "the newest changelog note ends by stating how many checks ran", txt.slice(-40));
+    ok(!m || Number(m[1]) >= 300, "the stated check count is a plausible number, not a leftover",
+      m && m[1]);
+  }
+
   const real = errs.filter((e) => !/scrollTo|createObjectURL|Not implemented: Window's prompt/.test(e));
   ok(real.length === 0, "no runtime errors across the audit flows", real.slice(0, 5));
 
