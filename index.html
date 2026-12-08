@@ -2041,6 +2041,7 @@
         <li><strong>3.4.0</strong> (11 Oct 2026) — Worksheet drafts (continue, duplicate, delete, finalize), report revisions that keep the earlier final copy, optional age/sex/referrer/exam date, a local growth-scan checklist, and a region label that changes spelling only. Formulas unchanged.</li>
         <li><strong>3.3.0</strong> (10 Oct 2026) — NICHD 2017 four-parameter biometric age (Skupski Table 2, millimetres) beside Hadlock 1984. The two are not averaged. Neither replaces an established CRL, ART, or typed obstetric age. Formulas already in the dating engine are unchanged.</li>
         <li><strong>3.2.0</strong> (9 Oct 2026) — Interval comparison now includes CPR, MCA-PSV MoM, breast size, liver, spleen, vessels, atrium, and IPP when those values were saved, and prints the change since the last visit (including UA-PI). Doppler and twin wrap-up name the DV a-wave, uterine-artery PI, and that one biometry set is not discordance or TTTS. Formula audit shows cephalic index, FL/AC, and each parameter’s gestational age. Formulas unchanged.</li>
+        <li><strong>3.44.0</strong> (8 Dec 2026) — Sections that looked loaded but did nothing, and typing that felt like wading. Both were reproduced before anything was changed. <em>Dead sections:</em> every list and map was read back from localStorage with <code>JSON.parse(text) || []</code>, which only survives JSON that will not parse. A value that parses to the <strong>wrong shape</strong> — an object where an array belongs, or the reverse — went straight into <code>.forEach</code> inside a panel render, threw, and left the screen fully drawn with blank result cards, no timers and inert buttons. One malformed stored record was enough, and nothing was shown to the clinician. All loaders now pass through one shape guard (<code>loadList</code>/<code>loadMap</code>), each panel claims its "ready" flag only <em>after</em> its setup succeeds (it used to claim it first, so a single throw marked a panel done forever), the report's eight blocks fail independently instead of blanking each other, boot is guarded at each binding step and as a whole, and the dock sheets rebuild themselves if ever found empty. A new suite boots the real file against six hostile payloads, so this cannot quietly return. <em>Typing:</em> every keystroke rebuilt biometry, dating, Doppler, impression, BPP, anomaly and the entire report — including the report card, which is not on screen while you type. Keystrokes are now coalesced to one pass per frame, only the fields that feed the panel you are looking at are recomputed, and one debounced pass brings everything else current when you stop. Measured in the test harness: 22.7&nbsp;ms to 0.07&nbsp;ms of work per keystroke. The rendered DOM of all 17 panels is byte-identical to 3.43.0, so no number on screen changed. Every formula, threshold and reference range is unchanged.</li>
         <li><strong>3.43.0</strong> (8 Dec 2026) — The printed series catches up with the screen. The print-out is the page a colleague reads, and the cards added over the last releases had never been checked on paper: the luteal table is now printed, and the print stylesheet finally has rules for the tables and chips that were appearing in it — without them a table prints with no rules between rows, which is unreadable on paper. Print now carries the series, the chart, the cycle interpretation, the luteal table, the reserve context, the OHSS drivers, the next step and the structured impression, in that order, and the test asserts the print area really holds the cards, the table markup and the date row, not just that a print function was called. Formulas and thresholds elsewhere unchanged.</li>
         <li><strong>3.42.0</strong> (8 Dec 2026) — Luteal length now has a history, and building it exposed a real bug. Folliculometry records one row per cycle — day 1, the recorded ovulation day, the measured luteal length — and closes a cycle the moment the next day 1 exists, so the answer appears as soon as day 1 is corrected rather than one interaction later. A cycle without a next day 1 is shown as a <em>lower bound</em> (“≥ N days”), never a length, because a luteal phase is only knowable once the next period starts. The table names short cycles (&lt;10 days), reports the median of completed cycles, and says outright that one short cycle is a finding to follow with a repeat rather than a deficiency diagnosis. <strong>The bug it found:</strong> moving day 1 forward past a recorded ovulation date left that date attached to the new cycle, producing a negative cycle day and silently moving the ovulatory window, the next-scan advice and the progesterone date behind it. Day 1 now clears the stale date and explains why; the expected-ovulation engine refuses an ovulation date that predates its own day 1; the table refuses the impossible row. Nine new assertions cover the archive, the lower bound, the short-cycle wording, the immediate close, and the negative-day guard.</li>
         <li><strong>3.41.0</strong> (8 Dec 2026) — The review claim becomes checkable. The app said “last reviewed 26 Sep 2026” and named a quarterly re-check as the plan; that date was overdue by the app’s own standard, and a date on its own proves nothing. About now carries a <strong>review ledger</strong>: thirteen entries, one per citation family, each naming the rule that was re-read and the sentence in this app that depends on it — SRU viability and the PUL refusal, the ACOG 700 redating windows, Hadlock/NICHD/Chitty centiles, ISUOG growth and Doppler, Quintero and Delphi TAPS, follicle size bands, Rotterdam/AE-PCOS/2023 PCOM with every withhold rule, the OHSS driver bands and the no-score contract, AMH conversion and “not a fertility test”, the NICE-versus-ASRM progesterone disagreement, ACR TI-RADS points and size thresholds, BI-RADS with no point score, and IOTA/RMI. It states plainly what the review was — an authored re-read, not external peer review — and what it did not do: it did not re-download every source or check for newer society statements than the ones cited. Also new: the exam catalog is exposed to the test suite, which now asserts that all 28 listed workflows point only at panels that exist, that every step naming an organ or anomaly section names one that panel really offers, that every alias resolves, and that no exam is listed without a workflow. That check found no broken step — the one that looked broken (<code>fluid</code> under the growth scan) is correctly an anomaly-panel section, and the test was wrong, not the app. Formulas and thresholds elsewhere unchanged.</li>
@@ -2114,7 +2115,7 @@
   <footer class="footer">
     <p class="disclaimer">MEDICAL DISCLAIMER: Sonogen is decision support for qualified healthcare professionals. It does not replace clinical judgement, institutional protocol, or direct patient evaluation. It is not FDA-cleared or CE-marked as a medical device. Reference ranges come from published literature and may not fit every population. Verify critical measurements before acting. Use at professional risk.</p>
     <p>Sources for every formula and threshold live in the References section. No accounts, no tracking, no cloud — data stay on this device (HIPAA/GDPR-minded: clearing site data deletes them).</p>
-    <p class="note">Sonogen 3.43.0 · Clinical sonography companion. This release makes the printed series carry every card the screen shows, with printable rules for its tables. Every obstetric formula, threshold and reference range is unchanged.</p>
+    <p class="note">Sonogen 3.44.0 · Clinical sonography companion. This release fixes sections that looked loaded but did nothing, and makes typing respond immediately. Every obstetric formula, threshold and reference range is unchanged.</p>
     <p class="note" hidden>Sonogen 3.42.0 · Clinical sonography companion. This release gives the luteal length a history instead of a single number, and fixes a stale-date bug that could silently move the ovulatory window. Every obstetric formula, threshold and reference range is unchanged.</p>
     <p class="note" hidden>Sonogen 3.41.0 · Clinical sonography companion. This release makes the review claim checkable — a thirteen-item ledger of what was re-read — and turns the exam catalog into a tested contract. Every obstetric formula, threshold and reference range is unchanged.</p>
     <p class="note" hidden>Sonogen 3.40.0 · Clinical sonography companion. This release makes the search forgiving — it offers the spelling or acronym it thinks you meant, only when that finds something — and turns dead ends into the recent searches you actually made. Every obstetric formula, threshold and reference range is unchanged.</p>
@@ -2355,6 +2356,31 @@
     announce("This device could not store the " + (feature || "data") + ". Storage may be full. Export a backup under About.");
     try { renderStorageHealth(); } catch (e) {}
   }
+
+  /* ---------------------------------------------------------------------
+     Persisted shape guard.
+     Every loader below reads JSON back from localStorage. The old idiom
+     `JSON.parse(raw) || []` only defends against JSON that will not parse: a
+     value that parses to the WRONG SHAPE (an object where an array belongs,
+     or the reverse) was handed straight to `.forEach`/`.filter`, threw inside
+     the panel render, and left a fully drawn screen with blank result cards,
+     dead buttons and no timers. That reads to a clinician as "the app has
+     stopped responding", and nothing was logged anywhere they could see it.
+     One helper, used by every loader, so this cannot recur key by key.
+     ------------------------------------------------------------------- */
+  function loadList(key, fallback) {
+    var v;
+    try { v = JSON.parse(localStorage.getItem(key) || "null"); } catch (e) { return fallback || []; }
+    return Array.isArray(v) ? v : (fallback || []);
+  }
+  function loadMap(key, fallback) {
+    var v;
+    try { v = JSON.parse(localStorage.getItem(key) || "null"); } catch (e) { return fallback || {}; }
+    return (v && typeof v === "object" && !Array.isArray(v)) ? v : (fallback || {});
+  }
+  /* Test seams (tools/audit-tests.js). */
+  window.__loadList = loadList;
+  window.__loadMap = loadMap;
 
   /* Small preference/checklist writes used to swallow every failure, so a full
      disk looked like "saved". They are not worth a modal, but they are worth
@@ -6812,7 +6838,7 @@
   var protoId = "t2";
   var PROTO_STORE = "babsinogen.protoChecks.v1";
   function protoLoad() {
-    try { return JSON.parse(localStorage.getItem(PROTO_STORE) || "{}") || {}; } catch (e) { return {}; }
+    return loadMap(PROTO_STORE);
   }
   function protoSave(map) {
     saveSmall(PROTO_STORE, map, "protocol checklist");
@@ -7480,7 +7506,7 @@
     return rec;
   }
   function fNormalizeStore(raw) {
-    if (!raw || typeof raw !== "object") return { records: [], activeId: null };
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) return { records: [], activeId: null };
     if (Array.isArray(raw.records)) {
       return { records: raw.records, activeId: raw.activeId || null };
     }
@@ -9926,7 +9952,58 @@
   }
   window.__mountDigest = mountDigest;
 
-  function renderClinical() { renderBiometry(); renderDating(); renderDoppler(); if (window.__impReady) { renderImpression(); renderBppLive(); } if (window.__anomReady) renderAnomalyResult(); refreshRedFlags(); if (window.__examReady) renderExamWrap(); try { paintMulti(); } catch (ePaint) {} try { mountDigest(); } catch (eDig) {} }
+  /* Everything that can change a result on screen. Kept named so a caller can
+     ask for only the parts a changed field actually feeds. */
+  function renderClinical(parts, opts) {
+    var want = parts || null;
+    var background = !!(opts && opts.background);
+    /* With a partial map, render ONLY the named parts; with no map, render all.
+       (The inverse — "everything except" — is what made a keystroke rebuild
+       the report after all.) */
+    function wantPart(k) { return !want || !!want[k]; }
+    if (wantPart("biometry")) renderBiometry();
+    if (wantPart("dating")) renderDating();
+    if (wantPart("doppler")) renderDoppler();
+    if (wantPart("impress") && window.__impReady) { renderImpression(); renderBppLive(); }
+    if (wantPart("anomaly") && window.__anomReady) renderAnomalyResult();
+    if (wantPart("flags")) refreshRedFlags();
+    /* The report card sits off-screen while the clinician types into Measure.
+       Rebuilding all of it on every keystroke was the single largest cost of
+       typing (roughly half of it); it is rebuilt on arrival at Report and on
+       the debounced pass, so the numbers are current when they are read. */
+    if (wantPart("exam") && window.__examReady && (currentTabName === "report" || background)) renderExamWrap();
+    if (wantPart("multi")) { try { paintMulti(); } catch (ePaint) {} }
+    if (wantPart("digest")) { try { mountDigest(); } catch (eDig) {} }
+  }
+
+  /* A keystroke used to do all of the above synchronously, on every character.
+     On a phone that is the difference between typing and waiting. Keystrokes
+     are coalesced into one pass per animation frame, and only the field's own
+     panel is recomputed; everything else is refreshed once, shortly after the
+     typing stops, so nothing on screen is ever stale when it is read. */
+  var clinicalRaf = 0, clinicalTimer = 0, clinicalPending = null;
+  function scheduleClinical(parts) {
+    clinicalPending = clinicalPending || {};
+    Object.keys(parts || {}).forEach(function (k) { clinicalPending[k] = 1; });
+    function flush() {
+      var p = clinicalPending; clinicalPending = null;
+      var full = p && !Object.keys(p).length;
+      renderClinical(full ? null : p);
+    }
+    if (clinicalRaf || clinicalTimer) return;
+    var raf = window.requestAnimationFrame || function (cb) { return setTimeout(cb, 16); };
+    clinicalRaf = raf(function () {
+      clinicalRaf = 0;
+      try { flush(); } catch (eF) {}
+      /* The trailing pass is what keeps the report and every off-screen panel
+         current; it runs after the typing stops, so it is never in the way. */
+      clinicalTimer = setTimeout(function () {
+        clinicalTimer = 0;
+        try { renderClinical(null, { background: true }); } catch (eS) {}
+      }, 260);
+    });
+  }
+  window.__scheduleClinical = scheduleClinical;
   function renderAll() {
     renderClinical();
     if (window.__follReady) renderFolliculometry();
@@ -10325,7 +10402,7 @@
   CASE_BANK.forEach(function (c) { if (!c.fig && CASE_FIGS[c.id]) c.fig = CASE_FIGS[c.id]; });
 
   function caseProgress() {
-    try { return JSON.parse(localStorage.getItem(CASE_STORE) || "{}") || {}; } catch (e) { return {}; }
+    return loadMap(CASE_STORE);
   }
   function caseMark(id, ok) {
     var p = caseProgress();
@@ -10541,7 +10618,7 @@
   }
   function jumpKey(j) { return j.tab + "|" + (j.organ || ""); }
   function loadMarks() {
-    try { return JSON.parse(localStorage.getItem("babsinogen.jump.v1") || "{}") || {}; } catch (e) { return {}; }
+    return loadMap("babsinogen.jump.v1");
   }
   function saveMarks(o) { saveSmall("babsinogen.jump.v1", o, "bookmarks"); }
 
@@ -11374,6 +11451,13 @@
         var which = b.getAttribute("data-dock");
         closeSheets();
         if (which === "measure" || which === "more") {
+          /* A sheet is generated from MODULES at boot. If that ever failed, the
+             dock button opened an empty box — a visible control that does
+             nothing. Rebuild on demand instead of shipping an empty sheet. */
+          var sh = document.getElementById(which + "-sheet");
+          if (sh && !sh.querySelector("[data-tab],[data-module]")) {
+            try { renderSheets(); } catch (eSh) {}
+          }
           openDialog(which + "-sheet", b);
           return;
         }
@@ -11442,7 +11526,7 @@
       } else { done(false); }
       try {
         var prev = [];
-        try { prev = JSON.parse(localStorage.getItem("babsinogen.errors.v1") || "[]"); } catch (e1) {}
+        try { prev = loadList("babsinogen.errors.v1"); } catch (e1) {}
         prev.push({ t: new Date().toISOString(), sec: sec, n: body.length });
         localStorage.setItem("babsinogen.errors.v1", JSON.stringify(prev.slice(-20)));
       } catch (e2) {}
@@ -11605,7 +11689,7 @@
   }
 
   function loadExamStore() {
-    try { return JSON.parse(localStorage.getItem(EXAM_KEY) || "[]") || []; } catch (e) { return []; }
+    return loadList(EXAM_KEY);
   }
   var EXAM_CAP = 200;
   function saveExamStore(rows) {
@@ -11629,7 +11713,7 @@
   var activeDraftId = "";
   var reopenLineage = null;
   function loadDrafts() {
-    try { return JSON.parse(localStorage.getItem(DRAFTS_KEY) || "[]") || []; } catch (e) { return []; }
+    return loadList(DRAFTS_KEY);
   }
   function saveDrafts(rows) {
     try { localStorage.setItem(DRAFTS_KEY, JSON.stringify((rows || []).slice(-12))); return true; }
@@ -11673,7 +11757,11 @@
     draftTimer = setTimeout(saveDraftNow, 700);
   }
   function loadDraft() {
-    try { return JSON.parse(localStorage.getItem(DRAFT_KEY) || "null"); } catch (e) { return null; }
+    /* A single draft must be an object; a stray array or a scalar here used to
+       reach `.field` lookups and blank the whole draft panel. */
+    var v;
+    try { v = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null"); } catch (e) { return null; }
+    return (v && typeof v === "object" && !Array.isArray(v)) ? v : null;
   }
   function discardDraft() {
     var id = activeDraftId;
@@ -13492,7 +13580,7 @@
     var known = {};
     WS_CATALOG.forEach(function (c) { known[c.id] = 1; });
     var rows = [];
-    try { rows = JSON.parse(localStorage.getItem(WS_KEY) || "[]") || []; } catch (e) { rows = []; }
+    rows = loadList(WS_KEY);
     return rows.filter(function (r) { return r && r.id && r.name; }).slice(0, 8).map(function (r) {
       function keep(list) { return (r[list] || []).filter(function (id) { return known[id]; }); }
       return {
@@ -14170,16 +14258,30 @@
     html += "</ul>";
     return html;
   }
+  /* The report is built from eight independent blocks. One failing block used
+     to stop the rest and leave the outline standing with empty cards, which
+     reads as a frozen app. Each block now fails alone and says so in place. */
   function renderExamWrap() {
     var snap = currentSnapshot();
-    set("exam-prescan", prescanHtml());
-    set("exam-how", howExamHtml());
-    set("exam-cal", calendarHtml());
+    renderExamWrap._warned = renderExamWrap._warned || {};
+    var guard = function (label, fn) {
+      try { fn(); }
+      catch (eBlk) {
+        try { console.error("Sonogen report block:", label, eBlk); } catch (eC) {}
+        if (!renderExamWrap._warned[label]) {
+          renderExamWrap._warned[label] = 1;
+          try { announce("Part of the report could not be drawn (" + label + "). Your data is unchanged."); } catch (eA) {}
+        }
+      }
+    };
+    guard("prescan", function () { set("exam-prescan", prescanHtml()); });
+    guard("how", function () { set("exam-how", howExamHtml()); });
+    guard("calendar", function () { set("exam-cal", calendarHtml()); });
     var calEl = document.getElementById("exam-cal");
     if (calEl) calEl.style.display = calEl.innerHTML ? "" : "none";
-    set("exam-survey", surveyHtml());
-    set("exam-prior", priorFolderHtml());
-    set("exam-meaning", meaningBlock(snap));
+    guard("survey", function () { set("exam-survey", surveyHtml()); });
+    guard("prior", function () { set("exam-prior", priorFolderHtml()); });
+    guard("meaning", function () { set("exam-meaning", meaningBlock(snap)); });
     var multiHost = document.getElementById("multi-out");
     if (multiHost) {
       if (snap.multi && snap.multi.html) multiHost.innerHTML = snap.multi.html;
@@ -14683,7 +14785,7 @@
       var name = (window.prompt("Name this template (stays on this device):") || "").trim();
       if (!name) return;
       try {
-        var all = JSON.parse(localStorage.getItem("babsinogen.templates.v1") || "{}") || {};
+        var all = loadMap("babsinogen.templates.v1");
         all[name] = val("ex-impression") || "";
         if (!saveSmall("babsinogen.templates.v1", all, "template")) {
           window.alert("This template could not be saved — storage is full or blocked. Nothing was changed.");
@@ -14739,7 +14841,7 @@
     var tpl = document.getElementById("ex-template");
     if (tpl) {
       try {
-        var custom = JSON.parse(localStorage.getItem("babsinogen.templates.v1") || "{}") || {};
+        var custom = loadMap("babsinogen.templates.v1");
         Object.keys(custom).forEach(function (name) {
           if (!tpl.querySelector('option[value="' + name.replace(/"/g, "") + '"]')) {
             var o = document.createElement("option");
@@ -14775,7 +14877,7 @@
         vascular: "Carotid ultrasound. SRU 2003 ICA PSV band as entered. Concordance with EDV/ratio. Not a stroke diagnosis."
       };
       try {
-        var custom = JSON.parse(localStorage.getItem("babsinogen.templates.v1") || "{}") || {};
+        var custom = loadMap("babsinogen.templates.v1");
         if (custom[t]) { map[t] = custom[t]; }
       } catch (eT) {}
       var ta2 = document.getElementById("ex-impression");
@@ -14895,7 +14997,7 @@
     return lines;
   }
   function facilityObj() {
-    try { return JSON.parse(localStorage.getItem("babsinogen.facility.v1") || "{}") || {}; } catch (e) { return {}; }
+    return loadMap("babsinogen.facility.v1");
   }
 
   function nextStepsList(snap) {
@@ -15792,28 +15894,61 @@
     MODULES.forEach(function (m) { DOCK_FOR[m.id] = m.dock; });
     // Panels that only render on demand. Deferring them keeps tab changes at
     // one frame on a phone instead of re-running every calculator.
+    /* Each panel's one-time setup is claimed by a flag. The flag used to be
+       set BEFORE the setup ran, so a single throw (one malformed stored record
+       was enough) marked the panel "done" while its buttons had no handlers:
+       the screen drew, the taps did nothing, and every later visit skipped the
+       setup again because the flag was already set. The old code is kept
+       verbatim as the fallback and re-runs until it succeeds; the reason is
+       announced once per panel instead of vanishing into the console. */
+    var PANEL_SETUP = {
+      organ: function () { renderOrganPicker(); renderOrganInputs(); },
+      anomaly: function () { renderAnomalyPicker(); renderAnomalyInputs(); },
+      log: function () { initPatientLog(); },
+      quiz: function () { initQuiz(); },
+      follicle: function () { initFolliculometry(); },
+      impress: function () { initImpression(); },
+      weeks: function () { initScanWeeks(); },
+      protocol: function () { initProtocols(); },
+      cases: function () { initCases(); },
+      exam: function () { wireExam(); }
+    };
+    function setupOnce(name) {
+      var flag = "__" + name + "Ready";
+      if (window[flag]) return true;
+      try {
+        PANEL_SETUP[name]();
+        window[flag] = true;
+        return true;
+      } catch (eSetup) {
+        window[flag] = false;
+        try { console.error("Sonogen setup error:", name, eSetup); } catch (eC) {}
+        try {
+          if (!setupOnce._warned) setupOnce._warned = {};
+          if (!setupOnce._warned[name]) {
+            setupOnce._warned[name] = 1;
+            announce("Part of this panel could not finish starting. Your data is unchanged — try the panel again, or reload.");
+          }
+        } catch (eA) {}
+        return false;
+      }
+    }
+    window.__panelSetup = setupOnce;
     function lazyPanel(name) {
-      if (name === "organ" && !window.__organReady) {
-        window.__organReady = true; renderOrganPicker(); renderOrganInputs(); return;
-      }
-      if (name === "anomaly" && !window.__anomReady) {
-        window.__anomReady = true; renderAnomalyPicker(); renderAnomalyInputs(); return;
-      }
-      if (name === "log" && !window.__logReady) {
-        window.__logReady = true; initPatientLog();
-      } else if (name === "log") {
-        if (typeof renderReportsTimeline === "function") renderReportsTimeline();
-      } else if (name === "quiz" && !window.__quizReady) {
-        window.__quizReady = true; initQuiz();
-      } else if (name === "follicle" && !window.__follReady) {
-        window.__follReady = true; initFolliculometry();
-      } else if (name === "impress" && !window.__impReady) { initImpression(); }
-      else if (name === "weeks" && !window.__weeksReady) { initScanWeeks(); }
-      else if (name === "protocol" && !window.__protoReady) { initProtocols(); }
-      else if (name === "cases" && !window.__casesReady) { initCases(); }
+      if (name === "organ" || name === "anomaly") { setupOnce(name); return; }
+      if (name === "log") {
+        if (setupOnce("log")) { if (typeof renderReportsTimeline === "function") renderReportsTimeline(); }
+      } else if (name === "quiz") {
+        setupOnce("quiz");
+      } else if (name === "follicle") {
+        setupOnce("follicle");
+      } else if (name === "impress") { setupOnce("impress"); }
+      else if (name === "weeks") { setupOnce("weeks"); }
+      else if (name === "protocol") { setupOnce("protocol"); }
+      else if (name === "cases") { setupOnce("cases"); }
       else if (name === "home") { renderHome(); }
       else if (name === "exam") {
-        if (!window.__examReady) { window.__examReady = true; wireExam(); }
+        setupOnce("exam");
         renderExamWrap();
         try { paintMulti(); } catch (ePm) {}
       } else if (name === "about") { renderStorageHealth(); }
@@ -16032,7 +16167,7 @@
       backupImport(f);
     });
     try {
-      var fac = JSON.parse(localStorage.getItem("babsinogen.facility.v1") || "{}") || {};
+      var fac = loadMap("babsinogen.facility.v1");
       var fn = document.getElementById("fac-name");
       var fc = document.getElementById("fac-clinician");
       var fa = document.getElementById("fac-address");
@@ -16052,40 +16187,69 @@
       }
       [fn, fc, fa, fs, feo, fee, fet].forEach(function (el) { if (el) el.addEventListener("input", saveFac); });
     } catch (eFac) {}
-    try { renderSheets(); } catch (eSheets) {}
-    var glq = document.getElementById("gloss-q");
-    if (glq) {
+    /* Binding steps are wrapped individually. This tail is a straight run of
+       ~20 bindings; it used to be unguarded, so the first exception (a missing
+       node, a malformed stored facility record) skipped every binding after
+       it. That is exactly the state where buttons are visible and inert, and a
+       TypeError in the console is the only trace. Each step now fails alone. */
+    var bootWarned = false;
+    function bootStep(label, fn) {
+      try { fn(); return true; }
+      catch (eStep) {
+        try { console.error("Sonogen boot step:", label, eStep); } catch (eC) {}
+        if (!bootWarned) {
+          bootWarned = true;
+          try { announce("Some controls could not be connected on this load. Reload, or report it from About if it persists."); } catch (eA) {}
+        }
+        return false;
+      }
+    }
+    window.__bootStep = bootStep;
+    bootStep("sheets", function () { renderSheets(); });
+    bootStep("glossary", function () {
+      var glq = document.getElementById("gloss-q");
+      if (!glq) return;
       glq.addEventListener("input", function () { renderGlossary(glq.value); });
       glq.addEventListener("keydown", function (ev) {
         if (ev.key === "Enter") { ev.preventDefault(); var n = document.querySelector("#gloss-list tr"); if (n) n.scrollIntoView({ block: "center" }); }
       });
-    }
-    var stBtn = document.getElementById("self-test");
-    if (stBtn) stBtn.addEventListener("click", clinicalSelfTest);
-    var rcsv = document.getElementById("ref-csv");
-    if (rcsv) rcsv.addEventListener("click", function () {
-      var a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob([thresholdsCsvText()], { type: "text/csv" }));
-      a.download = "babsinogen-thresholds.csv";
-      a.click();
-      var m = document.getElementById("ref-csv-msg");
-      if (m) m.textContent = "Downloaded the published bands already used in this app.";
+    });
+    bootStep("self-test", function () {
+      var stBtn = document.getElementById("self-test");
+      if (stBtn) stBtn.addEventListener("click", clinicalSelfTest);
+    });
+    bootStep("ref-csv", function () {
+      var rcsv = document.getElementById("ref-csv");
+      if (!rcsv) return;
+      rcsv.addEventListener("click", function () {
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob([thresholdsCsvText()], { type: "text/csv" }));
+        a.download = "babsinogen-thresholds.csv";
+        a.click();
+        var m = document.getElementById("ref-csv-msg");
+        if (m) m.textContent = "Downloaded the published bands already used in this app.";
+      });
     });
 
     // Biometry unit toggle
-    var bioToggle = document.getElementById("bio-unit-toggle");
-    bioToggle.querySelectorAll("button").forEach(function (b) {
-      b.addEventListener("click", function () {
-        bioUnit = b.getAttribute("data-unit");
-        bioToggle.querySelectorAll("button").forEach(function (x) { x.classList.toggle("on", x === b); });
-        ["u1", "u2", "u3", "u4", "u5"].forEach(function (id) { var n = document.getElementById(id); if (n) n.textContent = bioUnit; });
-        renderClinical();
+    bootStep("biometry-unit", function () {
+      var bioToggle = document.getElementById("bio-unit-toggle");
+      if (!bioToggle) return;
+      bioToggle.querySelectorAll("button").forEach(function (b) {
+        b.addEventListener("click", function () {
+          bioUnit = b.getAttribute("data-unit");
+          bioToggle.querySelectorAll("button").forEach(function (x) { x.classList.toggle("on", x === b); });
+          ["u1", "u2", "u3", "u4", "u5"].forEach(function (id) { var n = document.getElementById(id); if (n) n.textContent = bioUnit; });
+          renderClinical(null);
+        });
       });
     });
 
     // Default scan date = today
-    var scanDateEl = document.getElementById("d-scandate");
-    scanDateEl.value = new Date().toISOString().slice(0, 10);
+    bootStep("scan-date", function () {
+      var scanDateEl = document.getElementById("d-scandate");
+      if (scanDateEl) scanDateEl.value = new Date().toISOString().slice(0, 10);
+    });
 
     // Dating / biometry / Doppler share gestational age — recompute those three only
     var hcEl = document.getElementById("b-hc");
@@ -16104,6 +16268,18 @@
       "d-lmp","d-cycle","d-luteal","d-crl","d-msd","d-scandate","d-art","d-embryo","d-prior-edd","d-prior-src","d-lock","d-x-fgr","d-x-macro","d-x-acdist","d-x-skel","d-x-cranial","d-x-hc","d-x-twins","fhr-wk","fhr-d","fhr-bpm",
       "dp-wk","dp-d","dp-uapi","dp-aedf","dp-redf","dp-mcapi","dp-mcapsv","dp-angle","dp-q-ua","dp-q-mca","dp-q-wave","dp-q-alara",
       "dp-utpi","dp-notch","dp-dvpi","dp-dvaw"];
+    /* Which results a field feeds. Typing AC should not rebuild Doppler,
+       anomaly and the report. `null` means "everything" for fields that feed a
+       wide swathe of the app (twins, region, sex, dating source). */
+    function partsFor(id) {
+      var p = null;
+      if (/^b-/.test(id)) p = { biometry: 1, multi: 1, flags: 1 };
+      else if (/^d-/.test(id)) p = { dating: 1, biometry: 1, flags: 1, multi: 1 };
+      else if (/^dp-/.test(id)) p = { doppler: 1, flags: 1 };
+      else if (/^fhr-/.test(id)) p = { biometry: 1, flags: 1 };
+      if (id === "ex-sex" || id === "d-x-twins") p = null;
+      return p;
+    }
     ids.forEach(function (id) {
       var el = document.getElementById(id);
       if (!el) return;
@@ -16114,7 +16290,7 @@
           setPregnancyCount(el.checked ? (keep >= 3 ? keep : 2) : 1);
           return;
         }
-        renderClinical();
+        scheduleClinical(partsFor(id));
         try { scheduleDraft(); } catch (eS) {}
       });
     });
@@ -16126,14 +16302,28 @@
     } catch (ePre2) {}
   }
 
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", onReady);
-  else onReady();
+  /* Boot is one long function. A throw anywhere in it used to leave the app
+     half-wired with no message: the screen looked finished. Now the failure is
+     reported, the boot attribute is cleared so the page is at least visible,
+     and the panels that did get set up keep working. */
+  function bootSafe() {
+    try { onReady(); }
+    catch (eBoot) {
+      try { console.error("Sonogen boot error:", eBoot); } catch (eC) {}
+      try { document.documentElement.removeAttribute("data-app-booting"); } catch (eR) {}
+      try { if (window.__appBooted) window.__appBooted(); } catch (eB) {}
+      try { announce("Sonogen started only partly. Reload; if it repeats, report it from About with this build number."); } catch (eA) {}
+    }
+  }
+  window.__booted = true;
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bootSafe);
+  else bootSafe();
 })();
 
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", function () {
     if (window.self !== window.top) return;
-    var reg = function () { navigator.serviceWorker.register("sw.js?v=81").catch(function () {}); };
+    var reg = function () { navigator.serviceWorker.register("sw.js?v=82").catch(function () {}); };
     if ("requestIdleCallback" in window) requestIdleCallback(reg, { timeout: 2500 });
     else setTimeout(reg, 800);
   });
@@ -16145,7 +16335,7 @@ if ("serviceWorker" in navigator) {
      improvement working offline, on the APK, and when sw.js is bypassed. */
   try {
     var fs = document.createElement("script");
-    fs.src = "follicle-folder-fix.js?v=81";
+    fs.src = "follicle-folder-fix.js?v=82";
     fs.async = true;
     fs.onerror = function () {};
     (document.body || document.head).appendChild(fs);

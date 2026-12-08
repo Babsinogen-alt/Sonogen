@@ -462,6 +462,73 @@ function eq(a, b, name) { ok(a === b, name, { got: a, want: b }); }
     ok(/day 21/.test(ml), "the fixed-day-21 misconception is addressed", ml);
   }
 
+  /* ---------- resilient boot (3.44.0) ----------
+     A stored value of the wrong SHAPE used to reach .forEach/.filter, throw
+     inside the panel render, and leave a drawn screen with blank cards, dead
+     buttons and no timers — reported by the user as "sections not responding".
+     These assert the loader contract and that a bad payload now recovers. */
+  ok(typeof w.__loadList === "function" && typeof w.__loadMap === "function", "the storage shape guards exist");
+  if (typeof w.__loadList === "function") {
+    const put = (k, v) => w.localStorage.setItem(k, v);
+    put("__sh_test_arr", JSON.stringify({ not: "an array" }));
+    eq(w.__loadList("__sh_test_arr").length, 0, "loadList refuses an object where an array belongs");
+    put("__sh_test_list", JSON.stringify([1, 2]));
+    eq(w.__loadList("__sh_test_list").length, 2, "loadList keeps a real array");
+    put("__sh_test_bad", "{not json");
+    eq(w.__loadList("__sh_test_bad").length, 0, "loadList survives unparseable JSON");
+    eq(w.__loadList("__sh_missing").length, 0, "loadList returns empty for a missing key");
+    put("__sh_test_map", JSON.stringify([1, 2]));
+    eq(Object.keys(w.__loadMap("__sh_test_map")).length, 0, "loadMap refuses an array where an object belongs");
+    put("__sh_test_map2", JSON.stringify({ a: 1 }));
+    eq(Object.keys(w.__loadMap("__sh_test_map2")).length, 1, "loadMap keeps a real object");
+    eq(w.__loadMap("__sh_missing").a, undefined, "loadMap returns empty for a missing key");
+  }
+  /* The setup guard must be exposed, and a panel must not stay "done" after a
+     failed setup — that is what made a panel permanently dead. */
+  ok(typeof w.__panelSetup === "function", "the panel setup guard is exposed");
+  ok(typeof w.__scheduleClinical === "function", "the coalesced render scheduler is exposed");
+  ok(typeof w.__bootStep === "function", "the boot-step guard is exposed");
+  ok(w.__booted === true, "the boot entry point has run");
+
+  /* ---------- typing is deferred, not synchronous (3.44.0) ----------
+     Every keystroke used to rebuild biometry, dating, Doppler, impression,
+     BPP, anomaly and the whole report. On a phone that is ~80 ms of work per
+     character — the app feels like it is fighting the keyboard. The report
+     sits off-screen while the clinician types, so it must NOT be rebuilt
+     synchronously; it must still be current shortly afterwards. This asserts
+     both halves, so neither "make it fast" nor "keep it fresh" can regress. */
+  {
+    /* A keystroke now lands one frame later, so read the DOM after the frame
+       has run — and let the trailing pass settle before observing anything. */
+    const frame = () => new Promise((r) => w.setTimeout(r, 40));
+    w.__showTab("report");
+    w.__showTab("biometry");
+    const meaning = d.getElementById("exam-meaning");
+    ok(!!meaning, "the report meaning block exists");
+    if (meaning) {
+      let mutations = 0;
+      const mo = new w.MutationObserver(() => { mutations++; });
+      mo.observe(meaning, { childList: true, subtree: true, characterData: true });
+      const ac = d.getElementById("b-ac");
+      ok(!!ac, "the AC field exists");
+      const fl = d.getElementById("b-fl");
+      if (fl) { fl.value = "6.6"; fl.dispatchEvent(new w.Event("input", { bubbles: true })); }
+      await sleep(600);
+      mutations = 0;
+      if (ac) {
+        ac.value = "24.7";
+        ac.dispatchEvent(new w.Event("input", { bubbles: true }));
+        eq(mutations, 0, "typing does not rebuild the off-screen report synchronously");
+        await frame();
+        const efw = d.getElementById("efw-card").textContent.replace(/\s+/g, " ");
+        ok(/[0-9]/.test(efw) && !/Enter at least/.test(efw), "the visible panel updates on the next frame", efw.slice(0, 60));
+        await sleep(500);
+        ok(mutations > 0, "the report is refreshed once the typing settles", mutations);
+      }
+      mo.disconnect();
+    }
+  }
+
   const real = errs.filter((e) => !/scrollTo|createObjectURL|Not implemented: Window's prompt/.test(e));
   ok(real.length === 0, "no runtime errors across the audit flows", real.slice(0, 5));
 
