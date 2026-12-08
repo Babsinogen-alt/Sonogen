@@ -31,6 +31,14 @@ This repository is a **static GitHub Pages app** (`index.html` plus icons). Open
 
 Teaching series are on the Folliculometry tab: **Load ovulatory example** and **Load irregular / inconclusive**.
 
+## What changed in 3.41.0 (the review claim becomes checkable, and the exam catalog becomes a test)
+
+- **A review ledger on About.** The app claimed "last reviewed 26 Sep 2026" with a quarterly re-check as the plan; that date was stale, and a date alone proves nothing. Thirteen numbered entries now name the rule re-read and the sentence that depends on it: SRU viability + the PUL refusal, ACOG 700 windows, Hadlock/NICHD/Chitty centiles, ISUOG growth and Doppler, Quintero + Delphi TAPS, follicle size bands, Rotterdam/AE-PCOS/2023 PCOM with every withhold rule, the OHSS bands + no-score contract, AMH conversion, the **NICE versus ASRM** progesterone disagreement, ACR TI-RADS, BI-RADS with no point score, IOTA/RMI.
+- It says plainly what the review **is** (an authored re-read) and what it is **not** (external peer review, and it did not re-download every source or check for newer society statements).
+- **The exam catalog is now a tested contract** (`window.__examCatalog`): all **28** workflows must point only at panels that exist, every organ/anomaly step must name a section its own panel really offers, aliases must resolve, and no exam may be listed without a workflow.
+- That test **found no broken step**. The one that looked broken — `fluid` under the growth scan — is correctly an anomaly-panel section; the test was wrong, not the app, and it was rewritten to check each panel against its own picker.
+- Tests: `audit-tests.js` **136 → 144**.
+
 ## What changed in 3.40.0 (two duplicate helpers removed, and a flaky baseline fixed)
 
 Prompted by rating the codebase rather than assuming it was clean.
