@@ -1550,6 +1550,7 @@
         <div id="f-workspace" style="display:none">
         <div class="card">
           <div class="card-title">Cycle Context</div>
+          <p class="note" id="f-cycle-len-note" style="margin-top:0;">Accepted here: a cycle of 21–90 days and a luteal phase of 10–16 days, and at least 6 days before ovulation. If the two numbers cannot both be true — 21 days with a 16-day luteal phase leaves only 5 days — no ovulation day or progesterone date is predicted, and the panel says why rather than choosing one of them.</p>
           <p class="subhead">Interpretation is trend-based and cycle-aware. Cycle length is not assumed to be 28 days. Expected ovulation is modelled as cycle length minus luteal length (default 14 days, typical range 12–16), or as trigger date + ~36–40 hours when a trigger is recorded.</p>
           <div class="field">
             <label>Cycle type</label>
@@ -1565,10 +1566,10 @@
           </div>
           <div class="grid2">
             <div class="field"><label>Cycle day 1 / LMP</label><div class="row"><input id="f-cd1" type="date"></div></div>
-            <div class="field"><label>Typical cycle length</label><div class="row"><input id="f-cycle-len" type="number" inputMode="numeric" min="21" max="90" placeholder="28"><span class="suffix">days</span></div></div>
+            <div class="field"><label>Typical cycle length</label><div class="row"><input id="f-cycle-len" type="number" inputMode="numeric" min="21" max="90" placeholder="28" aria-describedby="f-cycle-len-note"><span class="suffix">days</span></div></div>
           </div>
           <div class="grid2">
-            <div class="field"><label>Assumed luteal length</label><div class="row"><input id="f-luteal" type="number" inputMode="numeric" min="10" max="16" placeholder="14"><span class="suffix">days</span></div></div>
+            <div class="field"><label>Assumed luteal length</label><div class="row"><input id="f-luteal" type="number" inputMode="numeric" min="10" max="16" placeholder="14" aria-describedby="f-cycle-len-note"><span class="suffix">days</span></div></div>
             <div class="field"><label>Trigger date (if used)</label><div class="row"><input id="f-trigger-date" type="date"></div></div>
             <div class="field"><label>Ovulation date (if known)</label><div class="row"><input id="f-ov-date" type="date"></div></div>
           </div>
@@ -2061,6 +2062,7 @@
         <li><strong>3.4.0</strong> (11 Oct 2026) — Worksheet drafts (continue, duplicate, delete, finalize), report revisions that keep the earlier final copy, optional age/sex/referrer/exam date, a local growth-scan checklist, and a region label that changes spelling only. Formulas unchanged.</li>
         <li><strong>3.3.0</strong> (10 Oct 2026) — NICHD 2017 four-parameter biometric age (Skupski Table 2, millimetres) beside Hadlock 1984. The two are not averaged. Neither replaces an established CRL, ART, or typed obstetric age. Formulas already in the dating engine are unchanged.</li>
         <li><strong>3.2.0</strong> (9 Oct 2026) — Interval comparison now includes CPR, MCA-PSV MoM, breast size, liver, spleen, vessels, atrium, and IPP when those values were saved, and prints the change since the last visit (including UA-PI). Doppler and twin wrap-up name the DV a-wave, uterine-artery PI, and that one biometry set is not discordance or TTTS. Formula audit shows cephalic index, FL/AC, and each parameter’s gestational age. Formulas unchanged.</li>
+        <li><strong>3.50.0</strong> (8 Dec 2026) — A number the app should never have produced. <em>The defect:</em> expected ovulation is modelled as cycle length minus luteal length, and the two inputs were clamped independently to 21–90 and 10–16 days. Clamping each field on its own manufactures cycles that cannot exist: 21 days with a 16-day luteal phase returned &ldquo;ovulation on day 5&rdquo;, a five-day follicular phase, and a typed cycle length of 7 or 14 was silently promoted to 21 and answered anyway. Because the mid-luteal progesterone window is derived from that day, the error did not stay in a label — it moved the date on which the app told a clinician to sample. <em>The fix:</em> the cycle is now checked for internal consistency first. The admitted ranges are unchanged (21–90 days, 10–16 days, and at least 6 days before ovulation), but a combination that cannot be true returns <em>no</em> ovulation day rather than a wrong one, and the panel, the trend narrative, the copied series text and the progesterone card all say which two numbers conflict and which field to correct. A recorded ovulation date and a documented trigger still outrank the calendar, so a measured window is never suppressed by an inconsistent cycle length. <em>Evidence:</em> twenty new assertions in the folliculometry suite cover every refusal, both outranking sources, the four boundary cases that must still be accepted, and the two things that must not happen — the day-5 window and the invented sample date — checked through the rendered panel, not just the engine. 309 checks. Every formula, threshold and reference range is unchanged.</li>
         <li><strong>3.49.0</strong> (8 Dec 2026) — The bug from 3.45.0, fixed at the root instead of guarded. <em>What actually happened:</em> Measure and More were dead on arrival because both dialogs were nested <strong>inside</strong> the container the app dims. Making the page behind a dialog unreachable marked every element outside the dialog inert, and the dialog is mounted inside <code>#app</code>, so <code>#app</code> was marked too. 3.46.0 added a guard that refuses to inert an ancestor; that guard is still in place and still needed, but a guard is a promise about every future edit. The nesting was the trap. Both dialogs now live at document level, beside <code>#app</code>, so the shape that caused the failure cannot recur. <em>Evidence:</em> the audit suite now asserts the nesting (the dialogs are not inside <code>#app</code>, they are mounted on the body, they declare themselves modal), that opening one leaves it out of the inert set while the content behind it is inert, and that closing restores that content — 217 checks. The real-browser suite still taps all 14 sheet items with a real mouse and reports 71 checks with no page errors. Every formula, threshold and reference range is unchanged.</li>
         <li><strong>3.48.0</strong> (8 Dec 2026) — Same app, a third less to download before it answers. <em>Cold start:</em> the quiz (320 questions), the case bank (45 cases with their figures) and the glossary (161 abbreviations) were JavaScript literals inside <code>index.html</code>, so every launch parsed ~165&nbsp;KB of teaching content — about a third of the gzipped script — for three screens most visits never open. They now live in <code>data/banks.v1.json</code> (56&nbsp;KB gzipped) and are fetched after the first useful paint, then cached by the service worker like the app itself. The script that must be parsed before anything can be tapped drops from 366&nbsp;KB to 314&nbsp;KB gzipped. Nothing was cut: the self-test still counts 320 questions across 8 topics, 45 cases and 161 terms, and a new <code>npm run check</code> step asserts those counts so a future edit cannot quietly shrink the bank. <em>Honest loading:</em> a search typed in the first second — before the banks arrive — used to be able to answer &ldquo;no match&rdquo; for an acronym that does exist. It now says it is still searching the banks and re-runs the same query when they land. A failed fetch says so in plain words instead of showing an empty quiz. <em>Answer key:</em> 277 of 320 questions answered &ldquo;B&rdquo;, so the quiz could be beaten without reading it. The correct option keeps its wording and its explanation and moves to a balanced 80&ndash;80&ndash;80&ndash;80 spread across the four positions. <em>Evidence:</em> the browser suite now serves the app over HTTP rather than <code>file://</code> — the way it is actually used — and adds checks that the banks arrive, that the glossary fills, and that search reaches them (71 checks). A new <code>tools/banks-boot.js</code> holds the fetch open deliberately and asserts the app is usable without it (23 checks). Every formula, threshold and reference range is unchanged.</li>
         <li><strong>3.47.0</strong> (8 Dec 2026) — The gaps between "correct" and "trustworthy". Three things were audited rather than assumed, and all three were short. <em>Contrast:</em> in the light theme every piece of accented text — the dock labels, the 11&nbsp;px chips, the search-result tags, and the <strong>decision-support disclaimer itself</strong> — was drawn in the brand red, which measures 3.68:1 on the page and 4.10:1 on a card. WCAG AA needs 4.5:1 at those sizes. The dark theme was always fine, which is why nobody saw it. Small text now uses a darker accent and a darker amber (5.05:1 and 5.08:1 on the page), filled buttons use a fill that carries its white label at 4.87:1, and the brand colour is kept for borders, marks and large display numerals where 3:1 is the requirement. A new <code>tools/contrast.js</code> parses both palettes out of this file, applies the real thresholds to every text-on-background pairing <em>including tinted badge and active-item backgrounds</em>, fails against the previous build and passes 42 checks now. <em>Orientation:</em> there was no front door. Home now carries a collapsed <strong>Start here</strong> that states the three-menu model, a safe order of work, and — the part that matters before trusting a number — what the app refuses to do: no invented scores, no silent corrections, no transmission, no proof of ovulation. <em>Restore:</em> importing a backup wrote over every stored key with no confirmation and never said what it replaced, which is the quiet way to lose a clinic’s newer records to an older file. Import now refuses while the device holds data unless “Replace what is on this device” is ticked, reports exactly how many items and reports it wrote, and distinguishes a full disk from a bad file. Every formula, threshold and reference range is unchanged.</li>
@@ -2140,7 +2142,7 @@
   <footer class="footer">
     <p class="disclaimer">MEDICAL DISCLAIMER: Sonogen is decision support for qualified healthcare professionals. It does not replace clinical judgement, institutional protocol, or direct patient evaluation. It is not FDA-cleared or CE-marked as a medical device. Reference ranges come from published literature and may not fit every population. Verify critical measurements before acting. Use at professional risk.</p>
     <p>Sources for every formula and threshold live in the References section. No accounts, no tracking, no cloud — data stay on this device (HIPAA/GDPR-minded: clearing site data deletes them).</p>
-    <p class="note">Sonogen 3.49.0 · Clinical sonography companion. This release closes the structural cause of the 3.45.0 &ldquo;menus do not respond&rdquo; bug rather than guarding against it: the Measure and More dialogs are no longer nested inside the container they dim. Every obstetric formula, threshold and reference range is unchanged.</p>
+    <p class="note">Sonogen 3.50.0 · Clinical sonography companion. This release removes a wrong number: a cycle whose two entered lengths could not both be true (for example 21 days with a 16-day luteal phase, which left a five-day follicular phase) used to be answered with a confident &ldquo;ovulation on day 5&rdquo; and a progesterone sampling date derived from it. The app now refuses the prediction, names the two numbers that conflict, and derives no date — while still honouring a recorded ovulation date or a trigger, which outrank the calendar. Every obstetric formula, threshold and reference range is unchanged.</p>
     <p class="note" hidden>Sonogen 3.42.0 · Clinical sonography companion. This release gives the luteal length a history instead of a single number, and fixes a stale-date bug that could silently move the ovulatory window. Every obstetric formula, threshold and reference range is unchanged.</p>
     <p class="note" hidden>Sonogen 3.41.0 · Clinical sonography companion. This release makes the review claim checkable — a thirteen-item ledger of what was re-read — and turns the exam catalog into a tested contract. Every obstetric formula, threshold and reference range is unchanged.</p>
     <p class="note" hidden>Sonogen 3.40.0 · Clinical sonography companion. This release makes the search forgiving — it offers the spelling or acronym it thinks you meant, only when that finds something — and turns dead ends into the recent searches you actually made. Every obstetric formula, threshold and reference range is unchanged.</p>
@@ -2181,7 +2183,7 @@
   /* If the device report says the script did not run, this line is what makes
      that provable: it is reached once the whole 1.1 MB body has parsed. */
   window.__sonogenScriptRan = true;
-  window.__BUILD = "3.49.0";
+  window.__BUILD = "3.50.0";
   /* "Icons not responding" is, mechanically, "this control has no listener".
      Record which nodes ever received one, so the device report can say how
      many controls were actually connected on the machine that is failing
@@ -7913,12 +7915,34 @@
     var n = fDaysBetween(cd1, scanDate);
     return n == null ? null : n + 1;
   }
+  /* Calendar ovulation day = cycle length - luteal length.
+     The old version clamped the two inputs independently, which produced
+     internally impossible cycles: 21 days with a 16-day luteal phase gave
+     "ovulation on day 5", i.e. a 5-day follicular phase, and a typed cycle
+     length of 7 or 14 was silently promoted to 21. A confident day number
+     for a cycle the app itself calls impossible is worse than no number, so
+     consistency is now checked first and an inconsistent cycle returns null.
+     Callers already treat null as "no window" — that is the honest answer. */
+  var F_MIN_CYCLE = 21, F_MAX_CYCLE = 90;
+  var F_MIN_LUTEAL = 10, F_MAX_LUTEAL = 16;
+  /* A follicular phase shorter than this is not described anywhere in the
+     literature the rest of the app cites. 21 - 16 = 5 is the boundary case. */
+  var F_MIN_FOLLICULAR = 6;
+  function fCycleModel(cycleLen, luteal) {
+    var clRaw = num(cycleLen);
+    var luRaw = num(luteal);
+    var cl = clRaw == null ? 28 : clRaw;
+    var lu = luRaw == null ? 14 : luRaw;
+    var problem = null;
+    if (cl < F_MIN_CYCLE) problem = "A cycle length of " + cl + " days is below the " + F_MIN_CYCLE + "-day minimum used here.";
+    else if (cl > F_MAX_CYCLE) problem = "A cycle length of " + cl + " days is above the " + F_MAX_CYCLE + "-day maximum used here.";
+    else if (lu < F_MIN_LUTEAL || lu > F_MAX_LUTEAL) problem = "A luteal length of " + lu + " days is outside the " + F_MIN_LUTEAL + "–" + F_MAX_LUTEAL + "-day range used here.";
+    else if (cl - lu < F_MIN_FOLLICULAR) problem = "A " + lu + "-day luteal phase leaves only " + (cl - lu) + " days before ovulation in a " + cl + "-day cycle, which is shorter than the " + F_MIN_FOLLICULAR + "-day minimum used here.";
+    if (problem) return { day: null, cycleLen: cl, luteal: lu, problem: problem };
+    return { day: cl - lu, cycleLen: cl, luteal: lu, problem: null };
+  }
   function fExpectedOvDay(cycleLen, luteal) {
-    var cl = num(cycleLen) || 28;
-    var lu = num(luteal) || 14;
-    cl = clamp(cl, 21, 90);
-    lu = clamp(lu, 10, 16);
-    return cl - lu;
+    return fCycleModel(cycleLen, luteal).day;
   }
   /* Where the ovulatory window is expected, in priority order:
      1. a recorded ovulation date — measured, not assumed (the mean error of
@@ -7945,7 +7969,12 @@
         return { day: tcd + add, source: "trigger", triggerDay: tcd, label: "trigger day " + tcd + " + ~36–40 h" };
       }
     }
-    return { day: fExpectedOvDay(cycle.cycleLen, cycle.luteal), source: "cycle", label: "cycle length − luteal length" };
+    var cm = fCycleModel(cycle.cycleLen, cycle.luteal);
+    if (cm.day == null) {
+      return { day: null, source: "inconsistent", problem: cm.problem,
+        label: "no window: " + cm.problem };
+    }
+    return { day: cm.day, source: "cycle", cycleLen: cm.cycleLen, luteal: cm.luteal, label: "cycle length − luteal length" };
   }
   /* A cycle day is useless on a report unless it is also a date. Triggers and
      scans are stored as real dates, so the reader can see the clock-time
@@ -8157,7 +8186,7 @@
     var cd = scan.cycleDay;
     var type = cycle.type || "natural";
     var eo = fExpectedOv(cycle);
-    var exp = eo.day != null ? eo.day : fExpectedOvDay(cycle.cycleLen, cycle.luteal);
+    var exp = eo.day;
     var size = fClassifySize(mean, type);
 
     if (ov.score >= 3 && ov.strong) return { code: "consistent_ovulation", label: "Consistent with ovulation", cls: "ok" };
@@ -8533,7 +8562,13 @@
     }
     var eo = fExpectedOv(cycle);
     var assumed = eo.source === "cycle";
-    if (assumed) timing += " That window assumes a " + clamp(num(cycle.luteal) || 14, 10, 16) + "-day luteal phase — record the ovulation date if you know it, and the window moves with it.";
+    if (assumed) timing += " That window assumes a " + fCycleModel(cycle.cycleLen, cycle.luteal).luteal + "-day luteal phase — record the ovulation date if you know it, and the window moves with it.";
+    else if (eo.source === "inconsistent") {
+      /* Never leave the timing question unanswered: a missing sentence reads
+         as "timing was fine". */
+      timing += " No sampling date is given for this cycle: " + eo.problem +
+        " Record an ovulation date, or correct the cycle length or luteal length, and the window appears.";
+    }
     return {
       value: raw, unit: unit, nmol: Math.round(nmol * 10) / 10, ng: Math.round(ng * 100) / 100,
       band: band, cls: cls, text: text + timing, window: ml ? ml.iso : null, windowDay: ml ? ml.day : null
@@ -8553,9 +8588,12 @@
     var p = fProgAssess(cycle);
     if (!p) {
       var ml = fMidLuteal(cycle);
-      host.textContent = "Optional. NICE: sample about 7 days before the expected period" +
-        (ml ? " (around " + formatDate(parseLocalDate(ml.iso)) + " for this cycle)" : "") +
-        ", not on a fixed day 21. Enter >30 nmol/L or >3 ng/mL and the interpretation is written for you.";
+      var eoN = fExpectedOv(cycle);
+      host.textContent = eoN.day == null && eoN.source === "inconsistent"
+        ? "No sampling date can be given: " + eoN.problem + " NICE times the test about 7 days before the expected period, not on a fixed day 21, and this app will not guess a date from a cycle that cannot be consistent."
+        : "Optional. NICE: sample about 7 days before the expected period" +
+          (ml ? " (around " + formatDate(parseLocalDate(ml.iso)) + " for this cycle)" : "") +
+          ", not on a fixed day 21. Enter >30 nmol/L or >3 ng/mL and the interpretation is written for you.";
       return;
     }
     host.textContent = p.value + " " + (p.unit === "ng" ? "ng/mL" : "nmol/L") + " — " + p.band + ". " + p.text +
@@ -8694,8 +8732,14 @@
         (lf.since != null ? lf.since + " days have elapsed since then. " : "") +
         (lf.since != null && lf.since < 10 ? "Under 10 days is a short luteal phase. " : lf.since != null ? "11–16 days is the usual range. " : "") +
         "The assumed " + lf.assumed + "-day luteal length and the calendar window are not used while a recorded date exists.");
+    } else if (eo.day == null) {
+      /* The cycle as entered cannot have an ovulation day. Saying so, and
+         saying which field to check, is the only useful output — inventing a
+         day from inconsistent inputs is how a wrong date reaches a report. */
+      parts.push("No ovulatory window is predicted for this cycle. " + (eo.problem || "The cycle length and luteal length are inconsistent.") +
+        " No calendar date is derived from them, so a progesterone sample date cannot be given either. Check the two cycle fields, or record an ovulation date.");
     } else {
-      parts.push("For a " + (num(cycle.cycleLen) || 28) + "-day cycle with a " + (num(cycle.luteal) || 14) + "-day luteal assumption, ovulation is expected around day " + eo.day +
+      parts.push("For a " + eo.cycleLen + "-day cycle with a " + eo.luteal + "-day luteal assumption, ovulation is expected around day " + eo.day +
         (eo.source === "trigger" ? " (from the recorded trigger date plus about 36–40 hours)" : "") + " — a window, not a fixed 14-day follicular phase.");
     }
     if (ov.score >= 2) parts.push("The latest interval shows " + ov.score + " ovulation-related sign" + (ov.score === 1 ? "" : "s") + ".");
@@ -9089,7 +9133,9 @@
          is offered as "days since ovulation" until then, never as a fact. */
       if (elapsed != null) measured = { ovDay: ovDay, since: elapsed };
     }
-    var assumed = clamp(num(cycle.luteal) || 14, 10, 16);
+    /* One clamp, in fCycleModel. Two places clamping the same input is how the
+       narrative and the window drift apart. */
+    var assumed = fCycleModel(cycle.cycleLen, cycle.luteal).luteal;
     return { ovDay: ovDay, ovDate: ov || "", since: measured ? measured.since : null, assumed: assumed, source: ovDay != null ? "observed" : "assumed" };
   }
   function fPaintLutealNote() {
@@ -9240,7 +9286,7 @@
     var cycle = rec.cycle || {};
     var scans = fSortedScans(rec.scans);
     var eo = fExpectedOv(cycle);
-    var exp = eo.day != null ? eo.day : fExpectedOvDay(cycle.cycleLen, cycle.luteal);
+    var exp = eo.day;
 
     var seriesHtml = '<div class="twin-head"><div class="card-title" style="margin-bottom:0;">Serial scans — ' + fEsc(fPatientLabel(rec)) + ' <span class="chip">' + scans.length + '</span></div>' +
       '<div class="f-actions"><button type="button" class="f-chip" id="f-print-series">Print series</button><button type="button" class="f-chip" id="f-copy-series">Copy summary</button></div></div>';
@@ -9261,7 +9307,9 @@
         strip += '<div><span>Largest diameter</span><strong>' + maxNow.toFixed(1) + ' <em>mm</em></strong></div>';
       }
       strip += '<div><span>Cycle day</span><strong>' + (dayNow != null ? dayNow : "—") + '</strong></div>';
-      strip += '<div><span>Expected ovulation</span><strong>day ' + exp + (eo.source === "trigger" ? " <em>trigger</em>" : "") + '</strong></div>';
+      strip += '<div><span>Expected ovulation</span><strong>' +
+        (exp == null ? '<em>not predicted</em>' : "day " + exp + (eo.source === "trigger" ? " <em>trigger</em>" : "")) +
+        '</strong></div>';
       // Growth belongs to the ascending follicular limb: measure from the first
       // dated leading follicle to the peak, not into a post-ovulation collapse.
       var peak = null;
@@ -9846,7 +9894,9 @@
       lines.push("Cycle: " + (cycle.type || "natural") + ", day 1 " + formatDate(parseLocalDate(cycle.cd1)) + ", " + (cycle.cycleLen || 28) + "-day cycle, " +
         (eo.source === "observed"
           ? "ovulation recorded on day " + eo.day + " (luteal length measured" + (lfT.since != null ? ", " + lfT.since + " days so far" : "") + ")"
-          : "expected ovulation around day " + eo.day + (eo.source === "trigger" ? " (from trigger)" : " (cycle length − luteal length)")) + ".");
+          : eo.day == null
+            ? "no ovulatory window predicted — " + (eo.problem || "cycle fields are inconsistent")
+            : "expected ovulation around day " + eo.day + (eo.source === "trigger" ? " (from trigger)" : " (cycle length − luteal length)")) + ".");
     }
     if (!scans.length) { lines.push("No scans recorded."); return lines.join("\n"); }
     scans.forEach(function (s, i) {
@@ -16417,7 +16467,7 @@
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", function () {
     if (window.self !== window.top) return;
-    var reg = function () { navigator.serviceWorker.register("sw.js?v=87").catch(function () {}); };
+    var reg = function () { navigator.serviceWorker.register("sw.js?v=88").catch(function () {}); };
     if ("requestIdleCallback" in window) requestIdleCallback(reg, { timeout: 2500 });
     else setTimeout(reg, 800);
   });
@@ -16429,7 +16479,7 @@ if ("serviceWorker" in navigator) {
      improvement working offline, on the APK, and when sw.js is bypassed. */
   try {
     var fs = document.createElement("script");
-    fs.src = "follicle-folder-fix.js?v=87";
+    fs.src = "follicle-folder-fix.js?v=88";
     fs.async = true;
     fs.onerror = function () {};
     (document.body || document.head).appendChild(fs);

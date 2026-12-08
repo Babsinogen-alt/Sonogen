@@ -61,8 +61,55 @@ function near(a, b, tol, name) { ok(a != null && Math.abs(a - b) <= tol, name, {
   eq(F.expectedOvDay(28, 14), 14, "28-day / 14-day luteal → day 14");
   eq(F.expectedOvDay(35, 14), 21, "35-day cycle → day 21");
   eq(F.expectedOvDay("", ""), 14, "defaults are 28 / 14");
-  eq(F.expectedOvDay(200, 14), 76, "cycle length is clamped to 90 days");
-  eq(F.expectedOvDay(21, 3), 11, "luteal is clamped to 10 days");
+  eq(F.expectedOvDay(60, 14), 46, "long but consistent cycles still get a window");
+
+  /* ---------- an inconsistent cycle gets no window, not a wrong one (3.50.0) ---------- */
+  /* These inputs used to be clamped field by field, which manufactured
+     ovulation days for cycles that cannot exist: 21 days with a 16-day
+     luteal phase gave "day 5" — a 5-day follicular phase — and a typed
+     7- or 14-day cycle was silently promoted to 21 and answered anyway. */
+  eq(F.expectedOvDay(21, 16), null, "a 5-day follicular phase is refused, not called day 5");
+  eq(F.expectedOvDay(7, 14), null, "a 7-day cycle gets no ovulation day");
+  eq(F.expectedOvDay(14, 14), null, "a 14-day cycle gets no ovulation day");
+  eq(F.expectedOvDay(200, 14), null, "an impossible cycle length is refused, not clamped into a number");
+  eq(F.expectedOvDay(28, 20), null, "a luteal phase longer than 16 days is refused");
+  eq(F.expectedOvDay(28, 8), null, "a luteal phase shorter than 10 days is refused");
+  eq(F.expectedOvDay(0, 0), null, "a zero cycle is refused");
+  eq(F.expectedOvDay(-5, 14), null, "a negative cycle is refused");
+
+  /* The refusal has to carry a reason the panel can print, and it must name
+     which field is wrong. */
+  const badCycle = F.expectedOv({ type: "natural", cd1: "2026-01-01", cycleLen: "21", luteal: "16" });
+  eq(badCycle.day, null, "an inconsistent cycle yields no day through fExpectedOv");
+  eq(badCycle.source, "inconsistent", "an inconsistent cycle is labelled as such");
+  ok(/before ovulation/i.test(badCycle.problem || ""), "the reason names the follicular phase in words a reader knows", badCycle.problem);
+  ok(/21/.test(badCycle.problem || "") && /16/.test(badCycle.problem || ""),
+    "the reason names both numbers the user typed", badCycle.problem);
+
+  /* A recorded ovulation date outranks the calendar, so an inconsistent
+     cycle length must not suppress a window that was actually measured. */
+  const observed = F.expectedOv({ type: "natural", cd1: "2026-01-01", cycleLen: "21", luteal: "16", ovDate: "2026-01-15" });
+  eq(observed.day, 15, "a recorded ovulation date still wins over an inconsistent cycle length");
+  eq(observed.source, "observed", "the measured window is labelled observed");
+
+  /* A trigger also outranks it. */
+  const trigBad = F.expectedOv({ type: "iui", cd1: "2026-01-01", cycleLen: "14", luteal: "14", triggerDate: "2026-01-12", triggerType: "hcg" });
+  eq(trigBad.day, 14, "a recorded trigger still wins over an inconsistent cycle length");
+  eq(trigBad.source, "trigger", "the trigger window is labelled trigger");
+
+  /* Mid-luteal timing must refuse too — a progesterone sample date derived
+     from an impossible cycle is the clinically dangerous part. */
+  eq(F.midLuteal({ cd1: "2026-01-01", cycleLen: "21", luteal: "16" }), null,
+    "no mid-luteal sample date is invented for an inconsistent cycle");
+  eq(F.midLuteal({ cd1: "2026-01-01", cycleLen: "28", luteal: "14" }).day, 21,
+    "a consistent cycle still gets its day-21 sample date");
+
+  /* The admitted range itself must be unchanged: 21–90 cycle, 10–16 luteal. */
+  eq(F.expectedOvDay(21, 14), 7, "the 21-day boundary is still accepted");
+  eq(F.expectedOvDay(90, 14), 76, "the 90-day boundary is still accepted");
+  eq(F.expectedOvDay(28, 10), 18, "a 10-day luteal phase is still accepted");
+  eq(F.expectedOvDay(28, 16), 12, "a 16-day luteal phase is still accepted");
+  eq(F.expectedOvDay(22, 16), 6, "a 6-day follicular phase is the admitted minimum");
 
   const trig = { type: "iui", cd1: "2026-01-01", cycleLen: "28", luteal: "14", triggerDate: "2026-01-12", triggerType: "hcg" };
   eq(F.expectedOv(trig).day, 14, "hCG trigger + ~36–40 h shifts the window to trigger day + 2");
@@ -262,6 +309,46 @@ function near(a, b, tol, name) { ok(a != null && Math.abs(a - b) <= tol, name, {
   ok(/mm\/day/.test(chart), "the chart annotates the measured rate");
   ok(/Ovarian reserve morphology|PCOM/.test(d.getElementById("f-scan-report-card").textContent), "the reserve panel appears for a scan with ovarian data");
   ok(/Suggested next step/.test(d.getElementById("f-next-card").textContent), "the next-step card renders");
+
+  /* ---------- an inconsistent cycle is refused in the interface, not just in the engine ----------
+     Entering 21 days with a 16-day luteal phase used to print "ovulation day 5"
+     and offer a progesterone sample date derived from it. The panel must show
+     the refusal, and it must not print a day number anywhere. */
+  {
+    const setField = (id, v) => {
+      const el = d.getElementById(id);
+      el.value = v;
+      el.dispatchEvent(new w.Event("change", { bubbles: true }));
+      el.dispatchEvent(new w.Event("input", { bubbles: true }));
+    };
+    setField("f-cycle-len", "21");
+    setField("f-luteal", "16");
+    setField("f-prog", "40");
+    await sleep(250);
+    const series = d.getElementById("f-series-card").textContent || "";
+    ok(/not predicted/i.test(series), "an inconsistent cycle shows no predicted day in the glance strip", series.slice(0, 120));
+    ok(!/day 5\b/i.test(series), "the impossible day-5 window is not printed anywhere", series.slice(0, 160));
+    /* The explanation lives in the scan narrative, which the panel prints into
+       the cycle-interpretation card. */
+    const notes = (d.getElementById("f-scan-report-card").textContent || "") +
+      (d.getElementById("f-next-card").textContent || "") + (d.getElementById("f-trend-card").textContent || "");
+    ok(/No ovulatory window is predicted/i.test(notes), "the narrative explains why there is no window", notes.slice(0, 140));
+    ok(/16-day luteal phase leaves only 5 days/i.test(notes), "the explanation names the actual numbers", notes.slice(0, 200));
+    /* The progesterone card is where the sample date would appear, so that is
+       where the refusal has to be. */
+    const prog = (d.getElementById("f-prog-note") || {}).textContent || "";
+    ok(/No sampling date is given for this cycle/i.test(prog),
+      "no progesterone sampling date is invented from an impossible cycle", prog.slice(0, 200));
+    ok(/16-day luteal phase leaves only 5 days/i.test(prog),
+      "the progesterone card says which two numbers conflict", prog.slice(0, 220));
+    ok(/correct the cycle length or luteal length/i.test(prog),
+      "the progesterone card says how to fix it", prog.slice(0, 260));
+    /* put the cycle back so the rest of the suite sees a normal case */
+    setField("f-cycle-len", "28");
+    setField("f-luteal", "14");
+    setField("f-prog", "");
+    await sleep(200);
+  }
 
   d.getElementById("f-demo-irregular").click();
   await sleep(250);
