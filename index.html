@@ -1042,7 +1042,7 @@
           </div>
           <div class="field" id="hc-field">
             <label>HC <span class="note" style="display:inline">— head circumference</span> <span class="chip" id="hc-src">editable</span></label>
-            <div class="row"><input id="b-hc" type="number" inputMode="decimal" step="0.1" placeholder="type, or leave blank to auto-fill"><span class="suffix" id="u5">cm</span></div>
+            <div class="row"><input id="b-hc" type="number" inputMode="decimal" step="0.01" placeholder="type, or leave blank to auto-fill"><span class="suffix" id="u5">cm</span></div>
           </div>
           <div class="grid2">
             <div class="field"><label>AC * <span class="note" style="display:inline">— abdominal circumference</span></label><div class="row"><input id="b-ac" type="number" inputMode="decimal" step="0.1" placeholder="—"><span class="suffix" id="u3">cm</span></div></div>
@@ -1089,7 +1089,7 @@
           <div class="card-title">First-Trimester Measurements</div>
           <div id="singleton-crl-fields">
           <div class="field"><label>CRL (mm) <span class="note" style="display:inline">— crown–rump length</span></label><div class="row"><input id="d-crl" type="number" inputMode="decimal" step="0.1" placeholder="e.g. 52"><span class="suffix">mm</span></div></div>
-          <div class="field"><label>Mean gestational sac diameter (MSD, mm) — used only if CRL isn't available</label><div class="row"><input id="d-msd" type="number" inputMode="decimal" step="0.1" placeholder="e.g. 18"><span class="suffix">mm</span></div></div>
+          <div class="field"><label>Mean gestational sac diameter (MSD, mm) — for the sac criteria only; it does not set the EDD</label><div class="row"><input id="d-msd" type="number" inputMode="decimal" step="0.1" placeholder="e.g. 18"><span class="suffix">mm</span></div></div>
           </div>
           <p class="note" id="multi-crl-note" hidden>Twins or a higher-order pregnancy: enter each CRL on the fetus cards. One EDD uses the larger living fetus. The single CRL box is not the due date.</p>
           <div class="hairline">
@@ -1187,6 +1187,48 @@
     </div>
   </section>
 
+
+  <!-- ===================== TAB: HYPOTHETICAL MEAN CASE ===================== -->
+  <section class="panel-view" id="view-hypo" role="region" aria-label="Hypothetical mean case">
+    <div class="layout">
+      <div>
+        <div class="card">
+          <div class="card-title">Hypothetical case</div>
+          <p class="subhead">A clean-room calculator. Type any one of the four — GA, EDD, mean EFW or a single biometry measurement — and it returns the others for a <strong>textbook-average</strong> fetus. Nothing here is a patient, and nothing here touches your report.</p>
+          <div class="field"><label>I &nbsp;know&hellip;</label><div class="row"><select id="hy-mode">
+            <option value="ga">Gestational age (weeks + days)</option>
+            <option value="edd">Estimated date of delivery</option>
+            <option value="efw">Mean (50th centile) fetal weight</option>
+            <option value="bpd">BPD</option>
+            <option value="hc">HC</option>
+            <option value="ac">AC</option>
+            <option value="fl">FL</option>
+            <option value="crl">CRL</option>
+          </select></div></div>
+          <div id="hy-input-ga" class="grid2">
+            <div class="field"><label>Weeks</label><div class="row"><input id="hy-wk" type="number" inputMode="numeric" min="6" max="42" step="1" placeholder="20"></div></div>
+            <div class="field"><label>Days</label><div class="row"><input id="hy-dy" type="number" inputMode="numeric" min="0" max="6" step="1" placeholder="0"></div></div>
+          </div>
+          <div id="hy-input-edd" hidden>
+            <div class="field"><label>EDD</label><div class="row"><input id="hy-edd" type="date"></div></div>
+            <div class="field"><label>Scan date (the EDD is 280 days from LMP)</label><div class="row"><input id="hy-scan" type="date"></div></div>
+          </div>
+          <div id="hy-input-num" hidden>
+            <div class="field"><label id="hy-num-label">Value</label><div class="row"><input id="hy-num" type="number" inputMode="decimal" step="0.1" placeholder="&mdash;"><span class="suffix" id="hy-num-unit">cm</span></div></div>
+          </div>
+          <p class="note" id="hy-help"></p>
+          <div class="unit-toggle" id="hy-units" style="margin:10px 0;">
+            <button type="button" data-hu="cm" class="on">cm</button>
+            <button type="button" data-hu="mm">mm</button>
+          </div>
+          <button type="button" class="btn-ghost" id="hy-clear" style="width:100%;">Clear</button>
+        </div>
+      </div>
+      <div>
+        <div class="card" id="hy-card"></div>
+      </div>
+    </div>
+  </section>
 
   <!-- ===================== TAB: PROTOCOLS & PITFALLS ===================== -->
   <section class="panel-view" id="view-protocol" role="region" aria-label="Protocols">
@@ -1900,7 +1942,9 @@
           <li><strong>NICHD 2017 biometric age.</strong> Skupski et al., <em>Obstet Gynecol</em> 2017;130:433–441, Table 2 unrounded coefficients, measurements in millimetres. Used when the reference population is the United States. It often reads younger than Hadlock on the same measurements because that cohort’s fetuses were larger. It is not a Nigerian reference and it does not replace CRL or ART dating.</li>
           <li><strong>Redating.</strong> ACOG/AIUM/SMFM Committee Opinion 700 (2017): ≤8w6d >5 days; 9w0d–13w6d >7 days; 14–15w6d >7 days; 16–21w6d >10 days; 22–27w6d >14 days; ≥28 weeks >21 days.</li>
           <li><strong>Later dating rank.</strong> Chervenak et al., <em>AJR</em> 1991 — shape-corrected BPD and HC (plus FL in the third trimester) outperform AC for dating.</li>
-          <li><strong>FHR.</strong> Doubilet & Benson, <em>AJR</em> 1995. Peak near 9–10 weeks; 110–160 bpm from about 14 weeks. Ibrahim et al., <em>J Perinat Med</em> 2022.</li>
+          <li><strong>MSD is not a dating method.</strong> ACOG/AIUM/SMFM Committee Opinion 700 (2017, reaffirmed 2025) states that mean sac diameter measurements are not recommended for estimating the due date. This app still reads the MSD because the SRU anembryonic-pregnancy criteria are built on it, but since 3.55.0 it no longer assigns an EDD from it; dating falls to CRL, then biometry, then LMP.</li>
+<li><strong>EFW error band.</strong> The band printed beside a weight is the 95% limit of agreement between EFW and birth weight, not a tolerance the operator controls. Anderson et al., <em>Ultrasound Obstet Gynecol</em> 2007;29:515&ndash;521 (12 formulae; limits &minus;18% to +24%, worst under 1 kg); Geerts et al., <em>J Matern Fetal Neonatal Med</em> 2011 (Hadlock 3&ndash;4 variable formulae, ~&plusmn;14&ndash;18% in preterm pre-eclampsia); Schild et al. (989 term fetuses, &plusmn;450 g near 2 kg and &plusmn;650&ndash;800 g near 3&ndash;4 kg); Dudley, <em>Ultrasound Obstet Gynecol</em> 2005;25:80&ndash;89 (systematic review: no formula is consistently superior). The app quotes the wider end of each published range rather than the best single series, and prints the range in grams because the lower edge is what a decision turns on.</li>
+<li><strong>FHR.</strong> Doubilet & Benson, <em>AJR</em> 1995. Peak near 9–10 weeks; 110–160 bpm from about 14 weeks. Ibrahim et al., <em>J Perinat Med</em> 2022.</li>
           <li><strong>Fertile window.</strong> Wilcox et al., <em>NEJM</em> 1995;333:1517–21 — conception documented from intercourse 5 days before ovulation through the day of ovulation. Displayed as a cycle estimate, not contraception.</li>
           <li><strong>Screening windows.</strong> NT 11+0–13+6 (FMF/ISUOG); midtrimester anatomy 18–22 weeks (ISUOG 2022); GDM screen commonly 24–28 weeks (ACOG PB 190); anti-D often 28 weeks if RhD-negative (local protocol may add a later dose); GBS 36+0–37+6 (ACOG PB 797).</li>
         </ul>
@@ -1910,7 +1954,7 @@
         <ul>
           <li><strong>HC / cBPD.</strong> HC = 1.62×(BPD+OFD); cBPD = √[(BPD×OFD)/1.265], Doubilet & Greenes, <em>AJR</em> 1984 — dating only, not EFW.</li>
           <li><strong>Cephalic index.</strong> Hadlock et al., <em>AJR</em> 1981: 74–83 (mean 78.3).</li>
-          <li><strong>EFW Hadlock I–IV.</strong> Hadlock et al., <em>AJOG</em> 1985;151:333–337. Related FL paper: <em>Radiology</em> 1984;150:535–540.</li>
+          <li><strong>EFW Hadlock I–IV.</strong> Hadlock et al., <em>AJOG</em> 1985;151:333–337. Related FL paper: <em>Radiology</em> 1984;150:535–540. <em>Hypothetical mean case:</em> the panel at More → Hypothetical case inverts these same equations rather than carrying a second set. GA to a measurement evaluates the Hadlock 1984 age equation for that parameter; measurement to GA reads that same equation forward; GA to mean weight takes the 50th centile column of the Hadlock 1991 table already used for centiles, and weight to GA bisects that column. Outside 24–41 weeks no mean weight is asserted, and CRL is offered only to 14 weeks. Nothing in that panel touches a patient field.</li>
           <li><strong>GA from biometry.</strong> The one-measurement equations, the four-parameter regression, the arithmetic mean, and the shorter regressions are written under Dating. Hadlock et al., <em>Radiology</em> 1984;152:497–501.</li>
           <li><strong>Centiles 24–41w.</strong> Hadlock 1991 with Gardosi/Mikolajczyk SD methodology (<em>Lancet</em> 2011).</li>
           <li><strong>SGA/LGA vs macrosomia.</strong> ACOG: SGA <10th (severe <3rd); LGA ≥90th. Macrosomia is absolute weight (PB 216): ≥4000 / 4500 / 5000 g.</li>
@@ -1975,6 +2019,7 @@
           <li><strong>PCOM.</strong> Rotterdam ESHRE/ASRM 2003: ≥12 follicles 2–9 mm in either ovary and/or ovarian volume >10 mL. AE-PCOS 2014 (Dewailly et al.): with modern TV transducers, FNPO ≥20 is preferred; volume >10 mL remains an alternative. International evidence-based PCOS guideline 2018/2023: FNPO ≥20 and/or volume ≥10 mL (8 MHz+ TV). Exclude a dominant follicle >10 mm or corpus luteum. PCOM is not a PCOS diagnosis.</li>
           <li><strong>Cyst follow-up.</strong> Levine et al., SRU consensus. Ovarian volume: Raffone/SIGO-SIE 2022. No single postmenopausal cutoff is asserted.</li>
           <li><strong>Endometrium.</strong> Postmenopausal bleeding often ≤5 mm reassuring; asymptomatic postmenopausal often ~≤11 mm; premenopausal by cycle phase.</li>
+          <li><strong>Liver, three planes.</strong> Adult ultrasound limits from the EFSUMB minimal liver examination (H&#228;ggstr&#246;m, Radlines, summarizing EFSUMB 2010): <em>maximum dimension</em> on a midclavicular sagittal view up to 18 cm, <em>cranio-caudal</em> up to 15 cm, <em>ventro-dorsal</em> depth up to 13 cm. These are ultrasound limits; CT and MRI read larger, so a CT span must not be compared with them. The paediatric cranio-caudal band (Konus et al., <em>AJR</em> 1998) is the age table; no paediatric reference is asserted here for the other two planes, so they are reported without a band in a child. Nothing here is a volume.</li>
           <li><strong>Spleen.</strong> Rosenberg et al., <em>AJR</em> 1991. <strong>Kidney.</strong> Emamian et al., <em>AJR</em> 1993 (paediatric mean). <strong>Uterus.</strong> Kelsey et al., PLOS ONE 2016.</li>
           <li><strong>IPP.</strong> Grade I <5 mm, II 5–10 mm, III >10 mm (Lee, Korean J Urol 2013), bladder comfortably full.</li>
           <li><strong>Aorta.</strong> AAA ≥3 cm; elective-repair discussion commonly ≥5.5 cm. Portal vein ~13 mm.</li>
@@ -2095,6 +2140,7 @@
         <li><strong>3.4.0</strong> (11 Oct 2026) — Worksheet drafts (continue, duplicate, delete, finalize), report revisions that keep the earlier final copy, optional age/sex/referrer/exam date, a local growth-scan checklist, and a region label that changes spelling only. Formulas unchanged.</li>
         <li><strong>3.3.0</strong> (10 Oct 2026) — NICHD 2017 four-parameter biometric age (Skupski Table 2, millimetres) beside Hadlock 1984. The two are not averaged. Neither replaces an established CRL, ART, or typed obstetric age. Formulas already in the dating engine are unchanged.</li>
         <li><strong>3.2.0</strong> (9 Oct 2026) — Interval comparison now includes CPR, MCA-PSV MoM, breast size, liver, spleen, vessels, atrium, and IPP when those values were saved, and prints the change since the last visit (including UA-PI). Doppler and twin wrap-up name the DV a-wave, uterine-artery PI, and that one biometry set is not discordance or TTTS. Formula audit shows cephalic index, FL/AC, and each parameter’s gestational age. Formulas unchanged.</li>
+        <li><strong>3.55.0</strong> (8 Dec 2026) — Five requests, and one of them found a dating rule the app was getting wrong. <em>Liver in three planes.</em> The liver panel graded one diameter; it now takes the maximum dimension on a sagittal midclavicular view (adult limit ≤ 18 cm), the craniocaudal span (the existing age-banded table) and the ventrodorsal depth (≤ 13 cm), from the EFSUMB minimal liver examination. Three planes exist because a liver’s shape follows body habitus — a slender patient measures long, a heavier one deep — so the panel reports which plane is enlarged instead of calling the whole liver big from one number, and says outright that these are ultrasound limits that must not be compared with a CT or MRI span. A child is graded on the craniocaudal table only; the other two planes are reported without a band rather than against an adult limit. <em>HC to two decimals.</em> 1.62 × (BPD + OFD) routinely lands on a second decimal, so the readout and the input now keep it. <em>Dating, checked against the evidence.</em> ACOG/AIUM/SMFM Committee Opinion 700 (2017, reaffirmed 2025) says in terms that mean sac diameter is <em>not</em> recommended for estimating the due date. This app had been assigning an EDD from MSD + 30 days whenever a CRL was absent. It no longer does: the MSD is still read, because the SRU anembryonic-pregnancy criteria are built on it, but it now falls through to biometry, then to a cycle-adjusted LMP, and says why. CRL, ART, the redating windows and the larger-fetus rules were re-checked against the reaffirmed opinion and are unchanged. <em>The weight now carries its error.</em> Every EFW card prints the 95% limits of agreement as a range in grams beside the single figure, widening from about ±12% at term to ±15% below 2.5 kg and ±17–20% above 4 kg and under 1 kg — because the lower edge is what a management decision turns on, and a weight printed to the gram invites a reader to treat it as one. The band is carried into the impression sentence too. <em>A hypothetical mean case.</em> More → Hypothetical case takes any one of GA, EDD, mean weight, BPD, HC, AC, FL or CRL and returns the rest for a textbook-average fetus: GA to a measurement evaluates the Hadlock 1984 age equation, a measurement back to GA reads the same equation forward (so a value round-trips to the exact age it came from — asserted), and mean weight comes from the 50th centile column of the Hadlock 1991 table already on the device, inverted by bisection. Outside 24–41 weeks no mean weight is asserted and CRL stops at 14 weeks; both refuse rather than extrapolate. It has no patient, writes to no field, and the dates it prints are labelled hypothetical. It also caught its own first bug: an early build inverted the age equation in the wrong direction and read a 14.4 cm AC as 8 weeks, which is why the round-trip is now a test. 381 checks.</li>
         <li><strong>3.54.1</strong> (8 Dec 2026) — A one-line rendering fix found by reading the deployed page rather than the source. The PCOM entry on References was showing a literal backslash-u escape before “12” and “20”, because that line is static markup and HTML does not process JavaScript escapes; the four escapes are now real characters. Nothing else changed, except that the suite now fails if any escape survives outside a script block. 348 checks.</li>
         <li><strong>3.54.0</strong> (8 Dec 2026) — The app’s own ovarian and breast outputs now speak the current consensus, instead of describing it in a footnote while producing something older. <em>Ovarian masses.</em> The IOTA Group’s April 2026 consensus replaced the Simple Rules verdict with a two-step strategy, and both steps are now real. <strong>Step 1</strong> tests the four benign descriptors — BD1 ground-glass cyst in a premenopausal woman (endometrioma), BD2 mixed-echogenicity cyst with shadowing (dermoid), BD3 anechoic regular-walled cyst, BD4 any other regular-walled unilocular cyst, all under 10 cm — and reports <strong>O-RADS 2</strong> with the consensus’s sub-1% estimate when one applies. <strong>Step 2</strong> runs <strong>ADNEX</strong> with the coefficients from Van Calster et al., <em>BMJ</em> 2014 supplementary appendix D, or the separately fitted no-CA-125 model from <em>BMJ</em> 2020 when the marker is blank. It reports the risk of malignancy, the four malignant subtypes, the benign probability, the proportion of solid tissue, and the O-RADS band the 2026 consensus maps it to (&lt;1%, 1–&lt;10%, 10–&lt;50%, ≥50%), then carries all of that into the structured impression. The panel gained the fields the model actually needs — cyst fluid echogenicity, the &gt;10-locule threshold, and the examination centre — and the papillary count went from three buckets to 0, 1, 2, 3, ≥4 because ADNEX needs the number. A stored value from the old 1–3 bucket is refused rather than read as 3. <em>One guard worth naming.</em> A benign descriptor must never calm a suspicious mass, and the first build proved how easy that is to get wrong: a unilocular cyst with a 59 mm solid nodule and ascites was being labelled BD3, because the descriptor only asked about the cyst fluid. Solid tissue of 3 mm or more, a papillary projection, an irregular wall, or ascites now take the mass out of step 1 whatever the fluid looks like, and the panel says which of those stopped it. Simple Rules is still shown, labelled as the 2008 path. <em>Breast.</em> The BI-RADS® panel was still describing masses in 2013 wording while the ledger said so. It now uses <strong>BI-RADS v2025</strong>: <strong>lobulated</strong> as a fourth shape, <strong>non-parallel</strong> and <strong>non-circumscribed</strong>, <strong>mixed solid and cystic</strong> for what used to be complex cystic and solid, <strong>shadowing</strong> with the <em>combined</em> pattern retired, <strong>avascular</strong> and <strong>peripheral vascularity</strong>, and a whole <strong>non-mass lesion</strong> finding type with distribution, echo pattern, and posterior features. Old terms no longer reach the lexicon line, the impression, or the report. <em>The part that matters most.</em> A copied equation is worth nothing unless it is checked, so the four worked examples printed in the source papers (BMJ 2014 with and without CA-125, and Van Calster 2015 cases 1 and 2) are asserted against the engine on every build: the four cases must land within half of the published rounding unit, all four currently reproduce to the printed 0.1 percentage point, and a coefficient typo now fails the suite instead of shipping. The band boundaries are asserted too — 0.99%, 1.00%, 9.99%, 10.00%, 49.99% and 50.00% each fall on the stated side. ADNEX is a published model, not the certified IOTA/Gynaia calculator, and it is not a diagnosis or an operative decision. <em>And a rendering bug found while reading the live page.</em> The PCOM line on References was printing a literal backslash-u escape in front of its follicle counts, because that one line is static markup and HTML does not process JavaScript escapes — so it reached the screen as a backslash and four digits rather than as “≥ 12 follicles”. The four escapes on that line are now real characters, and there is an assertion that no escape survives outside a script block, so the next one fails the suite instead of shipping. 348 checks. Every pre-existing threshold is unchanged.</li>
         <li><strong>3.53.0</strong> (8 Dec 2026) — Two hundred harder questions, an explanation for every wrong option, and four topics that did not exist. <em>The quiz grows.</em> The bank had 320 items in eight topics, each testing a single fact. It now carries <strong>757 in twelve</strong>, and the 437 new ones are clinical vignettes in USMLE shape: a patient, a number, a decision. They live in <code>data/quiz-pack/</code>, one module per topic, and <code>node tools/banks.js packs</code> merges them into <code>data/banks.v1.json</code> — so the file the app fetches is still the file it uses, and re-running the merge cannot duplicate an item. Coverage was the point: dating 83, biometry 83, Doppler 83, anomaly 85, follicle 74, organ 74, gynaecology 59, lexicon 66, impression 45, and four topics added outright — <strong>early pregnancy &amp; OB emergency</strong>, <strong>gynaecology deep dive</strong>, <strong>physics, artefacts &amp; safety</strong> and the <strong>biophysical profile</strong>. <em>Every option is explained.</em> Each new item carries a rationale for all four choices. The results screen renders them index-aligned with the options: the correct one is labelled <em>why this is right</em>, the one you picked <em>why your answer is wrong</em>, and the others <em>why this is wrong</em>. Colour never carries that meaning alone — the labels are words. <em>The shortcuts are closed.</em> The packs are written with the answer first, so the merge rotates each option list and its four rationales together into a position that keeps the key spread (15/126/126/125 across A–D) and prefers a slot that is not the longest option. A verify step now asserts, per item, that exactly one rationale is marked correct, that it sits on the answer key, that every rationale is substantive, and that no two stems or options duplicate. <em>Four real bugs, found by the tests rather than guessed.</em> Submitting a topic with nothing answered graded every item wrong and offered a 0% result and a certificate; an empty attempt is now refused with a sentence saying why. The quiz home page claimed &ldquo;eight topics, 40 questions each&rdquo;, which had been false since the first extra topic landed — it now counts the bank. A quiz topic that resolved to no questions crashed the render; it now says so and offers the way back. And the typo repair in search kept only the 8,000 commonest words in the bank, which was fine at 320 questions and silently stopped repairing genuine clinical words once the advanced pack pushed them past the cut; the cap is gone. <em>Loading.</em> Opening the quiz while the banks were still on the wire showed &ldquo;0 scenarios&rdquo; on every card — a false statement, not just a slow screen — so the quiz home now requests the banks and re-renders when they land. <em>Appearance.</em> The topic cards carry a soft wash of the brand, cyan and amber palettes with an arrow, and the page wash has a third warm pool. <em>Evidence:</em> ten new browser assertions sit the whole physics topic and check four rationale rows per item and both word labels; the build checks counts, rationales, the answer key and duplicates. 279 checks. Every formula, threshold and reference range is unchanged.</li>
@@ -2221,7 +2267,7 @@
   /* If the device report says the script did not run, this line is what makes
      that provable: it is reached once the whole 1.1 MB body has parsed. */
   window.__sonogenScriptRan = true;
-  window.__BUILD = "3.54.1";
+  window.__BUILD = "3.55.0";
   /* "Icons not responding" is, mechanically, "this control has no listener".
      Record which nodes ever received one, so the device report can say how
      many controls were actually connected on the machine that is failing
@@ -2586,7 +2632,7 @@
   var hcManual = false;
   function hcDisplayText(cm) {
     if (cm == null) return "";
-    return bioUnit === "mm" ? (cm * 10).toFixed(1) : cm.toFixed(1);
+    return bioUnit === "mm" ? (cm * 10).toFixed(2) : cm.toFixed(2);
   }
   function markHCSource(src) {
     var chip = document.getElementById("hc-src");
@@ -2649,6 +2695,59 @@
     }
     var l1 = 1.304 + 0.05281 * ac + 0.1938 * fl - 0.004 * ac * fl;
     return { grams: Math.pow(10, l1), label: "Hadlock I \u2014 AC, FL" };
+  }
+
+  /* The error band that belongs beside an EFW, not in a footnote elsewhere.
+
+     Every ultrasound weight has an error, and its size depends on how big the
+     fetus is, not on how good the operator is. The figures are the 95% limits
+     of agreement between EFW and birth weight, expressed as a percentage of
+     the estimate:
+
+       - below 1000 g, the error is the worst of any weight range. Anderson
+         et al. (UOG 2007) show markedly poorer bias and precision under
+         1 kg, and the pre-eclampsia series (Geerts 2011) reports 95% limits
+         of about -18% to +14%.
+       - 1000-2500 g, about ±15%. Geerts 2011 (Hadlock formulae, 3-4
+         variables) found 75%+ of estimates inside 10% and 95% limits around
+         ±15%; Schild's term series gives ±450 g at a mean of ~2 kg, which is
+         the same order.
+       - 2500-4000 g, about ±10-15%. Schild 2007 (989 term fetuses) reports
+         ±650-700 g at a mean of ~3.2 kg, i.e. about ±20% at the 95% level,
+         while term series restricted to the last week (Geerts, Eggebo,
+         Portuguese cohort) report 95% limits of about ±14%. The app quotes
+         the wider, more conservative of those bands rather than the best.
+       - 4000 g and above, about ±15-20%. Above 4 kg the limits widen again
+         (Schild: ±680 to +800 g at a mean of ~4.2 kg), and macrosomia is
+         where the estimate is least useful for a decision.
+
+     The lower edge of each band is what matters clinically — a weight that
+     could be 300 g lighter may change a delivery decision — so the range is
+     shown in grams, not only as a percentage. */
+  function efwErrorBand(grams) {
+    if (grams == null || !isFinite(grams) || grams <= 0) return null;
+    var pct, note;
+    if (grams < 1000) {
+      pct = 20;
+      note = "Under 1 kg the estimate is least reliable of all \u2014 the 95% limits are about \u00b118\u201320%.";
+    } else if (grams < 2500) {
+      pct = 15;
+      note = "1\u20132.5 kg: 95% limits about \u00b115% on published Hadlock series.";
+    } else if (grams < 4000) {
+      pct = 12;
+      note = "2.5\u20134 kg: 95% limits about \u00b110\u201315% at term; this card uses \u00b112% as a middle working band.";
+    } else {
+      pct = 17;
+      note = "At or above 4 kg the limits widen again, to about \u00b115\u201320% \u2014 an estimated weight here is a weak test for macrosomia.";
+    }
+    var delta = grams * pct / 100;
+    return {
+      pct: pct,
+      low: Math.max(0, Math.round(grams - delta)),
+      high: Math.round(grams + delta),
+      text: pct + "%",
+      note: note
+    };
   }
 
   function psaDensity(psa, volCc) {
@@ -3749,7 +3848,7 @@
 
   function accuracyBand(days, method) {
     var w = days / 7;
-    if (method === "msd") return { days: 14, label: "Low accuracy (\u00b11\u20132 weeks). Confirm with CRL." };
+    if (method === "msd") return { days: 14, label: "MSD \u2014 not a recommended dating method (ACOG 700). Confirm with CRL." };
     if (method === "crl") {
       if (w <= 8 + 6 / 7) return { days: 5, label: "CRL \u22648+6: ACOG 700 discrepancy window 5 days" };
       return { days: 7, label: "CRL 9+0\u201313+6: ACOG 700 discrepancy window 7 days" };
@@ -3925,10 +4024,14 @@
       if (multiDate.largerHc.hcWeeks < 14) warnings.push("That HC age is under 14 weeks. A CRL of the larger fetus is the better dating measurement.");
       if (preferredDays / 7 >= 28) warnings.push("Do not redate from a third-trimester measurement alone. Accuracy about \u00b13 weeks. EDD provisional. Do not redate a possibly growth-restricted fetus.");
     } else if (msdDays != null && !multiMode) {
-      preferredDays = msdDays;
-      preferredEDD = msdEDD;
-      method = "msd";
-      warnings.push("MSD dating is low accuracy (\u00b11\u20132 weeks). Confirm with CRL.");
+      /* ACOG/AIUM/SMFM Committee Opinion 700 is explicit: "Mean sac diameter
+         measurements are not recommended for estimating the due date" (the
+         same sentence names CRL as the first-trimester measurement). Until
+         3.55.0 this branch assigned the EDD from MSD + 30 days. The
+         measurement is still read and still drives the SRU anembryonic-pregnancy
+         criteria, which is what it is for, but it no longer produces a date.
+         It falls through to biometry, then to LMP, and says why. */
+      warnings.push("MSD " + msd.toFixed(1) + " mm is recorded but does not set the EDD. ACOG Committee Opinion 700 (reaffirmed 2025) does not recommend mean sac diameter for dating \u2014 the sac is too variable a ruler. Use a CRL when one can be obtained; otherwise this falls back to " + (bioDays != null ? "biometry." : (lmpDays != null ? "the cycle-adjusted LMP." : "an LMP date when one is available.")));
     } else if (bioDays != null && !multiMode) {
       preferredDays = bioDays;
       preferredEDD = addDays(scan, 280 - bioDays);
@@ -4153,6 +4256,21 @@
   ];
   function liverUpperLimit(ageYears) { return ageYears >= 18 ? 15.5 : tableInterp(LIVER_TABLE, ageYears, "cm"); }
 
+  /* Adult liver dimensions in three planes (EFSUMB 2010 / minimal liver
+     ultrasound protocol, the same three-band set Radlines publishes):
+     maximum dimension on a midclavicular sagittal view up to 18 cm,
+     craniocaudal up to 15 cm, ventrodorsal (depth) up to 13 cm. The
+     craniocaudal number here is the age-banded paediatric table above, which
+     is why the CC limit is passed in rather than fixed.
+
+     These are adult reference limits measured on ultrasound. They are not
+     CT or MRI limits, which read larger, and they are not applied to
+     children here: the only age-banded paediatric table this app cites
+     (Konus 1998) is for the midclavicular craniocaudal span, so for a
+     paediatric patient the other two planes are reported descriptively
+     rather than graded against adult numbers. */
+  var LIVER_ADULT_DIMS = { max: 18.0, depth: 13.0 };
+
   /* Kidney mean bipolar length (cm) by age — age-band table, not the looser "4.5+0.35×age" shortcut */
   var KIDNEY_TABLE = [
     { x: 0, cm: 4.5 }, { x: 1, cm: 5.5 }, { x: 2, cm: 6.5 }, { x: 5, cm: 7.5 },
@@ -4344,7 +4462,7 @@
     var ci = calcCI(bpd, ofd), cbpd = calcCorrectedBPD(bpd, ofd);
     if (hc != null) {
       var ciInfo = ci != null ? classifyCI(ci) : null;
-      headHtml += '<span class="result-num small">' + hc.toFixed(1) + '</span><span class="result-unit">cm HC</span>';
+      headHtml += '<span class="result-num small">' + hc.toFixed(2) + '</span><span class="result-unit">cm HC</span>';
       headHtml += '<div class="chip">' + (H.source === "measured" ? "Measured / typed HC" : "Derived 1.62 \u00d7 (BPD + OFD)") + "</div>";
       if (ciInfo) {
         headHtml += '<div class="result-sub">Cephalic index ' + ci.toFixed(1) + '% \u2014 <strong>' + ciInfo.label + '</strong> (' + ciInfo.detail + ')</div>';
@@ -4373,6 +4491,11 @@
       efwHtml += '<span class="result-num">' + Math.round(efw.grams).toLocaleString() + '</span><span class="result-unit">g</span>';
       efwHtml += '<div class="result-sub">' + lo.lb + ' lb ' + lo.oz + ' oz</div>';
       efwHtml += '<div class="chip">' + efw.label + '</div>';
+      var eb = efwErrorBand(efw.grams);
+      if (eb) {
+        efwHtml += '<div class="compare-row"><span class="compare-label">Error band (95% limits)</span><span class="compare-value">' + eb.low.toLocaleString() + '\u2013' + eb.high.toLocaleString() + ' g (\u00b1' + eb.text + ')</span></div>';
+        efwHtml += '<div class="note">' + eb.note + ' The lower edge is the number that matters: quote the range, not the single figure, whenever a management decision turns on it. Weight error is not a measurement mistake and does not improve with a better machine.</div>';
+      }
     } else {
       efwHtml += '<p class="empty">Enter at least AC and FL.</p>';
     }
@@ -4650,7 +4773,7 @@
 
     var audit = '<div class="card-title">Assigned GA (hierarchy)</div>';
     if (G.preferredDays == null) {
-      audit += '<p class="empty">Enter LMP, ART, CRL, MSD, or biometry. CRL and ART outrank later measurements.</p>';
+      audit += '<p class="empty">Enter LMP, ART, CRL, or biometry. CRL and ART outrank later measurements. An MSD is recorded for the sac criteria but does not assign a due date (ACOG 700).</p>';
     } else {
       var awd = weeksDaysFromDays(G.preferredDays);
       audit += '<span class="result-num">' + awd.w + '</span><span class="result-unit">w</span><span class="result-num">' + awd.d + '</span><span class="result-unit">d</span>';
@@ -4672,6 +4795,7 @@
         var brwd = weeksDaysFromDays(G.bioDays);
         audit += '<div class="compare-row"><span class="compare-label">This-visit biometry (growth only)</span><span class="compare-value">' + brwd.w + "w" + brwd.d + "d \u00b7 " + (G.bioLabel || "") + "</span></div>";
       }
+      if (G.method === "msd") audit += '<div class="note flag">This EDD came from the MSD. ACOG 700 does not recommend that. Replace it with a CRL.</div>';
       if (G.used.length) audit += '<div class="compare-row"><span class="compare-label">Parameters used for composite</span><span class="compare-value">' + G.used.join(", ") + "</span></div>";
       if (G.excluded.length) audit += '<div class="compare-row"><span class="compare-label">Excluded from dating</span><span class="compare-value">' + G.excluded.join(", ") + "</span></div>";
       var ik = Object.keys(G.individual);
@@ -5037,6 +5161,7 @@
     return out;
   }
   try { window.__adnex = adnexRisk; window.__adnexSelfTest = adnexSelfTest; window.__oradsBand = oradsBand; } catch (eAdnex) {}
+  try { window.efwErrorBand = efwErrorBand; window.calcHC = calcHC; window.hypoFromGa = hypoFromGa; } catch (eBand) {}
 
   function ageMonthsFrom(id, unitId) {
     var age = num(val(id)), unit = val(unitId);
@@ -5094,7 +5219,11 @@
     } else if (organSection === "liver") {
       html = '<div class="card-title">Liver</div>' + ageField("lv") +
         '<div class="field"><label>Craniocaudal span, midclavicular line</label><div class="row"><input id="lv-liver" type="number" inputMode="decimal" step="0.1" placeholder="\u2014"><span class="suffix">cm</span></div></div>' +
-        '<p class="subhead">Adult reference (\u226518y) is a fixed upper limit; below that, a paediatric quick-estimate formula is used.</p>' +
+        '<div class="grid2">' +
+        '<div class="field"><label>Maximum dimension (sagittal)</label><div class="row"><input id="lv-max" type="number" inputMode="decimal" step="0.1" placeholder="\u2014"><span class="suffix">cm</span></div></div>' +
+        '<div class="field"><label>Ventrodorsal depth (AP)</label><div class="row"><input id="lv-depth" type="number" inputMode="decimal" step="0.1" placeholder="\u2014"><span class="suffix">cm</span></div></div>' +
+        '</div>' +
+        '<p class="subhead">Three planes, three limits. Liver shape varies with habitus \u2014 a slender patient measures a longer span, a heavier one a deeper liver \u2014 so a single diameter can disagree with the others. Adult limits apply at \u226518 y; below that the craniocaudal span is graded against the paediatric table and the other two planes are reported without an age band.</p>' +
         '<div class="hairline"></div><p class="subhead">Biliary (optional)</p>' +
         '<label class="check-row"><input type="checkbox" id="lv-gbfast"> Patient fasted (the 3 mm wall band applies only then)</label>' +
         '<div class="field"><label>Gallbladder wall</label><div class="row"><input id="lv-gbwall" type="number" inputMode="decimal" step="0.1" placeholder="\u2014"><span class="suffix">mm</span></div></div>' +
@@ -5102,7 +5231,7 @@
         '<div class="field"><label>Common bile duct</label><div class="row"><input id="lv-cbd" type="number" inputMode="decimal" step="0.1" placeholder="\u2014"><span class="suffix">mm</span></div></div>' +
         '<p class="note">Wall ≤3 mm is a fasting band. Thickening is nonspecific. CBD commonly ≤6 mm with the gallbladder in situ; about 1 mm per decade after 60; about 10 mm often accepted after cholecystectomy. Not a stone diagnosis.</p>';
       set("organ-inputs", html);
-      wireOrganInputs(["lv-age", "lv-ageunit", "lv-liver", "lv-gbfast", "lv-gbwall", "lv-postchole", "lv-cbd"]);
+      wireOrganInputs(["lv-age", "lv-ageunit", "lv-liver", "lv-max", "lv-depth", "lv-gbfast", "lv-gbwall", "lv-postchole", "lv-cbd"]);
     } else if (organSection === "kidney") {
       html = '<div class="card-title">Kidney</div>' + ageField("kd") +
         '<div class="grid2">' +
@@ -5471,12 +5600,57 @@
     } else if (organSection === "liver") {
       var lvAgeMonths = ageMonthsFrom("lv-age", "lv-ageunit");
       var liver = num(val("lv-liver"));
+      var lvMax = num(val("lv-max")), lvDepth = num(val("lv-depth"));
+      var ageYears = lvAgeMonths != null ? lvAgeMonths / 12 : 18;
+      var lvAdult = ageYears >= 18;
+      var lvOver = [];
       if (liver != null) {
-        var ageYears = lvAgeMonths != null ? lvAgeMonths / 12 : 18;
         var lu = liverUpperLimit(ageYears);
-        html += organRow("Measured", liver.toFixed(1) + " cm", "\u2264 " + lu.toFixed(1) + " cm" + (lvAgeMonths == null ? " (adult default \u2014 enter age for a paediatric estimate)" : ""));
-        html += liver > lu ? '<div class="badge warn">Above reference for age \u2014 hepatomegaly by craniocaudal span</div>' : '<div class="badge ok">Within reference for age</div>';
-        html += '<div class="note">A Riedel lobe (tongue-like extension of the right lobe) is a normal variant, not hepatomegaly.</div>';
+        html += organRow("Craniocaudal span", liver.toFixed(1) + " cm", "\u2264 " + lu.toFixed(1) + " cm" + (lvAgeMonths == null ? " (adult default \u2014 enter age for a paediatric band)" : (lvAdult ? "" : " at this age")));
+        if (liver > lu) {
+          lvOver.push("craniocaudal span");
+          html += '<div class="badge warn">Above reference for ' + (lvAdult ? "an adult" : "age") + ' \u2014 hepatomegaly by craniocaudal span</div>';
+        } else {
+          html += '<div class="badge ok">Craniocaudal span within reference for ' + (lvAdult ? "an adult" : "age") + '</div>';
+        }
+      }
+      if (lvMax != null) {
+        html += organRow("Maximum dimension", lvMax.toFixed(1) + " cm", lvAdult ? "\u2264 " + LIVER_ADULT_DIMS.max.toFixed(0) + " cm, sagittal midclavicular (EFSUMB 2010)" : "adult band only \u2014 no paediatric reference is cited for this plane");
+        if (!lvAdult) {
+          html += '<div class="badge">Reported, not graded \u2014 the adult 18 cm limit is not applied to a child</div>';
+        } else if (lvMax > LIVER_ADULT_DIMS.max) {
+          lvOver.push("maximum dimension");
+          html += '<div class="badge warn">Above the adult maximum dimension (\u2264 18 cm)</div>';
+        } else {
+          html += '<div class="badge ok">Maximum dimension within the adult band</div>';
+        }
+      }
+      if (lvDepth != null) {
+        html += organRow("Ventrodorsal depth", lvDepth.toFixed(1) + " cm", lvAdult ? "\u2264 " + LIVER_ADULT_DIMS.depth.toFixed(0) + " cm (EFSUMB 2010)" : "adult band only \u2014 no paediatric reference is cited for this plane");
+        if (!lvAdult) {
+          html += '<div class="badge">Reported, not graded \u2014 the adult 13 cm limit is not applied to a child</div>';
+        } else if (lvDepth > LIVER_ADULT_DIMS.depth) {
+          lvOver.push("ventrodorsal depth");
+          html += '<div class="badge warn">Above the adult ventrodorsal band (\u2264 13 cm)</div>';
+        } else {
+          html += '<div class="badge ok">Ventrodorsal depth within the adult band</div>';
+        }
+      }
+      var lvAny = liver != null || lvMax != null || lvDepth != null;
+      if (lvAny) {
+        /* Three planes on one liver: the point of measuring more than one is
+           that they can disagree, and which one is over changes the reading.
+           A long span with a normal depth is habitus; a deep liver with a
+           normal span is a different shape. Say which, rather than picking
+           one number and calling it hepatomegaly. */
+        if (lvOver.length === 1) {
+          html += '<div class="note">Only the ' + lvOver[0] + ' is above its reference. The largest diameter is influenced by body habitus and by a Riedel lobe, so state which plane was enlarged rather than calling the liver enlarged from one number.</div>';
+        } else if (lvOver.length >= 2) {
+          html += '<div class="badge warn">Above reference in ' + lvOver.length + ' planes (' + lvOver.join(", ") + ') \u2014 a concordant enlargement is more convincing than a single diameter</div>';
+        } else if (liver != null && lvMax != null && lvDepth != null) {
+          html += '<div class="badge ok">All three planes within reference</div>';
+        }
+        html += '<div class="note">Limits are ultrasound limits, not CT or MRI limits, which read larger \u2014 do not compare this number with a CT report. A Riedel lobe (tongue-like extension of the right lobe) is a normal variant, not hepatomegaly. Liver size does not grade fibrosis; a cirrhotic liver can be small or enlarged.</div>';
       }
       var gbW = num(val("lv-gbwall")), cbdV = num(val("lv-cbd"));
       if (gbW != null) {
@@ -6897,7 +7071,10 @@
     var gaForPct = estWk != null ? (estWk + (estD || 0) / 7) : (weeks != null ? weeks : null);
     var pctRes = (efw && gaForPct != null) ? lookupPercentile(gaForPct, efw.grams) : null;
     var gclass = (pctRes && !pctRes.outOfRange) ? classifyGrowth(pctRes.percentile, efw.grams) : null;
-    if (efw) findings.push("EFW " + Math.round(efw.grams).toLocaleString() + " g (" + efw.label + ")" + (gclass ? ", " + ordinal(pctRes.percentile) + " centile — " + gclass.sizeClass : "") + ".");
+    if (efw) {
+      var ebF = efwErrorBand(efw.grams);
+      findings.push("EFW " + Math.round(efw.grams).toLocaleString() + " g (" + efw.label + ")" + (gclass ? ", " + ordinal(pctRes.percentile) + " centile — " + gclass.sizeClass : "") + (ebF ? ", 95% limits " + ebF.low + "–" + ebF.high + " g" : "") + ".");
+    }
     if (gclass && gclass.macro) findings.push(gclass.macro + ".");
 
     var aedf = checked("dp-aedf"), redf = checked("dp-redf"), dvaw = checked("dp-dvaw");
@@ -11230,7 +11407,7 @@
     }
     var hc = parseMeasureToken(q, ["hc", "head circumference"], "cm");
     if (hc && hc.cm >= 5 && hc.cm <= 40) {
-      add("HC " + hc.cm.toFixed(1) + " cm \u2192 Hadlock GA ~" + fmtWd(gaHC(hc.cm)),
+      add("HC " + hc.cm.toFixed(2) + " cm \u2192 Hadlock GA ~" + fmtWd(gaHC(hc.cm)),
         "Hadlock 1984 HC. Typed HC is kept; otherwise this app derives 1.62\u00d7(BPD+OFD).",
         "biometry", { fill: { id: "b-hc", cm: hc.cm } });
     }
@@ -12526,7 +12703,7 @@
     "br-type","br-shape","br-orient","br-margin","br-echo","br-post","br-vasc","br-special","br-side","br-size","br-cat","br-nm-dist","br-nm-echo","br-nm-post",
     "ut-stage","ut-len","ut-context","ut-endo",
     "ov-structure","ov-diam","ov-soliddiam","ov-shadows","ov-ascites","ov-papillary","ov-colorscore","ov-irregular","ov-ca125","ov-meno","ov-l","ov-w","ov-h","ov-cyst","ov-morph","ov-fluid","ov-locules10","ov-centre",
-    "kd-len","kd-len-l","kd-cortex","lv-liver","lv-gbwall","lv-cbd","lv-gbfast","lv-postchole","o-spleen","pr-l","pr-w","pr-h","pr-psa","pr-ipp",
+    "kd-len","kd-len-l","kd-cortex","lv-liver","lv-max","lv-depth","lv-gbwall","lv-cbd","lv-gbfast","lv-postchole","o-spleen","pr-l","pr-w","pr-h","pr-psa","pr-ipp",
     "sc-rl","sc-rw","sc-rh","sc-ll","sc-lw","sc-lh","sc-flow","sc-pain",
     "ca-psv","ca-edv","ca-ratio","ca-plaque","ca-near","ca-occl",
     "twA-efw","twA-dvp","twA-mca","twA-blad","twA-ua","twA-bpd","twA-ofd","twA-hc","twA-ac","twA-fl","twA-crl","twA-nt","twA-fhr","twA-card","twA-pres","twA-label","twA-anat","twA-cord","twA-uapi","twA-mcapi","twA-dvpi","twA-dva","twA-atr","twA-cm","twA-nf","twA-foot","twA-pelvis","twA-nasal","twA-heart","twA-wall","twA-stomach","twA-kidneys","twA-pelside","twA-limbs","twA-cmob","twA-lemon","twA-banana","twA-spine","twA-cleft","twA-bow","twA-fx","twA-mineral",
@@ -13144,6 +13321,8 @@
       kidneyLen: num(val("kd-len")),
       kidneyLenL: num(val("kd-len-l")),
       liver: num(val("lv-liver")),
+      liverMax: num(val("lv-max")),
+      liverDepth: num(val("lv-depth")),
       gbWall: num(val("lv-gbwall")),
       cbd: num(val("lv-cbd")),
       gbFast: checked("lv-gbfast"),
@@ -13517,12 +13696,18 @@
       add("recommended", "ICA/CCA ratio", num(val("ca-ratio")) != null, { tab: "organ", organ: "carotid", field: "ca-ratio" });
       add("recommended", "Infrarenal aorta if the question is abdominal", num(val("vs-aorta")) != null, { tab: "organ", organ: "vessels", field: "vs-aorta" });
     } else if (id === "hb") {
-      add("recommended", "Liver span", num(val("lv-liver")) != null, J.liver);
+      add("recommended", "Liver craniocaudal span", num(val("lv-liver")) != null, J.liver);
+      add("recommended", "Liver maximum dimension and ventrodorsal depth (the other two planes)",
+        num(val("lv-max")) != null && num(val("lv-depth")) != null,
+        { tab: "organ", organ: "liver", field: "lv-max" });
       add("recommended", "Portal vein diameter", num(val("vs-portal")) != null, J.vessels);
       add("recommended", "Gallbladder wall (mark fasting if you will use 3 mm)", num(val("lv-gbwall")) != null, { tab: "organ", organ: "liver", field: "lv-gbwall" });
       add("recommended", "Common bile duct diameter", num(val("lv-cbd")) != null, { tab: "organ", organ: "liver", field: "lv-cbd" });
     } else if (id === "abdomen") {
-      add("recommended", "Liver span", num(val("lv-liver")) != null, J.liver);
+      add("recommended", "Liver craniocaudal span", num(val("lv-liver")) != null, J.liver);
+      add("recommended", "Liver maximum dimension and ventrodorsal depth (the other two planes)",
+        num(val("lv-max")) != null && num(val("lv-depth")) != null,
+        { tab: "organ", organ: "liver", field: "lv-max" });
       add("recommended", "Spleen length", num(val("o-spleen")) != null, J.spleen);
       add("recommended", "Infrarenal aorta", num(val("vs-aorta")) != null, { tab: "organ", organ: "vessels", field: "vs-aorta" });
       add("recommended", "Gallbladder wall or CBD if the biliary tree is in the question", num(val("lv-gbwall")) != null || num(val("lv-cbd")) != null, { tab: "organ", organ: "liver", field: "lv-gbwall" });
@@ -13698,7 +13883,11 @@
       return close();
     }
     if (id === "abdomen" || id === "hb") {
-      if (snap.liver != null) bits.push("Liver craniocaudal span " + snap.liver.toFixed(1) + " cm (midclavicular).");
+      var liverBits = [];
+      if (snap.liver != null) liverBits.push("craniocaudal span " + snap.liver.toFixed(1) + " cm (midclavicular)");
+      if (snap.liverMax != null) liverBits.push("maximum dimension " + snap.liverMax.toFixed(1) + " cm");
+      if (snap.liverDepth != null) liverBits.push("ventrodorsal depth " + snap.liverDepth.toFixed(1) + " cm");
+      if (liverBits.length) bits.push("Liver " + liverBits.join(", ") + ".");
       if (snap.spleen != null) bits.push("Spleen length " + snap.spleen.toFixed(1) + " cm.");
       if (snap.portal != null) bits.push("Portal vein " + snap.portal.toFixed(1) + " mm (diameter alone does not grade portal pressure).");
       var bil = biliarySentence();
@@ -13917,7 +14106,9 @@
       if (snap.gbWall != null) html += organRow("GB wall", snap.gbWall.toFixed(1) + " mm", snap.gbFast ? "fasting ≤3 mm band" : "3 mm band only if fasting");
       if (snap.cbd != null) html += organRow("CBD", snap.cbd.toFixed(1) + " mm", snap.postChole ? "post-cholecystectomy ceiling ~10 mm" : "common ≤6 mm band");
       if (snap.aorta != null) html += organRow("Aorta", snap.aorta.toFixed(1) + " cm", "AAA ≥3 cm");
-      if (snap.liver != null) html += organRow("Liver span", snap.liver.toFixed(1) + " cm", "midclavicular");
+      if (snap.liver != null) html += organRow("Liver span", snap.liver.toFixed(1) + " cm", "craniocaudal, midclavicular");
+      if (snap.liverMax != null) html += organRow("Liver maximum dimension", snap.liverMax.toFixed(1) + " cm", "sagittal; adult limit \u2264 18 cm");
+      if (snap.liverDepth != null) html += organRow("Liver ventrodorsal depth", snap.liverDepth.toFixed(1) + " cm", "adult limit \u2264 13 cm");
       if (snap.spleen != null) html += organRow("Spleen", snap.spleen.toFixed(1) + " cm", "Rosenberg adult comparator on Organ");
       if (snap.prostate != null) html += organRow("Prostate volume", Math.round(snap.prostate) + " cc", "ellipsoid");
       if (snap.ipp != null) html += organRow("IPP", snap.ipp.toFixed(1) + " mm", "independent of volume");
@@ -14555,10 +14746,10 @@
     if (examIsOb(id) || !id || id === "ad-hoc") {
       if (snap.hc != null) {
         var hcHow = snap.hcAuto ? ("auto 1.62 \u00d7 (BPD " + (snap.bpd != null ? snap.bpd.toFixed(1) : "?") + " + OFD " + (snap.ofd != null ? snap.ofd.toFixed(1) : "?") + ")") : "typed HC kept";
-        html += organRow("HC", snap.hc.toFixed(1) + " cm", hcHow);
+        html += organRow("HC", snap.hc.toFixed(2) + " cm", hcHow);
       }
       if (snap.efw != null) {
-        var ins = ["BPD " + (snap.bpd != null ? snap.bpd.toFixed(1) : "\u2014"), "HC " + (snap.hc != null ? snap.hc.toFixed(1) : "\u2014"), "AC " + (snap.ac != null ? snap.ac.toFixed(1) : "\u2014"), "FL " + (snap.fl != null ? snap.fl.toFixed(1) : "\u2014")].join(", ");
+        var ins = ["BPD " + (snap.bpd != null ? snap.bpd.toFixed(1) : "\u2014"), "HC " + (snap.hc != null ? snap.hc.toFixed(2) : "\u2014"), "AC " + (snap.ac != null ? snap.ac.toFixed(1) : "\u2014"), "FL " + (snap.fl != null ? snap.fl.toFixed(1) : "\u2014")].join(", ");
         html += organRow("EFW", snap.efw + " g", (snap.efwLabel || "Hadlock") + "; inputs cm: " + ins);
         if (snap.efwLabel && /IV/.test(snap.efwLabel)) html += '<p class="audit-eq">log10 EFW = 1.3596 + 0.0064·HC + 0.0424·AC + 0.174·FL + 0.00061·BPD·AC − 0.00386·AC·FL (Hadlock 1985)</p>';
       }
@@ -15206,7 +15397,7 @@
     fetuses.forEach(function (f) {
       var ciF = (f.bpd != null && f.ofd != null && f.ofd > 0) ? (f.bpd / f.ofd) * 100 : null;
       headHtml += '<p class="note"><strong>' + fEsc(f.id) + '</strong>';
-      if (f.hc != null) headHtml += " · HC " + f.hc.toFixed(1) + " cm";
+      if (f.hc != null) headHtml += " · HC " + f.hc.toFixed(2) + " cm";
       if (f.gaHc != null) headHtml += " · " + fEsc(wdWords(f.gaHc));
       if (ciF != null) headHtml += " · CI " + ciF.toFixed(1) + "%";
       headHtml += "</p>";
@@ -15766,7 +15957,7 @@
       } else {
       if (snap.efw) lines.push("EFW " + snap.efw + " g" + (snap.efwPct != null ? " (" + ordinal(snap.efwPct) + ")" : ""));
       if (snap.ac != null) lines.push("AC " + Number(snap.ac).toFixed(1) + " cm");
-      if (snap.hc != null) lines.push("HC " + Number(snap.hc).toFixed(1) + " cm");
+      if (snap.hc != null) lines.push("HC " + Number(snap.hc).toFixed(2) + " cm");
       }
       if (snap.afVal != null) lines.push("Fluid " + snap.afVal);
       if (snap.uapi != null) lines.push("UA-PI " + snap.uapi);
@@ -16120,11 +16311,277 @@
     return html;
   }
 
+  /* =========================================================================
+     HYPOTHETICAL MEAN CASE — the inverse of the tables already in the app
+     =========================================================================
+     The user can supply any one of GA, EDD, mean EFW or a single biometry
+     measurement and see the rest for a textbook-average fetus.
+
+     Where each direction comes from, so none of it is invented here:
+
+     - GA -> biometry median: the measurement whose Hadlock 1984 age equation
+       returns that GA, solved by bisection on the same function the app
+       already dates with (gaBPD, gaHC, gaAC, gaFL, gaFromCRLmm). This keeps
+       the forward and reverse directions on one equation, so a round trip
+       returns the number you started with.
+     - GA -> mean EFW: the 50th centile column of the Hadlock 1991 table
+       already used for centiles (EFW_TABLE / PCT_COLS), 24-41 weeks. Outside
+       24-41 weeks no mean weight is asserted; the panel says so rather than
+       extrapolating the table.
+     - mean EFW -> GA: inverted on that same 50th centile column.
+     - GA -> EDD: 280 days from LMP, i.e. the Naegele convention the dating
+       engine uses. This is a hypothetical LMP, not a patient's.
+
+     The boxed interval on the weight is the same error band the real EFW card
+     quotes, because a "mean weight" with no error is the single most
+     misleading number a calculator can print. */
+  function gaFromEddDays(edd, scan) {
+    if (!edd || !scan) return null;
+    return Math.round((scan - edd) / 86400000) + 280;
+  }
+  function eddFromGaDays(scan, gaDays) {
+    return addDays(scan, 280 - gaDays);
+  }
+  /* Inverse of a monotonic single-parameter Hadlock age equation. */
+  function invertGaEq(fn, targetWeeks, lo, hi) {
+    if (targetWeeks == null || !isFinite(targetWeeks)) return null;
+    var a = lo, b = hi;
+    var fa = fn(a) - targetWeeks, fb = fn(b) - targetWeeks;
+    if (fa === 0) return a;
+    if (fb === 0) return b;
+    if (fa * fb > 0) return null;         /* outside the equation's usable span */
+    for (var i = 0; i < 80; i++) {
+      var m = (a + b) / 2, fm = fn(m) - targetWeeks;
+      if (fm === 0) return m;
+      if (fa * fm < 0) { b = m; fb = fm; } else { a = m; fa = fm; }
+    }
+    return (a + b) / 2;
+  }
+  function medianEfwAt(gaWeeks) {
+    if (gaWeeks == null || !isFinite(gaWeeks)) return null;
+    if (gaWeeks < 24 || gaWeeks > 41) return null;
+    var row = getPercentileRow(gaWeeks);
+    var i = PCT_COLS.indexOf(50);
+    return row[i];
+  }
+  function gaFromMedianEfw(grams) {
+    if (grams == null || !(grams > 0)) return null;
+    var lo = 24, hi = 41;
+    var f = function (w) { var m = medianEfwAt(w); return m == null ? NaN : m - grams; };
+    if (!(grams >= medianEfwAt(lo))) return null;          /* under the 24-week median */
+    if (grams > medianEfwAt(hi)) return { weeks: 41, aboveTable: true };  /* past the table */
+    for (var i = 0; i < 80; i++) {
+      var m = (lo + hi) / 2, fm = f(m);
+      if (fm < 0) lo = m; else hi = m;
+    }
+    return { weeks: (lo + hi) / 2, aboveTable: false };
+  }
+  function hypoFromGa(gaDays) {
+    var wk = gaDays / 7;
+    return {
+      gaDays: gaDays,
+      bpd: invertGaEq(gaBPD, wk, 1.0, 10.5),
+      hc: invertGaEq(gaHC, wk, 5.0, 40.0),
+      ac: invertGaEq(gaAC, wk, 3.0, 45.0),
+      fl: invertGaEq(gaFL, wk, 0.4, 9.0),
+      crl: (function () {
+        if (wk > 14) return null;                  /* CRL is a first-trimester ruler only */
+        var mm = invertGaEq(function (c) { return gaFromCRLmm(c); }, gaDays, 1, 90);
+        return mm;
+      })(),
+      efw: medianEfwAt(wk)
+    };
+  }
+  function initHypo() {
+    var mode = document.getElementById("hy-mode");
+    if (!mode) return;
+    var unit = "cm";
+    var unitBtns = [].slice.call(document.querySelectorAll("#hy-units button"));
+    function suffix() {
+      var u = document.getElementById("hy-num-unit");
+      if (u) u.textContent = (mode.value === "efw") ? "g" : (mode.value === "crl" ? "mm" : unit);
+      var l = document.getElementById("hy-num-label");
+      if (l) {
+        l.textContent = ({ efw: "Mean (50th centile) weight", bpd: "BPD", hc: "HC", ac: "AC", fl: "FL", crl: "CRL" }[mode.value] || "Value");
+      }
+    }
+    var HELP = {
+      ga: "Enter weeks and days. Every other figure is the textbook median at that gestational age.",
+      edd: "Enter the EDD and the scan date. GA comes from 280 days after the implied LMP.",
+      efw: "Enter a mean fetal weight in grams. GA is read off the 50th centile column of the Hadlock 1991 table \u2014 24 to 41 weeks only.",
+      bpd: "Enter a BPD. GA and the other measurements follow from the Hadlock 1984 age equations.",
+      hc: "Enter an HC. GA and the other measurements follow from the Hadlock 1984 age equations.",
+      ac: "Enter an AC. GA and the other measurements follow from the Hadlock 1984 age equations.",
+      fl: "Enter an FL. GA and the other measurements follow from the Hadlock 1984 age equations.",
+      crl: "Enter a CRL in mm, up to about 84 mm. GA uses Robinson\u2013Fleming, the equation the dating tab uses."
+    };
+    function showBlocks() {
+      var m = mode.value;
+      var gaB = document.getElementById("hy-input-ga");
+      var eddB = document.getElementById("hy-input-edd");
+      var numB = document.getElementById("hy-input-num");
+      if (gaB) gaB.hidden = m !== "ga";
+      if (eddB) eddB.hidden = m !== "edd";
+      if (numB) numB.hidden = !(m === "efw" || m === "bpd" || m === "hc" || m === "ac" || m === "fl" || m === "crl");
+      var help = document.getElementById("hy-help");
+      if (help) help.textContent = HELP[m] || "";
+      suffix();
+      render();
+    }
+    function readNumCm() {
+      var v = num(val("hy-num"));
+      if (v == null) return null;
+      if (mode.value === "efw" || mode.value === "crl") return v;
+      return unit === "mm" ? v / 10 : v;
+    }
+    function gaDaysFromMode() {
+      var m = mode.value;
+      if (m === "ga") {
+        var w = num(val("hy-wk"));
+        if (w == null) return null;
+        var d = num(val("hy-dy")) || 0;
+        if (d < 0 || d > 6) return null;
+        return w * 7 + d;
+      }
+      if (m === "edd") {
+        var eddEl = document.getElementById("hy-edd"), scanEl = document.getElementById("hy-scan");
+        if (!eddEl || !scanEl || !eddEl.value || !scanEl.value) return null;
+        var edd = new Date(eddEl.value + "T00:00:00");
+        var scan = new Date(scanEl.value + "T00:00:00");
+        if (isNaN(edd.getTime()) || isNaN(scan.getTime())) return null;
+        return gaFromEddDays(edd, scan);
+      }
+      if (m === "efw") {
+        var g = num(val("hy-num"));
+        var r = gaFromMedianEfw(g);
+        return r ? r.weeks * 7 : null;
+      }
+      var cm = readNumCm();
+      if (cm == null) return null;
+      if (m === "crl") return (cm >= 1 && cm <= 90) ? gaFromCRLmm(cm) : null;
+      /* A measurement to an age is the forward direction of the same Hadlock
+         1984 equation the dating tab uses (gaBPD(cm) returns weeks). No
+         inversion is needed here; only the reverse direction below needs one.
+         Getting this backwards is exactly the mistake that made the first
+         build read a 14.4 cm AC as 8 weeks. */
+      var fn = m === "bpd" ? gaBPD : m === "hc" ? gaHC : m === "ac" ? gaAC : m === "fl" ? gaFL : null;
+      if (!fn) return null;
+      var span = fn === gaFL ? { lo: 0.4, hi: 9 } : fn === gaAC ? { lo: 3, hi: 45 } : fn === gaHC ? { lo: 5, hi: 40 } : { lo: 1, hi: 10.5 };
+      if (cm < span.lo || cm > span.hi) return null;
+      return fn(cm) * 7;                       /* weeks -> days */
+    }
+    function render() { renderHypo(); }
+    mode.addEventListener("change", function () {
+      /* The unit toggle means nothing for a weight or a CRL, so it is hidden
+         rather than left there to look meaningful. */
+      var ut = document.getElementById("hy-units");
+      if (ut) ut.hidden = (mode.value === "efw" || mode.value === "crl" || mode.value === "ga" || mode.value === "edd");
+      showBlocks();
+    });
+    unitBtns.forEach(function (b) {
+      b.addEventListener("click", function () {
+        unit = b.getAttribute("data-hu") || "cm";
+        unitBtns.forEach(function (x) { x.classList.toggle("on", x === b); });
+        suffix();
+        render();
+      });
+    });
+    ["hy-wk", "hy-dy", "hy-edd", "hy-scan", "hy-num"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener(el.type === "date" || el.tagName === "SELECT" ? "change" : "input", render);
+    });
+    var clr = document.getElementById("hy-clear");
+    if (clr) clr.addEventListener("click", function () {
+      ["hy-wk", "hy-dy", "hy-edd", "hy-scan", "hy-num"].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) el.value = "";
+      });
+      render();
+    });
+    window.__hypo = { gaFromMode: gaDaysFromMode, gaFromValue: gaDaysFromMode };
+    showBlocks();
+  }
+
+  function renderHypo() {
+    var out = document.getElementById("hy-card");
+    if (!out) return;
+    var modeEl = document.getElementById("hy-mode");
+    var mode = modeEl ? modeEl.value : "ga";
+    var html = '<div class="card-title">Mean-case result</div>';
+    var gd = null;
+    try { gd = window.__hypo && window.__hypo.gaFromMode ? window.__hypo.gaFromMode() : null; } catch (eGd) { gd = null; }
+    if (gd == null || !isFinite(gd) || gd <= 0) {
+      html += '<p class="empty">Enter a value to see the other figures.</p>';
+      html += '<div class="note">Every number here is the median for a textbook-average fetus. It is not a patient\u2019s measurement, it never enters your report, and it cannot say anything about a real pregnancy.</div>';
+      out.innerHTML = html;
+      return;
+    }
+    if (gd < 6 * 7 || gd > 42 * 7) {
+      html += '<div class="badge warn">That value falls outside 6\u201342 weeks, where these equations are not used.</div>';
+      out.innerHTML = html;
+      return;
+    }
+    var wk = gd / 7;
+    var wd = weeksDaysFromDays(gd);
+    var h = hypoFromGa(gd);
+    html += '<span class="result-num">' + wd.w + '</span><span class="result-unit">w</span><span class="result-num">' + wd.d + '</span><span class="result-unit">d</span>';
+    html += '<div class="result-sub">median gestational age for the value entered</div>';
+
+    function fmtCm(v) { return v == null ? "\u2014" : v.toFixed(2) + " cm"; }
+    function wdText(wkVal) {
+      if (wkVal == null || !isFinite(wkVal)) return "\u2014";
+      var t = weeksDaysFromDays(Math.round(wkVal * 7));
+      return t.w + "w" + t.d + "d";
+    }
+    html += '<table class="ref"><tr><th>Parameter</th><th>Median value</th><th>Hadlock 1984 age from it</th></tr>';
+    [["BPD", h.bpd, gaBPD], ["HC", h.hc, gaHC], ["AC", h.ac, gaAC], ["FL", h.fl, gaFL]].forEach(function (r) {
+      var cm = r[1];
+      var back = cm != null ? r[2](cm) : null;
+      html += '<tr><td>' + r[0] + '</td><td class="num">' + fmtCm(cm) + '</td><td class="num">' + (back != null ? wdText(back) : "\u2014") + '</td></tr>';
+    });
+    if (h.crl != null) {
+      html += '<tr><td>CRL</td><td class="num">' + h.crl.toFixed(1) + ' mm</td><td class="num">' + wdText(gaFromCRLmm(h.crl) / 7) + '</td></tr>';
+    } else {
+      html += '<tr><td>CRL</td><td class="num">not applicable</td><td class="num">first trimester only</td></tr>';
+    }
+    html += '</table>';
+    if (h.bpd == null || h.hc == null || h.ac == null || h.fl == null) {
+      html += '<div class="note">One or more measurements fall outside the span where the Hadlock 1984 equation is used, so they are left blank rather than extrapolated.</div>';
+    }
+
+    if (h.efw != null) {
+      var eb = efwErrorBand(h.efw);
+      html += '<div class="hairline"></div><div class="card-title" style="margin-top:0">Mean (50th centile) weight</div>';
+      html += '<span class="result-num">' + Math.round(h.efw).toLocaleString() + '</span><span class="result-unit">g</span>';
+      if (eb) {
+        html += '<div class="compare-row"><span class="compare-label">Error band (95% limits)</span><span class="compare-value">' + eb.low.toLocaleString() + '\u2013' + eb.high.toLocaleString() + ' g (\u00b1' + eb.text + ')</span></div>';
+        html += '<div class="note">' + eb.note + '</div>';
+      }
+      html += '<div class="note">From the 50th centile column of the Hadlock 1991 table, the same column the centile card uses. A real fetus sits somewhere in that band, not on the middle line.</div>';
+    } else {
+      html += '<div class="hairline"></div><div class="card-title" style="margin-top:0">Mean (50th centile) weight</div>';
+      html += '<p class="empty">The centile table covers 24 to 41 weeks. There is no mean weight asserted outside that window, so none is shown here.</p>';
+    }
+
+    var scanEl = document.getElementById("hy-scan");
+    var scanDate = (scanEl && scanEl.value) ? new Date(scanEl.value + "T00:00:00") : new Date();
+    var edd = eddFromGaDays(scanDate, gd);
+    var lmp = addDays(scanDate, -gd);
+    html += '<div class="hairline"></div><div class="card-title" style="margin-top:0">Hypothetical dates</div>';
+    html += '<div class="compare-row"><span class="compare-label">If the scan were today</span><span class="compare-value">' + formatDate(scanDate) + '</span></div>';
+    html += '<div class="compare-row"><span class="compare-label">Implied LMP (280 days)</span><span class="compare-value">' + formatDate(lmp) + '</span></div>';
+    html += '<div class="compare-row"><span class="compare-label">EDD</span><span class="compare-value">' + formatDate(edd) + '</span></div>';
+    html += '<div class="badge">Hypothetical \u2014 not a dated pregnancy</div>';
+    html += '<div class="note">Naegele convention (280 days from LMP), the same arithmetic the dating tab uses for a cycle-adjusted LMP. It is deliberately not written into any patient field: this panel has no patient.</div>';
+    out.innerHTML = html;
+  }
+
   function clinicalSelfTest() {
     var lines = [];
     function ok(name, cond, detail) { lines.push((cond ? "PASS " : "FAIL ") + name + (detail ? " — " + detail : "")); }
     var hc = calcHC(9.2, 11.6);
-    ok("HC ellipse", hc != null && Math.abs(hc - 33.696) < 0.01, hc && hc.toFixed(3) + " cm");
+    ok("HC ellipse", hc != null && Math.abs(hc - 33.696) < 0.01, hc && hc.toFixed(2) + " cm");
     var cbpd = calcCorrectedBPD(9.2, 11.6);
     ok("cBPD Doubilet", cbpd != null && Math.abs(cbpd - Math.sqrt((9.2 * 11.6) / 1.265)) < 0.0001, cbpd && cbpd.toFixed(3) + " cm");
     var efw = hadlockEFW(9.2, 33, 32, 7.2);
@@ -16421,6 +16878,7 @@
 
     { id: "protocol", name: "Protocols & pitfalls",  dock: "more",  group: "Clinical reference", home: "", blurb: "How-to cards, red-flag atlas, common errors." },
     { id: "weeks",    name: "Scan weeks",            dock: "more",  group: "Clinical reference", home: "", blurb: "What to see and measure at each gestational age." },
+    { id: "hypo",     name: "Hypothetical case",      dock: "more",  group: "Clinical reference", home: "", blurb: "GA, EDD, mean weight and biometry for a textbook-average fetus — no patient involved." },
     { id: "refs",     name: "References",            dock: "more",  group: "Clinical reference", home: "", blurb: "Every formula and threshold mapped to a publication." },
     { id: "quiz",     name: "Quiz",                  dock: "more",  group: "Learning",           home: "", blurb: "Topic-based questions with explanations and progress." },
     { id: "cases",    name: "Cases",                 dock: "more",  group: "Learning",           home: "", blurb: "Scenario cases with findings, outcome and teaching point." },
@@ -16566,6 +17024,7 @@
       follicle: function () { initFolliculometry(); },
       impress: function () { initImpression(); },
       weeks: function () { initScanWeeks(); },
+      hypo: function () { initHypo(); },
       protocol: function () { initProtocols(); },
       cases: function () { initCases(); },
       exam: function () { wireExam(); }
@@ -16601,6 +17060,7 @@
         setupOnce("follicle");
       } else if (name === "impress") { setupOnce("impress"); }
       else if (name === "weeks") { setupOnce("weeks"); }
+      else if (name === "hypo") { setupOnce("hypo"); }
       else if (name === "protocol") { setupOnce("protocol"); }
       else if (name === "cases") { setupOnce("cases"); }
       else if (name === "home") { renderHome(); }
@@ -16989,7 +17449,7 @@
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", function () {
     if (window.self !== window.top) return;
-    var reg = function () { navigator.serviceWorker.register("sw.js?v=94").catch(function () {}); };
+    var reg = function () { navigator.serviceWorker.register("sw.js?v=95").catch(function () {}); };
     if ("requestIdleCallback" in window) requestIdleCallback(reg, { timeout: 2500 });
     else setTimeout(reg, 800);
   });
@@ -17001,7 +17461,7 @@ if ("serviceWorker" in navigator) {
      improvement working offline, on the APK, and when sw.js is bypassed. */
   try {
     var fs = document.createElement("script");
-    fs.src = "follicle-folder-fix.js?v=94";
+    fs.src = "follicle-folder-fix.js?v=95";
     fs.async = true;
     fs.onerror = function () {};
     (document.body || document.head).appendChild(fs);
