@@ -31,6 +31,17 @@ This repository is a **static GitHub Pages app** (`index.html` plus icons). Open
 
 Teaching series are on the Folliculometry tab: **Load ovulatory example** and **Load irregular / inconclusive**.
 
+## What changed in 3.32.0 (acronyms, and dates instead of cycle days)
+
+- **A glossary for every short form.** About → *Acronyms, abbreviations and symbols* holds 159 entries grouped by domain (biometry, Doppler, gynaecology, societies, mnemonics, app/format terms). Each entry gives the expansion, what it means for the number you are entering, and the setting it is used in — so `PI` is defined as a formula and `MoM` as a normalisation, not just spelled out.
+- **Collisions are named, not hidden.** `cm` (centimetre vs cisterna magna), `ET` (endometrial thickness vs embryo transfer), `CL` (corpus luteum vs older usage for crown–rump length) and `LMS` (the lambda–mu–sigma chart model vs LMP) each carry a caution.
+- **Named rules explain themselves.** Naegele, Robinson, Hellman/Kobayashi, Doubilet & Benson, Doubilet & Greenes, Manning, Quintero, Jacobs RMI, Lambert, Andrade, Grantz, Prince & Stark and the Khalil consensus each say what the eponym means and where it is used.
+- **The glossary is a search hit.** `JUMP_INDEX` carries an entry, so typing `EFW`, `CPR` or `MoM` and pressing Enter opens About with the filter already applied to that term.
+- **Spelled out where it is first met.** Dating labels CRL and MSD; Biometry labels BPD, OFD, HC, AC and FL; Doppler card titles name the umbilical, middle cerebral, uterine and ductus venosus vessels, and define CPR; the BPP card expands BPP and NST.
+- **Trigger → calendar dates.** A recorded hCG/agonist trigger now prints the 34–37 h retrieval window and the 24–42 h IUI window as real dates (`fTriggerWindowText`), plus how long ago it was given, with the explicit caveat that nothing is scheduled by the app.
+- **Progesterone advice carries the NICE bands** (test 7 days before the expected period, not fixed day 21; >30 nmol/L consistent with ovulation, 16–28 equivocal, <30 review or repeat) instead of one bare number.
+- Tests: `tools/audit-tests.js` is now **61 assertions**, including that every high-traffic abbreviation has an entry, no entry is a bare expansion, colliding forms carry a caution, the filter counts and empties correctly, and the trigger/progesterone text names its windows and bands.
+
 ## What changed in 3.31.0 (whole-app audit pass)
 
 - **Escaping is real.** Both escaping helpers had been identity functions, so quiz, case and report text was injected as markup. `esc()` now escapes `& < > " '`, with `fEsc` as the single implementation.
