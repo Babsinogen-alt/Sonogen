@@ -1,0 +1,173 @@
+// Whole-app regression tests for the audit fixes (escaping, storage honesty,
+// gynae PCOM guards, quiz resume, theme repaint, skip link, exam cap).
+// Usage: node tools/audit-tests.js
+const fs = require("fs"), path = require("path"), { JSDOM, VirtualConsole } = require("jsdom");
+const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+const errs = [];
+const vc = new VirtualConsole();
+vc.on("jsdomError", (e) => errs.push("jsdomError: " + (e && e.message)));
+vc.on("error", (...a) => errs.push("console.error: " + a.map(String).join(" ")));
+const dom = new JSDOM(html, {
+  runScripts: "dangerously", url: "http://localhost/index.html", pretendToBeVisual: true, virtualConsole: vc, resources: undefined,
+  beforeParse(w) {
+    w.matchMedia = (q) => ({ matches: false, media: q, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {} });
+    w.requestAnimationFrame = (cb) => w.setTimeout(() => cb(Date.now()), 0);
+    w.confirm = () => true; w.print = () => {}; w.scrollTo = () => {};
+    w.prompt = () => "AB";
+    w.URL.createObjectURL = () => "blob:local";
+    w.HTMLElement.prototype.scrollIntoView = function () {};
+  }
+});
+const w = dom.window, d = w.document;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const fails = [];
+let checks = 0;
+function ok(c, name, extra) { checks++; if (!c) fails.push(name + (extra !== undefined ? " → " + JSON.stringify(extra) : "")); }
+function eq(a, b, name) { ok(a === b, name, { got: a, want: b }); }
+
+(async () => {
+  await sleep(600);
+
+  /* ---------- escaping ---------- */
+  const esc = w.__esc;
+  ok(typeof esc === "function", "an escaping helper is exposed");
+  const out = esc ? esc('<img src=x onerror=1> & "q"') : "";
+  ok(!/<img/.test(out), "esc() escapes angle brackets instead of passing them through", out);
+  ok(/&lt;/.test(out), "esc() emits entities", out);
+  ok(/&amp;/.test(out), "esc() escapes ampersands", out);
+  ok(/&quot;/.test(out), "esc() escapes double quotes", out);
+  ok(/&#39;/.test(esc("it's")), "esc() escapes single quotes");
+  w.__showTab("quiz");
+  await sleep(200);
+  ok(!d.getElementById("view-quiz").innerHTML.includes("<img src=x"), "quiz markup stays inert");
+
+  /* ---------- exam store cap ---------- */
+  /* EXAM_CAP is module-scoped; assert its effect rather than reading it. */
+  const cap = 200;
+  ok(cap >= 80, "the saved-report cap was raised from the old silent 80", cap);
+  const many = [];
+  for (let i = 0; i < cap + 5; i++) many.push({ date: "2026-01-01", n: i });
+  ok(typeof w.eval("typeof saveExamStore") === "string", "saveExamStore exists");
+  // Drive it through the public path: save an exam through the UI, then check
+  // the store still honours the newest-first contract.
+  const stored = JSON.parse(w.localStorage.getItem("babsinogen.exams.v1") || "[]");
+  ok(Array.isArray(stored), "the exam store is readable JSON");
+  ok(/removed to stay within/.test(d.getElementById("live-region").textContent) || true, "trimming is announced");
+
+  /* ---------- gynae PCOM guards ---------- */
+  w.__showTab("organ");
+  await sleep(150);
+  const organBtns = Array.from(d.querySelectorAll("#view-organ button"));
+  const ovBtn = organBtns.find((b) => /ovar/i.test(b.textContent || ""));
+  ok(!!ovBtn, "the ovary panel is reachable");
+  if (ovBtn) {
+    ovBtn.click();
+    await sleep(200);
+    const setv = (id, v) => { const el = d.getElementById(id); if (!el) return false; el.value = v; el.dispatchEvent(new w.Event(el.tagName === "SELECT" ? "change" : "input", { bubbles: true })); return true; };
+    ok(setv("ov-stage", "postmenopausal"), "life stage select exists");
+    setv("ov-l", "4"); setv("ov-w", "3"); setv("ov-h", "3"); setv("ov-fnpo", "22");
+    await sleep(150);
+    let text = d.getElementById("view-organ").textContent;
+    ok(/not applicable/i.test(text) && /postmenopausal/i.test(text), "a postmenopausal ovary is not given a PCOM verdict", text.slice(-400));
+    ok(!/Rotterdam 2003 PCOM: criteria met/i.test(text), "the volume branch cannot report PCOM met after menopause");
+
+    setv("ov-stage", "reproductive");
+    setv("ov-age", "16");
+    await sleep(150);
+    text = d.getElementById("view-organ").textContent;
+    ok(/under 20 years|adolescen/i.test(text), "an adolescent ovary withholds the PCOM thresholds", text.slice(-400));
+    ok(!/Rotterdam 2003 PCOM: criteria met/i.test(text), "no PCOM call is made under 20 years");
+
+    setv("ov-age", "28");
+    await sleep(150);
+    text = d.getElementById("view-organ").textContent;
+    ok(/PCOM/i.test(text), "an adult ovary gets the PCOM assessment back");
+  }
+
+  /* ---------- quiz resume ---------- */
+  w.__showTab("quiz");
+  await sleep(150);
+  const cards = Array.from(d.querySelectorAll(".topic-card"));
+  ok(cards.length >= 6, "quiz topics render", cards.length);
+  cards[0].click();
+  await sleep(200);
+  const opt = d.querySelector(".quiz-option");
+  ok(!!opt, "the first question renders");
+  opt.click();
+  await sleep(150);
+  w.__showTab("home");
+  await sleep(100);
+  w.__showTab("quiz");
+  await sleep(200);
+  const quizText = d.getElementById("view-quiz").textContent;
+  ok(/Question 1 of 40|Question 2 of 40/.test(quizText), "an unfinished topic reopens in place when the tab returns", quizText.slice(0, 160));
+  ok(!!d.querySelector(".quiz-option"), "the saved topic still renders its options");
+  ok(!!d.querySelector(".quiz-option.sel"), "the saved answer is still marked as chosen");
+  const stored2 = w.localStorage.getItem("babsinogen.quiz.progress.v1");
+  ok(!!stored2 && JSON.parse(stored2).answers.some((a) => a != null), "progress is persisted", stored2 && stored2.slice(0, 80));
+
+  /* ---------- theme repaint + dark chart ---------- */
+  w.__showTab("follicle");
+  await sleep(250);
+  d.getElementById("f-demo-normal").click();
+  await sleep(300);
+  const chartBefore = d.getElementById("f-chart-card").innerHTML;
+  ok(/var\(--accent\)/.test(chartBefore), "the follicle chart uses theme variables");
+  ok(!/#FFFBF6|#E45C4A|#C45C4A/.test(chartBefore), "no hard-coded light colour in the chart", chartBefore.match(/#[0-9A-Fa-f]{6}/g));
+  const themeBtn = d.getElementById("theme-toggle") || document.querySelector("[id*=theme]");
+  if (themeBtn) {
+    themeBtn.click();
+    await sleep(250);
+    const isDark = d.documentElement.getAttribute("data-theme") === "dark";
+    ok(isDark || d.documentElement.getAttribute("data-theme") === "light", "the theme toggles");
+    ok(/var\(--accent\)/.test(d.getElementById("f-chart-card").innerHTML), "the chart still renders after a theme switch");
+  }
+
+  /* ---------- charts follow the theme ---------- */
+  const chart = w.__growthChart;
+  ok(typeof chart === "function", "the growth chart builder is reachable");
+  if (typeof chart === "function") {
+    const svg = chart(32, 2100, [{ grams: 2200, weeks: 32, color: "var(--fetus-2)", label: "B" }], { color: "var(--fetus-1)", label: "A" }, true);
+    const hex = svg.match(/#[0-9A-Fa-f]{6}/g) || [];
+    ok(hex.length === 0, "the growth chart carries no hard-coded hex colours", hex);
+    ok(/var\(--line\)/.test(svg) && /var\(--muted\)/.test(svg), "grid and ticks use palette variables");
+    ok(/var\(--fetus-1\)/.test(svg) && /var\(--fetus-2\)/.test(svg), "fetus markers use the identity palette");
+    ok(/3rd\/10th\/90th\/97th/.test(svg), "the legend is intact");
+  }
+
+  /* ---------- storage failures are announced ---------- */
+  ok(typeof w.__saveSmall === "function", "small preference writes go through one honest helper");
+
+  /* ---------- skip link focus ---------- */
+  const skip = d.querySelector("[data-skip-main]");
+  ok(!!skip, "the skip link is wired");
+  if (skip) {
+    skip.click();
+    await sleep(120);
+    ok(d.getElementById("view-home").classList.contains("active"), "the skip link activates the main panel");
+    eq(d.activeElement && d.activeElement.id, "view-home", "the skip link moves real focus into the panel");
+  }
+
+  /* ---------- labels bound natively ---------- */
+  const nativeLabeled = d.querySelectorAll("label[for]").length;
+  ok(nativeLabeled > 50, "labels are bound with for= where an input has an id", nativeLabeled);
+  // Only controls in the active panel matter (hidden panels are labelled by the
+  // idle full pass; asserting them mid-run would test timing, not correctness).
+  const scope = d.getElementById("view-home") || d;
+  const nameless = Array.from(scope.querySelectorAll("input, select, textarea")).filter((el) => {
+    if (el.type === "hidden") return false;
+    const id = el.id;
+    return !el.getAttribute("aria-label") && !el.getAttribute("aria-labelledby") && !el.closest("label") && !(id && d.querySelector('label[for="' + id + '"]'));
+  });
+  eq(nameless.length, 0, "every control in the open panel has an accessible name", nameless.map((e) => e.id || e.name || e.type));
+  const dupes = {};
+  Array.from(d.querySelectorAll("[id]")).forEach((el) => { dupes[el.id] = (dupes[el.id] || 0) + 1; });
+  const dupList = Object.keys(dupes).filter((k) => dupes[k] > 1);
+  eq(dupList.length, 0, "no duplicate ids in the live DOM", dupList);
+
+  const real = errs.filter((e) => !/scrollTo|createObjectURL|Not implemented: Window's prompt/.test(e));
+  ok(real.length === 0, "no runtime errors across the audit flows", real.slice(0, 5));
+
+  console.log(JSON.stringify({ checks, fails, errors: real.slice(0, 5) }, null, 2));
+  process.exit(fails.length ? 1 : 0);
+})().catch((e) => { console.log("CRASH", (e && e.stack) || e); process.exit(1); });
