@@ -31,6 +31,16 @@ This repository is a **static GitHub Pages app** (`index.html` plus icons). Open
 
 Teaching series are on the Folliculometry tab: **Load ovulatory example** and **Load irregular / inconclusive**.
 
+## What changed in 3.30.0 (data integrity, entry speed, dark mode)
+
+- **A save can no longer fail silently.** `fSaveState` now returns a result and, on a full or blocked device, tells the user and points at the backup — previously the exception was swallowed and the UI still said “Scan saved”.
+- **One scan per folder per day.** A same-date save offers to replace the existing scan instead of silently doubling the timeline; future-dated scans are refused.
+- **Faster entry.** Paste a whole set into any diameter box (`R 18x17, L 9x8`, decimal commas tolerated, one pair per line); Enter/↓ moves to the next row and adds one at the end, ↑ goes back; **Add follicle** inserts at the top and focuses d1; a **Fill typical dimensions** preset seeds a normal reproductive-age ovary for editing.
+- **One endometrium engine.** Folliculometry and the gynae module now share `endoPremenopausal(mm, phase)`, so a 6.5 mm lining is described identically in both tabs, phase-aware (a thin shedding lining on day 3 is normal; the same number in the late follicular phase is a finding).
+- **Dark mode fixed.** Both growth charts draw from CSS variables (`var(--panel)`, `var(--line)`, `var(--accent)`, `var(--muted)`), and the new folliculometry chips, tags and tables have `[data-theme="dark"]` rules.
+- **Stale APK withdrawn.** The header no longer offers the old APK download; the install note points at Add to Home screen, which serves the current build and self-updates.
+- Tests: `tools/follicle2.js` is now **211 assertions**, including paste-parsing edge cases, the failed-write contract, duplicate/future dates, the shared endometrium bands and a check that no hard-coded light-theme colour remains in the chart markup.
+
 ## What changed in 3.29.0 (folliculometry only — no obstetric formula changed)
 
 - **Measurement.** Two orthogonal diameters are the default mean; a third is optional and is recommended for follicles ≥15 mm. A single diameter is stored and reported as a single diameter, never as a mean.
@@ -45,7 +55,7 @@ Teaching series are on the Folliculometry tab: **Load ovulatory example** and **
 - **Export.** Print series (a clean print/PDF of the series only) and Copy summary (plain text for the notes field).
 - **Validation before saving** refuses diameters outside 1–99 mm, a d2 without a d1, partial ovarian volumes, antral counts outside 0–60, cycle day 0 and a 60 mm endometrium; a soft warning flags three diameters that differ by more than 15 mm.
 - **Bugs fixed.** The cycle context was rewritten from the form on every render; cycle-day overrides could inject NaN; the free-fluid sign was duplicated; folder age was never stored; the demo series had no antral data.
-- Tests: `node tools/follicle2.js` — 170 assertions over every rule above; `npm run check` runs the harness, accessibility, workflow and folliculometry suites.
+- Tests: `node tools/follicle2.js` — 211 assertions over every rule above; `npm run check` runs the harness, accessibility, workflow and folliculometry suites.
 
 ## What changed in 3.28.0 (interface and reliability only — no formula changed)
 
