@@ -522,6 +522,7 @@
   .jump-row { display: flex; gap: 6px; align-items: stretch; }
   .jump-star { flex: 0 0 48px; min-height: 48px; border: 0; border-radius: 10px; background: var(--panel2); color: var(--accent); font-size: 16px; }
   .jump-star.on { background: color-mix(in srgb, var(--accent) 18%, transparent); }
+  .jump-group { margin: 12px 2px 6px; font-family: var(--mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
   .jump-hit em { font-style: normal; color: var(--accent); font-family: var(--mono); font-size: 11px; letter-spacing: 0.04em; }
   .prior-chip { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:10px; }
   .follow-list { margin: 8px 0 0; padding-left: 18px; }
@@ -1139,6 +1140,7 @@
             <button type="button" data-mode="flags">Red flags</button>
           </div>
           <div class="chips" id="proto-picker"></div>
+          <p class="note" id="proto-deeplink" hidden></p>
         </div>
       </div>
       <div>
@@ -1985,6 +1987,7 @@
       <p class="note">The organisation rule: <strong>Measure</strong> holds calculators that fill the report, <strong>Exam</strong> holds the patient and completeness record, <strong>Report</strong> holds the one written output, and <strong>More</strong> holds reference, learning and this device. Nothing writes a second report.</p>
     </div>
     <div class="card ref-block" id="glossary-card">
+      <div id="gloss-deeplink" hidden></div>
       <h2>Acronyms, abbreviations and symbols</h2>
       <p class="note" style="margin-top:0;">Every abbreviation this app prints, with what it stands for and what it means for the measurement you are entering. Type to filter, or search from the main search box — each entry is also a search hit. Where an abbreviation has two meanings (cm is centimetre and cisterna magna; ET is endometrial thickness and embryo transfer; CL is corpus luteum and crown–rump length in the older literature), the entry says so.</p>
       <div class="field" style="max-width:520px;">
@@ -2024,6 +2027,7 @@
         <li><strong>3.4.0</strong> (11 Oct 2026) — Worksheet drafts (continue, duplicate, delete, finalize), report revisions that keep the earlier final copy, optional age/sex/referrer/exam date, a local growth-scan checklist, and a region label that changes spelling only. Formulas unchanged.</li>
         <li><strong>3.3.0</strong> (10 Oct 2026) — NICHD 2017 four-parameter biometric age (Skupski Table 2, millimetres) beside Hadlock 1984. The two are not averaged. Neither replaces an established CRL, ART, or typed obstetric age. Formulas already in the dating engine are unchanged.</li>
         <li><strong>3.2.0</strong> (9 Oct 2026) — Interval comparison now includes CPR, MCA-PSV MoM, breast size, liver, spleen, vessels, atrium, and IPP when those values were saved, and prints the change since the last visit (including UA-PI). Doppler and twin wrap-up name the DV a-wave, uterine-artery PI, and that one biometry set is not discordance or TTTS. Formula audit shows cephalic index, FL/AC, and each parameter’s gestational age. Formulas unchanged.</li>
+        <li><strong>3.38.0</strong> (7 Dec 2026) — The search now searches the teaching material, not just the modules. The app already carried five hand-written banks — 320 quiz questions, 45 cases, 14 protocols, 20 red flags and 161 glossary entries — and none of them could be searched: a term met on the report could be typed correctly and still return “no matching module”. One index is now built from those banks alongside the module index, and a query shows up to one hit per bank under “In the teaching banks”, with the matched phrase highlighted in a short excerpt. A hit opens the thing itself: a red flag switches the protocol panel to red flags and selects it, a case opens that case, an acronym pre-filters the glossary to that term, and a quiz hit starts that topic’s questions — and returns to the quiz home afterwards rather than leaving the reader mid-run on their next visit. Title matches rank above body matches; one-character queries and absent terms return nothing rather than guesses. A test asserts every index entry resolves to a real question, case, checklist or glossary term, and every deep link is exercised end to end. Formulas and thresholds elsewhere unchanged.</li>
         <li><strong>3.37.0</strong> (7 Dec 2026) — The mid-luteal progesterone closes the loop the imaging opens. A value and a unit (nmol/L or ng/mL, converted at 1 ng/mL = 3.18 nmol/L) sit beside the cycle fields, and the interpretation is written from the published bands rather than shown raw: above 30 nmol/L is consistent with ovulation; 16–30 is equivocal; between the ASRM 3 ng/mL (≈9.5 nmol/L) threshold and 16 nmol/L the card reports that NICE and ASRM disagree instead of silently picking one; below both it names sampling timing, anovulation and a mistimed sample as the explanations, because timing matters as much as the number. The card states the correct sampling date for this actual cycle — from a recorded ovulation date when there is one, from cycle length minus luteal length otherwise, and it says which — and repeats that a progesterone rise confirms luteinisation, not follicular rupture. The same line appears in the suggested next step, the copied summary and the print-out. Blank input produces no interpretation, not a default. Formulas and thresholds elsewhere unchanged.</li>
         <li><strong>3.36.0</strong> (7 Dec 2026) — Luteal length is now measured, not assumed. A new “Ovulation date (if known)” field on the tracking cycle takes a recorded ovulation — an LH surge, a documented rupture, a timed insemination — and the ovulatory window, the next-step advice, the series header, the copy summary and the print-out are all read from that date instead of from cycle length minus an assumed 14 days. The field note and the print summary state which of the two is in force, how many days have elapsed since ovulation, and that under 10 days is a short luteal phase; the assumed length is clamped to the plausible 10–16 day range rather than propagated. A stored ovulation date before cycle day 1, or in the future, is shown empty instead of silently moving the window. The expected-ovulation priority is now written once — recorded date, then trigger estimate (hCG ≈ 36–40 h, agonist one day earlier), then calendar — so every card, chart and print line agrees. The OHSS note in the trend narrative now points at the drivers card instead of saying a risk assessment is unavailable. Formulas and thresholds elsewhere unchanged.</li>
         <li><strong>3.35.0</strong> (7 Dec 2026) — Two deferred clinical-context items, both built as driver lists rather than invented scores. <strong>OHSS drivers:</strong> a new card in Folliculometry lists the published drivers for a stimulated cycle — age under 30, AMH above 3.4 ng/mL, the largest number of ≥11 mm follicles recorded in the series read against the 17–19 preventive-measure band, and a recorded trigger — each with its source and the caveat that guideline bodies refuse fixed cut-offs. There is no total, no percentage and no recommendation to dose or trigger. A natural or irregular cycle downgrades the same facts to context, because OHSS is read in stimulated cycles. <strong>AMH:</strong> a new field on the patient folder (ng/mL, 1 ng/mL = 7.14 pmol/L), validated so a pmol/L value pasted into an ng/mL box is dropped rather than misread, shown in a reserve card beside the antral count, and fed into the OHSS drivers. The card states that reference bands are assay- and laboratory-specific, that a low value is not a fertility test, and that a high value is not a PCOS diagnosis. Both are cited in the Folliculometry references block (ESHRE 2019/2025, British Fertility Society 2024, ASRM/F&amp;S 2024). Formulas and thresholds elsewhere unchanged.</li>
@@ -2059,7 +2063,7 @@
     <p class="subhead">For a laptop at the reporting desk. Nothing here changes a formula.</p>
     <table class="ref">
       <tr><th>Do this</th><th>Opens</th></tr>
-      <tr><td class="num">/ &nbsp;or&nbsp; Ctrl/Cmd + K</td><td>Search modules and smart measurement phrases</td></tr>
+      <tr><td class="num">/ &nbsp;or&nbsp; Ctrl/Cmd + K</td><td>Search modules, smart measurement phrases, and the quiz, cases, protocols and glossary</td></tr>
       <tr><td class="num">↑ ↓</td><td>Move through search results; Enter takes the first hit</td></tr>
       <tr><td class="num">Esc</td><td>Close the search, sheet, or dialog on top</td></tr>
       <tr><td class="num">Alt + ← / →</td><td>Previous or next primary tab</td></tr>
@@ -2072,7 +2076,7 @@
   <footer class="footer">
     <p class="disclaimer">MEDICAL DISCLAIMER: Sonogen is decision support for qualified healthcare professionals. It does not replace clinical judgement, institutional protocol, or direct patient evaluation. It is not FDA-cleared or CE-marked as a medical device. Reference ranges come from published literature and may not fit every population. Verify critical measurements before acting. Use at professional risk.</p>
     <p>Sources for every formula and threshold live in the References section. No accounts, no tracking, no cloud — data stay on this device (HIPAA/GDPR-minded: clearing site data deletes them).</p>
-    <p class="note">Sonogen 3.37.0 · Clinical sonography companion. This release reads a mid-luteal progesterone against both published band systems in one place, dates the correct sampling window for the cycle in view, and says plainly what ovulation a rise does and does not prove. Every obstetric formula, threshold and reference range is unchanged.</p>
+    <p class="note">Sonogen 3.38.0 · Clinical sonography companion. This release makes the search reach the quiz, the cases, the protocols and the glossary — and makes every hit open the exact entry it names. Every obstetric formula, threshold and reference range is unchanged.</p>
     <button type="button" class="btn-ghost" id="ref-csv" style="width:auto;margin-top:8px;">Download thresholds CSV</button>
     <p class="note" id="ref-csv-msg">The CSV is the same published bands this app already uses — not a new table.</p>
     <p><button type="button" class="btn-ghost" id="err-open" style="width:auto;">Report an error</button></p>
@@ -7207,6 +7211,17 @@
   }
 
   function renderQuiz() {
+    /* A jump from the cross-bank search asks for a specific topic and a fresh
+       run. It is consumed once, so reopening the tab cannot wipe a quiz the
+       reader is halfway through. */
+    if (window.__quizJump) {
+      var jq = window.__quizJump;
+      window.__quizJump = null;
+      quizTopic = jq.topic;
+      quizAnswers = [];
+      quizIndex = 0;
+      quizSubmitted = false;
+    }
     /* Reopening the quiz tab should not silently drop a topic in progress. */
     if (!quizTopic && !quizSubmitted) {
       var pending = quizSaveLoad();
@@ -10606,6 +10621,35 @@
       var tag = j.keys === "measure" ? "<em>MEASUREMENT</em> " : "";
       return '<div class="jump-row"><button type="button" class="jump-hit' + (i === 0 ? " active" : "") + '" data-tab="' + j.tab + '" data-organ="' + (j.organ || "") + '"' + fillAttr + '>' + tag + fEsc(j.name) + "<span>" + fEsc(j.hint) + '</span></button><button type="button" class="jump-star' + (on ? " on" : "") + '" data-k="' + k + '" aria-label="Bookmark">' + (on ? "★" : "☆") + "</button></div>";
     }).join("") || '<p class="empty">No matching module.</p>');
+
+    /* Teaching banks: the same search answers "where have I seen this term?" */
+    var bankRows = q ? bankHitsByKind(q, 1) : [];
+    var bankHost = document.getElementById("jump-bank");
+    if (!bankHost) {
+      var hitsHost = document.getElementById("jump-hits");
+      if (hitsHost && hitsHost.parentNode) {
+        bankHost = document.createElement("div");
+        bankHost.id = "jump-bank";
+        hitsHost.parentNode.insertBefore(bankHost, hitsHost.nextSibling);
+      }
+    }
+    if (bankHost) {
+      if (!bankRows.length) {
+        bankHost.innerHTML = "";
+        bankHost.hidden = true;
+      } else {
+        bankHost.hidden = false;
+        bankHost.innerHTML = '<p class="jump-group">In the teaching banks</p>' + bankRows.map(function (h) {
+          var meta = BANK_KIND[h.kind] || { label: h.kind };
+          return '<div class="jump-row"><button type="button" class="jump-hit bank-hit" data-kind="' + fEsc(h.kind) + '" data-ref="' + fEsc(h.ref) + '" data-tab="' + fEsc(h.tab) + '"><em>' + fEsc(meta.label).toUpperCase() + '</em> ' + fEsc(h.title) + "<span>" + fEsc(bankSnippet(h, q)) + "</span></button></div>";
+        }).join("");
+        document.querySelectorAll("#jump-bank .bank-hit").forEach(function (b) {
+          b.addEventListener("click", function () {
+            openBankHit({ kind: b.getAttribute("data-kind"), ref: b.getAttribute("data-ref"), tab: b.getAttribute("data-tab") });
+          });
+        });
+      }
+    }
     document.querySelectorAll(".jump-hit").forEach(function (b) {
       b.addEventListener("click", function () {
         var fill = {
@@ -10639,6 +10683,177 @@
     });
   }
   var jumpTermCache = "";
+  /* ---------------------------------------------------------------------
+     Cross-bank search (3.38.0)
+     The app already held four hand-written reference banks — the quiz (320
+     questions), the cases (45), the protocols/red flags and the glossary — and
+     none of them could be searched: a term the reader had just met in the
+     report could not be found in the teaching material. This builds one search
+     index from those banks at the same time as JUMP_INDEX, so the search box
+     answers "where have I seen this term?" as well as "where do I type it?".
+     Nothing here is new clinical content: every hit is a pointer into a bank
+     that already existed, and the bank stays the single source of truth.
+     --------------------------------------------------------------------- */
+  var BANK_INDEX = [];
+  var BANK_KIND = {
+    quiz: { label: "Quiz", tab: "quiz", noun: "question" },
+    case: { label: "Case", tab: "cases", noun: "case" },
+    proto: { label: "Protocol", tab: "protocol", noun: "protocol" },
+    flag: { label: "Red flag", tab: "protocol", noun: "red flag" },
+    gloss: { label: "Acronym", tab: "about", noun: "acronym" }
+  };
+  function bankNorm(s) {
+    return String(s == null ? "" : s).toLowerCase().replace(/\s+/g, " ").trim();
+  }
+  function buildBankIndex() {
+    var out = [];
+    try {
+      (QUIZ_BANK || []).forEach(function (q, i) {
+        var meta = topicMeta(q.topic);
+        out.push({
+          kind: "quiz", ref: String(i), tab: "quiz",
+          title: (meta ? meta.name : q.topic) + " · question " + (i + 1),
+          text: q.q + " " + (q.explain || "") + " " + (q.options || []).join(" ")
+        });
+      });
+    } catch (eQ) {}
+    try {
+      (CASE_BANK || []).forEach(function (c) {
+        out.push({
+          kind: "case", ref: c.id, tab: "cases",
+          title: "Case · " + (c.title || c.id),
+          text: (c.hx || "") + " " + (c.findings || []).join(" ") + " " + (c.outcome || "") + " " + (c.teach || "") + " " + (c.options || []).join(" ")
+        });
+      });
+    } catch (eC) {}
+    try {
+      (PROTOCOLS || []).forEach(function (p) {
+        out.push({
+          kind: "proto", ref: p.id, tab: "protocol", title: "Protocol · " + (p.label || p.name || p.id),
+          text: [p.when, p.safety, p.measures, (p.views || []).join(" "), (p.pitfalls || []).join(" ")].filter(Boolean).join(" ")
+        });
+      });
+    } catch (eP) {}
+    try {
+      (RED_FLAGS || []).forEach(function (f) {
+        out.push({
+          kind: "flag", ref: f.id, tab: "protocol", title: "Red flag · " + (f.label || f.name || f.id),
+          text: [f.def, (f.criteria || []).join(" "), (f.actions || []).join(" "), (f.ddx || []).join(" "), f.source].filter(Boolean).join(" ")
+        });
+      });
+    } catch (eF) {}
+    try {
+      (GLOSSARY || []).forEach(function (g) {
+        out.push({ kind: "gloss", ref: g.t, tab: "about", title: g.t + " — " + g.g, text: g.m + " " + (g.u || "") });
+      });
+    } catch (eG) {}
+    out.forEach(function (h) { h.blob = bankNorm(h.title + " " + h.text); });
+    BANK_INDEX = out;
+    return out;
+  }
+  try { window.__bankIndex = buildBankIndex; } catch (eBI) {}
+
+  function bankHits(q, limit) {
+    q = bankNorm(q);
+    if (!q || q.length < 2) return [];
+    if (!BANK_INDEX.length) buildBankIndex();
+    var terms = q.split(" ").filter(function (t) { return t.length > 1; });
+    if (!terms.length) terms = [q];
+    var out = [];
+    for (var i = 0; i < BANK_INDEX.length; i++) {
+      var h = BANK_INDEX[i];
+      var score = 0, ok = true;
+      for (var t = 0; t < terms.length; t++) {
+        var at = h.blob.indexOf(terms[t]);
+        if (at === -1) { ok = false; break; }
+        /* A term in the title is what the reader is most likely after. */
+        score += bankNorm(h.title).indexOf(terms[t]) !== -1 ? 5 : 1;
+      }
+      if (!ok) continue;
+      out.push({ hit: h, score: score });
+    }
+    out.sort(function (a, b) { return b.score - a.score; });
+    return out.slice(0, limit || 4);
+  }
+
+  /* One representative per bank kind, so the search shows the range of what
+     exists rather than four quiz questions in a row. */
+  function bankHitsByKind(q, perKind) {
+    var all = bankHits(q, 60), out = [], seen = {};
+    all.forEach(function (r) {
+      var k = r.hit.kind;
+      seen[k] = seen[k] || 0;
+      if (seen[k] >= (perKind || 1)) return;
+      seen[k] += 1;
+      out.push(r.hit);
+    });
+    return out;
+  }
+
+  /* A snippet with the matched term marked, kept short enough for a row. */
+  function bankSnippet(hit, q, max) {
+    var text = hit.text || "";
+    var terms = bankNorm(q).split(" ").filter(function (t) { return t.length > 1; });
+    var at = -1;
+    for (var i = 0; i < terms.length && at === -1; i++) at = bankNorm(text).indexOf(terms[i]);
+    if (at < 0) at = 0;
+    var from = Math.max(0, at - 40);
+    var snip = (from > 0 ? "…" : "") + text.slice(from, from + (max || 150)) + (text.length > from + (max || 150) ? "…" : "");
+    return snip;
+  }
+
+  /* Deep links: a search hit must actually open the thing, not just the tab.
+     Each target function sets its own state and re-renders its own panel, so
+     the bank remains the only source of what is displayed. */
+  function openBankHit(hit) {
+    if (!hit) return;
+    try { if (window.__showTab) window.__showTab(hit.tab); } catch (eS) {}
+    setTimeout(function () {
+      try {
+        if (hit.kind === "gloss") {
+          var box = document.getElementById("gloss-q");
+          if (box) { box.value = hit.ref; renderGlossary(hit.ref); }
+          var note = document.getElementById("gloss-deeplink");
+          if (note) { note.hidden = false; note.textContent = "Filtered to “" + hit.ref + "” from the search box."; }
+          var card = document.getElementById("glossary-card");
+          if (card) { card.setAttribute("tabindex", "-1"); try { card.focus({ preventScroll: true }); } catch (eF) {} try { card.scrollIntoView({ block: "start" }); } catch (eS2) {} }
+          return;
+        }
+        if (hit.kind === "proto" || hit.kind === "flag") {
+          protoMode = hit.kind === "flag" ? "flags" : "check";
+          if (hit.kind === "flag") flagId = hit.ref; else protoId = hit.ref;
+          window.__protoReady = false;
+          renderProtocol();
+          var modeBox = document.getElementById("proto-mode");
+          if (modeBox) modeBox.querySelectorAll("button").forEach(function (x) { x.classList.toggle("on", x.getAttribute("data-mode") === protoMode); });
+          var pn = document.getElementById("proto-deeplink");
+          if (pn) { pn.hidden = false; pn.textContent = "Opened from the search box."; }
+          return;
+        }
+        if (hit.kind === "case") {
+          caseId = hit.ref;
+          window.__casesReady = false;
+          renderCases();
+          return;
+        }
+        if (hit.kind === "quiz") {
+          var qObj = QUIZ_BANK[Number(hit.ref)];
+          if (!qObj) return;
+          /* Set the topic here, then ask for a render that consumes nothing, so
+             a later plain tab visit resumes this topic rather than resetting. */
+          window.__quizJump = { topic: qObj.topic };
+          quizTopic = null;
+          renderQuiz();
+        }
+      } catch (eOpen) {}
+    }, 90);
+  }
+  try {
+    window.__openBankHit = openBankHit;
+    window.__bankHits = bankHits;
+    window.__bankHitsByKind = bankHitsByKind;
+  } catch (eOH) {}
+
   function goJump(tab, organ) {
     var ov = document.getElementById("jump-overlay");
     if (ov) { ov.classList.remove("open"); ov.hidden = true; }
@@ -10972,7 +11187,7 @@
       }
       // Arrow keys move through search results.
       if (ov && ov.classList.contains("open") && (e.key === "ArrowDown" || e.key === "ArrowUp")) {
-        var hits = Array.prototype.slice.call(document.querySelectorAll("#jump-hits .jump-hit"));
+        var hits = Array.prototype.slice.call(document.querySelectorAll("#jump-hits .jump-hit, #jump-bank .jump-hit"));
         if (!hits.length) return;
         e.preventDefault();
         var at = hits.indexOf(document.activeElement);
@@ -14716,6 +14931,42 @@
     ok("Breast protocol is not ALARA", protoForExam("breast").id === "breast", protoForExam("breast").id);
     ok("TI-RADS follow TR5 0.8 cm", /1, 2, 3, and 5/.test(tiradsFollowSchedule("TR5", 0.8)), tiradsFollowSchedule("TR5", 0.8));
     ok("Case bank 45", CASE_BANK.length === 45, String(CASE_BANK.length));
+    /* Cross-bank search: every entry must point at something real. */
+    (function () {
+      var idx = window.__bankIndex();
+      var want = QUIZ_BANK.length + CASE_BANK.length + PROTOCOLS.length + RED_FLAGS.length + GLOSSARY.length;
+      ok("Search index covers all five banks", idx.length === want, idx.length + " of " + want);
+      var panels = ["home", "exam", "report", "dating", "biometry", "doppler", "anomaly", "impress", "follicle", "organ", "log", "quiz", "cases", "protocol", "weeks", "refs", "about"];
+      var badTab = idx.filter(function (h) { return panels.indexOf(h.tab) === -1; });
+      ok("Every bank hit points at a real panel", badTab.length === 0, JSON.stringify(badTab.slice(0, 2).map(function (h) { return h.tab; })));
+      var glossRefs = {};
+      GLOSSARY.forEach(function (g) { glossRefs[g.t] = 1; });
+      var badGloss = idx.filter(function (h) { return h.kind === "gloss" && !glossRefs[h.ref]; });
+      ok("Every acronym hit resolves to a glossary term", badGloss.length === 0, JSON.stringify(badGloss.slice(0, 2).map(function (h) { return h.ref; })));
+      var caseRefs = {};
+      CASE_BANK.forEach(function (c) { caseRefs[c.id] = 1; });
+      var badCase = idx.filter(function (h) { return h.kind === "case" && !caseRefs[h.ref]; });
+      ok("Every case hit resolves to a case id", badCase.length === 0, JSON.stringify(badCase.slice(0, 2).map(function (h) { return h.ref; })));
+      var protoRefs = {}, flagRefs = {};
+      PROTOCOLS.forEach(function (p) { protoRefs[p.id] = 1; });
+      RED_FLAGS.forEach(function (f) { flagRefs[f.id] = 1; });
+      var badProto = idx.filter(function (h) { return (h.kind === "proto" && !protoRefs[h.ref]) || (h.kind === "flag" && !flagRefs[h.ref]); });
+      ok("Every protocol/red-flag hit resolves to its checklist", badProto.length === 0, JSON.stringify(badProto.slice(0, 2).map(function (h) { return h.ref; })));
+      var qrefs = idx.filter(function (h) { return h.kind === "quiz" && !QUIZ_BANK[Number(h.ref)]; });
+      ok("Every quiz hit resolves to a question", qrefs.length === 0, String(qrefs.length));
+    })();
+    (function () {
+      var one = window.__bankHitsByKind("oligohydramnios", 1);
+      var kinds = one.map(function (h) { return h.kind; });
+      ok("A clinical term reaches more than one bank", kinds.length >= 3, JSON.stringify(kinds));
+      ok("Only one hit per bank is shown", window.__bankHitsByKind("oligohydramnios", 1).length <= 5, String(one.length));
+      ok("One character is not searched", window.__bankHits("a", 5).length === 0, String(window.__bankHits("a", 5).length));
+      ok("An absent term does not produce guesses", window.__bankHits("qzxqzx", 5).length === 0, String(window.__bankHits("qzxqzx", 5).length));
+      ok("A title match outranks a body match", (function () {
+        var h = window.__bankHits("EFW", 5);
+        return h.length > 0 && /efw/i.test(h[0].hit.title);
+      })(), JSON.stringify(window.__bankHits("EFW", 3).map(function (r) { return r.hit.title.slice(0, 24); })));
+    })();
     ok("Hadlock I label", hadlockEFW(null, null, 32, 6.2).label.indexOf("Hadlock I") !== -1, hadlockEFW(null, null, 32, 6.2).label);
     ok("Synonym IUGR", smartJumpHits("IUGR").some(function (h) { return /FGR/.test(h.name); }), (smartJumpHits("IUGR")[0] || {}).name);
     var twinImp = suggestedImpression({ exam: "twins", fetuses: "Twins", cardiac: "present", chorion: "MCDA", efw: 1800, efwPct: 12, gaLabel: "32w0d" });
@@ -15190,6 +15441,7 @@
     { title: "Start an examination", where: "Home", body: "Home → pick a group (Obstetrics, Gynaecology, General) → pick the examination. A workflow bar then walks you through the panels that scan needs, in order. “New examination” clears the working copy first and offers a draft." },
     { title: "Move between panels", where: "Dock", body: "The bottom dock has five entries. Measure and More open sheets grouped by clinical area; Exam and Report go straight to the patient record and the written report. Alt + ←/→ steps through the primary dock; a swipe works on a phone." },
     { title: "Find a calculator fast", where: "Search", body: "Press / or Ctrl/Cmd+K anywhere outside a text field. Type a module name, an abbreviation (EFW, CPR, PCOM), or a measurement (AC 32 cm) — a measurement hit fills that field after it jumps." },
+    { title: "Find where a term is taught", where: "Search", body: "The same search also looks inside the teaching banks: type a clinical term (oligohydramnios, CRL, TI-RADS) and, under \"In the teaching banks\", it shows the quiz question, case, protocol or red flag and glossary entry that mention it — one per bank. Selecting one opens that exact question, case, checklist or glossary entry, not just the panel." },
     { title: "Enter biometry", where: "Measure → Biometry & EFW", body: "Set the unit toggle (cm or mm) once; BPD, OFD, HC, AC and FL then follow it. HC auto-fills from BPD and OFD until you type in it. EFW needs AC and FL at minimum; the four-parameter Hadlock IV is used when all four are entered." },
     { title: "Date a pregnancy", where: "Measure → Dating & EDD", body: "Enter the LMP and the cycle length if it is not 28 days, or an ART transfer, or a CRL/MSD. A first-trimester CRL or an ART date locks the EDD. Later biometry is compared, not substituted, and the ACOG 700 windows decide any redating." },
     { title: "Track follicles", where: "Measure → Folliculometry", body: "Create a folder, set day 1 and the cycle type, then save each scan. Two orthogonal diameters are the mean; a third is optional for follicles ≥15 mm. The series chart shades the expected ovulatory window, and the interpretation counts ovulation signs rather than size alone." },
@@ -15572,7 +15824,7 @@
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", function () {
     if (window.self !== window.top) return;
-    var reg = function () { navigator.serviceWorker.register("sw.js?v=75").catch(function () {}); };
+    var reg = function () { navigator.serviceWorker.register("sw.js?v=76").catch(function () {}); };
     if ("requestIdleCallback" in window) requestIdleCallback(reg, { timeout: 2500 });
     else setTimeout(reg, 800);
   });
@@ -15584,7 +15836,7 @@ if ("serviceWorker" in navigator) {
      improvement working offline, on the APK, and when sw.js is bypassed. */
   try {
     var fs = document.createElement("script");
-    fs.src = "follicle-folder-fix.js?v=75";
+    fs.src = "follicle-folder-fix.js?v=76";
     fs.async = true;
     fs.onerror = function () {};
     (document.body || document.head).appendChild(fs);

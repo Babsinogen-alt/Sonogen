@@ -31,6 +31,16 @@ This repository is a **static GitHub Pages app** (`index.html` plus icons). Open
 
 Teaching series are on the Folliculometry tab: **Load ovulatory example** and **Load irregular / inconclusive**.
 
+## What changed in 3.38.0 (the search reaches the teaching banks)
+
+The app carried five hand-written banks — **320 quiz questions, 45 cases, 14 protocols, 20 red flags, 161 glossary entries** — and none of them was searchable. Typing the right term produced "no matching module".
+
+- One **`BANK_INDEX`** built from those banks next to `JUMP_INDEX`; the banks stay the single source of truth (the index only points at entries that already exist).
+- Up to **one hit per bank** under *"In the teaching banks"*, with the matched phrase shown in a short excerpt. Title matches outrank body matches.
+- **Every hit opens its target**, not the panel: a red flag switches the protocol half to red flags and selects it, a case opens that case, an acronym pre-filters the glossary, a quiz hit starts that topic — and offers a clean way back to the quiz home.
+- No guessing: one-character queries and absent terms return nothing.
+- Tests: glossary search invariants in the in-app self-test; `audit-tests.js` **98 → 117** — every index entry must resolve to a real question, case, checklist or glossary term, and each of the four deep links is exercised end to end.
+
 ## What changed in 3.37.0 (the progesterone result, read against both band systems)
 
 The imaging can time the test; this release reads the answer.

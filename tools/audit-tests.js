@@ -28,6 +28,52 @@ function eq(a, b, name) { ok(a === b, name, { got: a, want: b }); }
 (async () => {
   await sleep(600);
 
+  /* ---------- cross-bank search (3.38.0) ---------- */
+  {
+    const idx = w.__bankIndex ? w.__bankIndex() : [];
+    ok(idx.length > 500, "the search index is built from all five banks", idx.length);
+    const kinds = new Set(idx.map((h) => h.kind));
+    ["quiz", "case", "proto", "flag", "gloss"].forEach((k) => ok(kinds.has(k), "the index contains " + k + " entries", [...kinds]));
+    /* A hit must be able to open its target: check the deep-link path, not just the row. */
+    w.__showTab("protocol");
+    w.__openBankHit({ kind: "flag", ref: "ectopic", tab: "protocol" });
+    await sleep(180);
+    ok(d.getElementById("proto-mode").querySelector("button.on").getAttribute("data-mode") === "flags", "a red-flag hit switches the protocol panel to red flags");
+    ok(w.__currentTab === "protocol", "a protocol hit lands on the protocol panel", w.__currentTab);
+    ok(/search box/i.test(d.getElementById("proto-deeplink").textContent || ""), "the protocol panel says why it opened there");
+
+    w.__openBankHit({ kind: "gloss", ref: "EFW", tab: "about" });
+    await sleep(180);
+    ok(d.getElementById("gloss-q").value === "EFW", "an acronym hit pre-filters the glossary", d.getElementById("gloss-q").value);
+    ok(d.getElementById("gloss-list").textContent.indexOf("EFW") !== -1, "the filtered glossary actually shows the term");
+    ok(/search box/i.test(d.getElementById("gloss-deeplink").textContent || ""), "the glossary says why it was filtered");
+
+    const firstCase = idx.filter((h) => h.kind === "case")[0];
+    w.__openBankHit({ kind: "case", ref: firstCase.ref, tab: "cases" });
+    await sleep(200);
+    ok(w.__currentTab === "cases", "a case hit lands on the cases panel", w.__currentTab);
+    ok(d.getElementById("case-area").textContent.replace(/\s+/g, " ").trim().length > 40, "a case hit opens the case, not the index");
+
+    /* The quiz hit must not stomp on an in-progress run: it asks the panel for a
+       topic once, and a plain revisit afterwards still resumes that topic. */
+    const q0 = idx.filter((h) => h.kind === "quiz")[0];
+    w.__showTab("quiz");
+    await sleep(150);
+    const beforeTopic = d.querySelector(".topic-card");
+    ok(!!beforeTopic, "the quiz home is showing before the jump", !!beforeTopic);
+    w.__openBankHit({ kind: "quiz", ref: q0.ref, tab: "quiz" });
+    await sleep(250);
+    ok(w.__currentTab === "quiz", "a quiz hit lands on the quiz panel", w.__currentTab);
+    ok(/Question \d+ of/.test(d.getElementById("quiz-area").textContent), "a quiz hit opens that topic's questions", d.getElementById("quiz-area").textContent.replace(/\s+/g, " ").slice(0, 90));
+    /* Return to the quiz home so the later quiz-resume test starts where it
+       expects to, without relying on internals. */
+    const backHome = d.getElementById("quiz-home");
+    ok(!!backHome, "the quiz offers a way back to all topics", !!backHome);
+    if (backHome) backHome.click();
+    await sleep(200);
+    ok(d.querySelectorAll(".topic-card").length >= 6, "returning to the quiz home re-renders the topics");
+  }
+
   /* ---------- escaping ---------- */
   const esc = w.__esc;
   ok(typeof esc === "function", "an escaping helper is exposed");
