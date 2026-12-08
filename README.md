@@ -6,6 +6,31 @@ Live site: [https://babsinogen-alt.github.io/Sonogen/](https://babsinogen-alt.gi
 
 This repository is a **static GitHub Pages app** (`index.html` plus icons). Open the file in GitHub and use the pencil icon to edit. Nothing is sent to a server — measurements stay in the browser (optional IndexedDB log, local folliculometry series).
 
+## Installing the Android app
+
+The site ships its own APK: **`sonogen.apk`**, built from the same `index.html`
+this page is. `tools/build-apk.py` does that — it takes the last Gradle-built
+container, swaps in the current web assets, patches `versionName` and
+`versionCode` in the compiled manifest, and signs the result with APK Signature
+Scheme v2 (`tools/apksign.py`, pure Python, no Android SDK or JDK).
+
+```sh
+pip install cryptography
+python3 tools/build-apk.py          # writes ./sonogen.apk
+python3 tools/build-apk.py --check  # does the APK carry the current page?
+```
+
+Two facts worth knowing before installing:
+
+- **The signature is this project's own key**, held in `.apk-signing/` and never
+  committed. The 2025 APK was signed with a key we do not have, so Android
+  refuses to install this build over an older Sonogen ("App not installed") —
+  uninstall the old one first. Builds from this script share one key, so later
+  ones update normally.
+- **v2 is required, not optional.** The app targets API 36, and Android 11+
+  rejects a v1-only APK, so a `jarsigner`-era build would not install at all.
+  That is why the signer is implemented here instead of shelling out to one.
+
 ## Modules
 
 1. **Dating & EDD** — LMP (Naegele), CRL (Robinson–Fleming), MSD fallback, ACOG/AIUM/SMFM Committee Opinion 700 redating, FHR ranges
