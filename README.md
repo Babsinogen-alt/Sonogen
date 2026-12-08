@@ -31,6 +31,46 @@ This repository is a **static GitHub Pages app** (`index.html` plus icons). Open
 
 Teaching series are on the Folliculometry tab: **Load ovulatory example** and **Load irregular / inconclusive**.
 
+## What changed in 3.45.0 (instant open from cache, and a device report)
+
+**Loading: the shell was network-first.** Every launch — including one with a
+complete copy already on the device — waited for a round trip to GitHub Pages
+before anything could paint. On a slow mobile connection that is seconds of
+blank screen on *every* open.
+
+`sw.js` now serves the cached shell immediately and refreshes it in the
+background (stale-while-revalidate):
+
+| case | before | after |
+|---|---|---|
+| first launch, online | network | network |
+| any launch with a cache | **waits on the network** | instant from cache |
+| offline with a cache | cache (after failing) | instant from cache |
+| new build available | silently swapped on next nav | served old, **"Update ready — reload"** |
+
+Freshness is not traded away quietly: the refreshed shell is compared with the
+one served, and only a real difference raises the existing update chip, so a
+clinician moves to the new build deliberately rather than mid-form.
+
+**Diagnosis: "icons not responding" could not be reproduced here.** The suites
+now cover clean storage, six hostile payload shapes, storage that throws,
+missing IndexedDB, repeat panel visits, 176 clicked buttons and every sheet
+item — all pass. Guessing twice was enough, so the app now answers the question
+itself: **About → Report an error → Copy device report** prints
+
+- the build number
+- whether this browser could run the app script **at all**
+- whether boot completed
+- how many controls were actually connected (`184 connected of 186`)
+- which panels drew nothing
+- document transfer size, time to DOM ready, service-worker and storage state, browser string
+
+No measurements and no identifiers. That distinguishes "the script never
+arrived" from "the script arrived and the wiring failed" — which is the
+difference between a network fix and a wiring fix.
+
+Tests: `audit-tests.js` **161 → 172**. Everything else unchanged.
+
 ## What changed in 3.44.0 (sections that did nothing, and typing that lagged)
 
 Both complaints were reproduced before anything was changed. Neither was a

@@ -529,6 +529,36 @@ function eq(a, b, name) { ok(a === b, name, { got: a, want: b }); }
     }
   }
 
+  /* ---------- the device report is real, not decorative (3.45.0) ----------
+     "It is broken on my device" was unanswerable from here. The report must
+     state the build, whether the app script actually parsed and ran, and how
+     many controls were connected — the three facts that separate "script never
+     arrived" from "script ran and the wiring failed". */
+  ok(w.__BUILD === "3.45.0", "the build stamp is present", w.__BUILD);
+  ok(w.__sonogenScriptRan === true, "the script reports that it parsed and ran");
+  ok(w.__bootRan === true, "the boot entry point reports that it completed");
+  {
+    const dev = d.getElementById("err-device");
+    ok(!!dev, "the device report button exists");
+    const copy = [];
+    const hadClip = w.navigator.clipboard;
+    try { w.navigator.clipboard = { writeText: (t) => { copy.push(t); return Promise.resolve(); } }; } catch (e) {}
+    if (dev) {
+      dev.click();
+      await sleep(60);
+    }
+    const text = copy[0] || d.getElementById("err-device-msg").textContent || "";
+    ok(/build: 3\.45\.0/.test(text), "the report names the build", text.slice(0, 40));
+    ok(/app script ran: yes/.test(text), "the report states whether the app script ran", text.slice(0, 60));
+    ok(/buttons in document: \d+, connected: \d+/.test(text), "the report counts wired controls");
+    const m = text.match(/connected: (\d+)/);
+    ok(m && Number(m[1]) > 50, "most controls report as connected on a healthy load", m && m[1]);
+    ok(/panels that drew nothing/.test(text), "the report names any panel that drew nothing");
+    ok(/browser: /.test(text), "the report includes the browser string");
+    ok(!/patient|MRN/i.test(text), "the report carries no patient data");
+    if (hadClip !== undefined) { try { w.navigator.clipboard = hadClip; } catch (e) {} }
+  }
+
   const real = errs.filter((e) => !/scrollTo|createObjectURL|Not implemented: Window's prompt/.test(e));
   ok(real.length === 0, "no runtime errors across the audit flows", real.slice(0, 5));
 
