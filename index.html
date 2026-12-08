@@ -1043,20 +1043,20 @@
             <button data-unit="mm">MM</button>
           </div>
           <div class="grid2">
-            <div class="field"><label>BPD</label><div class="row"><input id="b-bpd" type="number" inputMode="decimal" step="0.1" placeholder="—"><span class="suffix" id="u1">cm</span></div></div>
-            <div class="field"><label>OFD</label><div class="row"><input id="b-ofd" type="number" inputMode="decimal" step="0.1" placeholder="—"><span class="suffix" id="u2">cm</span></div></div>
+            <div class="field"><label>BPD <span class="note" style="display:inline">— biparietal diameter</span></label><div class="row"><input id="b-bpd" type="number" inputMode="decimal" step="0.1" placeholder="—"><span class="suffix" id="u1">cm</span></div></div>
+            <div class="field"><label>OFD <span class="note" style="display:inline">— occipitofrontal diameter</span></label><div class="row"><input id="b-ofd" type="number" inputMode="decimal" step="0.1" placeholder="—"><span class="suffix" id="u2">cm</span></div></div>
           </div>
           <div class="field" id="hc-field">
-            <label>HC <span class="chip" id="hc-src">editable</span></label>
+            <label>HC <span class="note" style="display:inline">— head circumference</span> <span class="chip" id="hc-src">editable</span></label>
             <div class="row"><input id="b-hc" type="number" inputMode="decimal" step="0.1" placeholder="type, or leave blank to auto-fill"><span class="suffix" id="u5">cm</span></div>
           </div>
           <div class="grid2">
-            <div class="field"><label>AC *</label><div class="row"><input id="b-ac" type="number" inputMode="decimal" step="0.1" placeholder="—"><span class="suffix" id="u3">cm</span></div></div>
-            <div class="field"><label>FL *</label><div class="row"><input id="b-fl" type="number" inputMode="decimal" step="0.1" placeholder="—"><span class="suffix" id="u4">cm</span></div></div>
+            <div class="field"><label>AC * <span class="note" style="display:inline">— abdominal circumference</span></label><div class="row"><input id="b-ac" type="number" inputMode="decimal" step="0.1" placeholder="—"><span class="suffix" id="u3">cm</span></div></div>
+            <div class="field"><label>FL * <span class="note" style="display:inline">— femur length</span></label><div class="row"><input id="b-fl" type="number" inputMode="decimal" step="0.1" placeholder="—"><span class="suffix" id="u4">cm</span></div></div>
           </div>
           </div>
           <div class="hairline">
-            <label style="display:block;font-size:12.5px;color:var(--muted);margin-bottom:8px;">Established GA, if already known</label>
+            <label style="display:block;font-size:12.5px;color:var(--muted);margin-bottom:8px;">Established GA (gestational age), if already known</label>
             <div class="grid2">
               <div class="field"><label>Weeks</label><div class="row"><input id="b-estwk" type="number" inputMode="numeric" placeholder="wk"></div></div>
               <div class="field"><label>Days</label><div class="row"><input id="b-estd" type="number" inputMode="numeric" min="0" max="6" placeholder="d"></div></div>
@@ -1094,8 +1094,8 @@
         <div class="card">
           <div class="card-title">First-Trimester Measurements</div>
           <div id="singleton-crl-fields">
-          <div class="field"><label>CRL (mm)</label><div class="row"><input id="d-crl" type="number" inputMode="decimal" step="0.1" placeholder="e.g. 52"><span class="suffix">mm</span></div></div>
-          <div class="field"><label>Mean gestational sac diameter (mm) — used only if CRL isn't available</label><div class="row"><input id="d-msd" type="number" inputMode="decimal" step="0.1" placeholder="e.g. 18"><span class="suffix">mm</span></div></div>
+          <div class="field"><label>CRL (mm) <span class="note" style="display:inline">— crown–rump length</span></label><div class="row"><input id="d-crl" type="number" inputMode="decimal" step="0.1" placeholder="e.g. 52"><span class="suffix">mm</span></div></div>
+          <div class="field"><label>Mean gestational sac diameter (MSD, mm) — used only if CRL isn't available</label><div class="row"><input id="d-msd" type="number" inputMode="decimal" step="0.1" placeholder="e.g. 18"><span class="suffix">mm</span></div></div>
           </div>
           <p class="note" id="multi-crl-note" hidden>Twins or a higher-order pregnancy: enter each CRL on the fetus cards. One EDD uses the larger living fetus. The single CRL box is not the due date.</p>
           <div class="hairline">
@@ -1226,23 +1226,23 @@
           </div>
         </div>
         <div class="card">
-          <div class="card-title">Umbilical Artery</div>
+          <div class="card-title">Umbilical artery (UA)</div>
           <div class="field"><label>PI (pulsatility index)</label><div class="row"><input id="dp-uapi" type="number" inputMode="decimal" step="0.01" placeholder="e.g. 0.95"></div></div>
           <label class="check-row"><input type="checkbox" id="dp-aedf"> Absent end-diastolic flow (AEDF)</label>
           <label class="check-row"><input type="checkbox" id="dp-redf"> Reversed end-diastolic flow (REDF)</label>
         </div>
         <div class="card">
-          <div class="card-title">Middle Cerebral Artery</div>
-          <div class="field"><label>PI (optional, for CPR)</label><div class="row"><input id="dp-mcapi" type="number" inputMode="decimal" step="0.01" placeholder="e.g. 1.60"></div></div>
+          <div class="card-title">Middle cerebral artery (MCA)</div>
+          <div class="field"><label>PI (optional) — used for CPR, the cerebroplacental ratio (MCA-PI ÷ UA-PI)</label><div class="row"><input id="dp-mcapi" type="number" inputMode="decimal" step="0.01" placeholder="e.g. 1.60"></div></div>
           <div class="field"><label>Peak systolic velocity (cm/s)</label><div class="row"><input id="dp-mcapsv" type="number" inputMode="decimal" step="0.1" placeholder="e.g. 42"><span class="suffix">cm/s</span></div></div>
         </div>
         <div class="card">
-          <div class="card-title">Uterine Artery</div>
+          <div class="card-title">Uterine artery (UtA)</div>
           <div class="field"><label>Mean PI (bilateral)</label><div class="row"><input id="dp-utpi" type="number" inputMode="decimal" step="0.01" placeholder="e.g. 1.20"></div></div>
           <label class="check-row"><input type="checkbox" id="dp-notch"> Bilateral diastolic notching</label>
         </div>
         <div class="card">
-          <div class="card-title">Ductus Venosus</div>
+          <div class="card-title">Ductus venosus (DV)</div>
           <div class="field"><label>PI</label><div class="row"><input id="dp-dvpi" type="number" inputMode="decimal" step="0.01" placeholder="e.g. 0.50"></div></div>
           <label class="check-row"><input type="checkbox" id="dp-dvaw"> Absent or reversed a-wave</label>
         </div>
@@ -1476,8 +1476,8 @@
         </div>
 
         <div class="card">
-          <div class="card-title">Biophysical profile</div>
-          <p class="subhead">Manning ultrasound BPP: 2 points if the component is present, 0 if absent. NST is optional (modified BPP = NST + amniotic fluid). Fluid can be taken from the Anomaly → Amniotic fluid entry.</p>
+          <div class="card-title">Biophysical profile (BPP)</div>
+          <p class="subhead">BPP = biophysical profile. Manning ultrasound BPP: 2 points if the component is present, 0 if absent. NST (non-stress test) is optional, and a modified BPP is NST plus amniotic fluid. Fluid can be taken from the Anomaly → Amniotic fluid entry.</p>
           <div class="bpp-grid">
             <div class="bpp-item">
               <label class="bpp-name">Fetal breathing</label>
@@ -2029,6 +2029,16 @@
         <li>This tool is not FDA-cleared or CE-marked as a medical device. It is decision support for qualified professionals.</li>
       </ul>
     </div>
+    <div class="card ref-block" id="glossary-card">
+      <h2>Acronyms, abbreviations and symbols</h2>
+      <p class="note" style="margin-top:0;">Every abbreviation this app prints, with what it stands for and what it means for the measurement you are entering. Type to filter, or search from the main search box — each entry is also a search hit. Where an abbreviation has two meanings (cm is centimetre and cisterna magna; ET is endometrial thickness and embryo transfer; CL is corpus luteum and crown–rump length in the older literature), the entry says so.</p>
+      <div class="field" style="max-width:520px;">
+        <label for="gloss-q">Filter the glossary</label>
+        <div class="row"><input id="gloss-q" type="search" autocomplete="off" placeholder="e.g. EFW, CPR, PCOM, MoM"></div>
+      </div>
+      <p class="note" id="gloss-count" aria-live="polite"></p>
+      <div id="gloss-list"></div>
+    </div>
     <div class="card ref-block" id="changelog-card">
       <h2>Changelog</h2>
       <ul>
@@ -2059,6 +2069,7 @@
         <li><strong>3.4.0</strong> (11 Oct 2026) — Worksheet drafts (continue, duplicate, delete, finalize), report revisions that keep the earlier final copy, optional age/sex/referrer/exam date, a local growth-scan checklist, and a region label that changes spelling only. Formulas unchanged.</li>
         <li><strong>3.3.0</strong> (10 Oct 2026) — NICHD 2017 four-parameter biometric age (Skupski Table 2, millimetres) beside Hadlock 1984. The two are not averaged. Neither replaces an established CRL, ART, or typed obstetric age. Formulas already in the dating engine are unchanged.</li>
         <li><strong>3.2.0</strong> (9 Oct 2026) — Interval comparison now includes CPR, MCA-PSV MoM, breast size, liver, spleen, vessels, atrium, and IPP when those values were saved, and prints the change since the last visit (including UA-PI). Doppler and twin wrap-up name the DV a-wave, uterine-artery PI, and that one biometry set is not discordance or TTTS. Formula audit shows cephalic index, FL/AC, and each parameter’s gestational age. Formulas unchanged.</li>
+        <li><strong>3.32.0</strong> (7 Dec 2026) — Every abbreviation the app prints now has a plain-English entry: a searchable, grouped glossary on About (159 entries) that names what the short form stands for, what it means for the number you enter, and where two systems collide (cm is centimetre and cisterna magna; ET is endometrial thickness and embryo transfer; CL is corpus luteum and, in older papers, crown–rump length). Each entry explains the mnemonic or named rule it comes from — Naegele, Robinson, Hellman, Manning, Quintero, Jacobs, Lambert, Andrade — and the society or journal behind an acronym (ACOG, ISUOG, SRU, RMI, TAPS). The glossary is a search hit, so typing “EFW” jumps straight to it with the filter applied, and the abbreviation is spelled out at the point of use on Dating, Biometry, Doppler and the BPP card. Folliculometry now converts a recorded trigger into real dates: an hCG trigger names the 34–37 hour oocyte-retrieval window and the 24–42 hour IUI window as calendar dates, and the progesterone advice states the NICE bands (>30 nmol/L consistent with ovulation, 16–28 equivocal, <30 review or repeat) rather than a bare threshold. Formulas and thresholds elsewhere unchanged.</li>
         <li><strong>3.31.0</strong> (7 Dec 2026) — Whole-app audit release. Text from saved data, quiz, cases and reports is now escaped, so a stray angle bracket can no longer break a card or inject markup. The ovarian PCOM call no longer fires on a postmenopausal ovary, and an ovary under 20 years is shown without adult thresholds; the life-stage and age fields are new on the gynae card, following the International PCOS Guideline 2023. Reports are kept to the newest 200 (previously 80, silently), and a save that the device refuses no longer reports success. Folder storage is capped at 120 records with the open folder kept; the cap applies whichever module writes the store. Quiz progress survives a tab switch and offers Resume or Discard. Small preference writes (theme, bookmarks, protocol ticks, case progress, saved templates) announce a storage failure instead of failing silently. Growth-chart lines, grid, markers and legend follow the theme palette, including the dark theme. Every panel is a labelled landmark, the skip link moves real focus, and the references page uses h2 headings in order. Formulas and thresholds elsewhere unchanged.</li>
         <li><strong>3.30.0</strong> (7 Dec 2026) — Data-integrity and usability release. A folliculometry save can no longer fail silently: a full or blocked device now says so instead of showing “Scan saved”. One scan per folder per day is enforced (with an offer to replace), and future-dated scans are refused. A whole set of follicles can be pasted into any diameter box (“R 18x17, L 9x8”, decimals, or one pair per line); Enter and the arrow keys move through the table and add rows; new follicle rows are inserted at the top and take focus. A “fill typical dimensions” preset seeds a normal ovary for editing. The endometrium now has one shared phase-aware engine used by both Folliculometry and the gynae module, so 6.5 mm no longer means two different things in two tabs. The growth charts draw from theme variables, so dark mode no longer shows a white slab, and the new chips and tags have dark rules. The stale APK link is withdrawn in favour of Add to Home screen. Formulas and thresholds elsewhere unchanged.</li>
         <li><strong>3.29.0</strong> (7 Dec 2026) — Folliculometry rebuilt against published practice. Two orthogonal diameters are now the default mean (a third is optional for follicles ≥15 mm) and a single diameter is labelled as such instead of being averaged. Size bands follow ASRM/ISUOG (dominant 10–14, late dominant 14–18, pre-ovulatory 18–25 in natural cycles; protocol-dependent trigger sizes in stimulated cycles). Growth is interpreted against natural (~1.0–2.0 mm/day) and stimulated (~1.5–2.5 mm/day) bands, and a one-day interval is no longer called “slow”. The ovulatory window is computed from cycle length minus luteal length, or from a recorded hCG/agonist trigger. Ovulation signs are counted honestly: every sign is scored once, absolute findings count without a previous scan, and a new “follicle no longer visualised” sign is recognised. LUFS now needs a persisting follicle past the window with luteal change, and — importantly — it outranks secondary signs so a persistent follicle is never called probable ovulation. New “Suggested next step” card gives the interval to the next scan, the mid-luteal progesterone date, and the correct caveats. New ovarian-morphology panel: volume from three diameters (×0.523) and antral count, read against the 2023 adult PCOM thresholds (FNPO ≥20 or volume ≥10 mL), withheld for a transabdominal route, for an ovary containing the dominant follicle or a corpus luteum, and under 20 years. The growth chart shades the expected ovulatory window, draws the 18 mm line, annotates each interval in mm/day and marks a recorded collapse. Print series and copy summary. Save-time validation refuses impossible diameters, partial ovarian volumes, cycle day 0 and a d2 without d1. Fixes: cycle context is no longer rewritten from the form on every render, cycle-day overrides are validated instead of producing NaN, the duplicated free-fluid sign is gone, folder age is persisted, and the demo series carries antral counts. Formulas elsewhere unchanged.</li>
@@ -2101,7 +2112,7 @@
   <footer class="footer">
     <p class="disclaimer">MEDICAL DISCLAIMER: Sonogen is decision support for qualified healthcare professionals. It does not replace clinical judgement, institutional protocol, or direct patient evaluation. It is not FDA-cleared or CE-marked as a medical device. Reference ranges come from published literature and may not fit every population. Verify critical measurements before acting. Use at professional risk.</p>
     <p>Sources for every formula and threshold live in the References section. No accounts, no tracking, no cloud — data stay on this device (HIPAA/GDPR-minded: clearing site data deletes them).</p>
-    <p class="note">Sonogen 3.31.0 · Clinical sonography companion. This release is a whole-app audit pass: escaping, storage honesty, ovarian-criteria guards, quiz resume, themeable charts and heading structure. Every obstetric formula, threshold and reference range is unchanged.</p>
+    <p class="note">Sonogen 3.32.0 · Clinical sonography companion. This release adds a full acronym and abbreviation glossary (159 entries, searchable, with the mnemonic or society behind each), inline expansions where a short form is first entered, and real calendar dates for a recorded trigger. Every obstetric formula, threshold and reference range is unchanged.</p>
     <button type="button" class="btn-ghost" id="ref-csv" style="width:auto;margin-top:8px;">Download thresholds CSV</button>
     <p class="note" id="ref-csv-msg">The CSV is the same published bands this app already uses — not a new table.</p>
     <p><button type="button" class="btn-ghost" id="err-open" style="width:auto;">Report an error</button></p>
@@ -7740,6 +7751,47 @@
     }
     return { day: fExpectedOvDay(cycle.cycleLen, cycle.luteal), source: "cycle", label: "cycle length − luteal length" };
   }
+  /* A cycle day is useless on a report unless it is also a date. Triggers and
+     scans are stored as real dates, so the reader can see the clock-time
+     window (hCG to retrieval 34–37 h; IUI 24–42 h after trigger) rather than
+     having to count days on a calendar. */
+  function fDateForCycleDay(cycle, cd) {
+    if (cd == null || !cycle || !cycle.cd1) return null;
+    var base = parseLocalDate(cycle.cd1);
+    if (!base) return null;
+    var d = new Date(base.getTime() + Math.round(cd - 1) * 86400000);
+    return d;
+  }
+  function fAddDays(iso, days) {
+    var d = parseLocalDate(iso);
+    if (!d || days == null) return null;
+    return new Date(d.getTime() + days * 86400000);
+  }
+  function fShortDate(d) {
+    if (!d) return "—";
+    try { return formatDate(d); } catch (e) { return String(d); }
+  }
+  /* The trigger card: absolute dates for the retrieval and IUI windows.
+     Hours are the only clinically meaningful unit here, so no procedure is
+     scheduled — the text says "local protocol". */
+  function fTriggerWindowText(cycle) {
+    cycle = cycle || {};
+    var tt = cycle.triggerType || "none";
+    if (tt === "none" || !cycle.triggerDate) return "";
+    var trig = parseLocalDate(cycle.triggerDate);
+    if (!trig) return "";
+    var ago = fDaysBetween(cycle.triggerDate, new Date().toISOString().slice(0, 10));
+    var bits = ["Trigger given " + fShortDate(trig) + " (" + tt.replace("hcg", "hCG") + ")."];
+    /* Day of trigger + 1 is where the 34–37 h retrieval window and the
+       24–42 h IUI window both fall; naming that date is the useful part. */
+    var nextDay = fAddDays(cycle.triggerDate, 1);
+    bits.push("Oocyte retrieval is typically 34–37 h after an hCG trigger, i.e. " + fShortDate(nextDay) + " in this cycle. IUI is commonly 24–42 h after trigger, often 36–42 h — also " + fShortDate(nextDay) + ". Neither is scheduled by this app; follow local protocol.");
+    if (ago != null && ago >= 0) bits.push("Documented " + ago + " day" + (ago === 1 ? "" : "s") + " ago.");
+    return bits.join(" ");
+  }
+  /* Test seams for the date helpers (tools/audit-tests.js). */
+  try { window.__triggerWindowText = fTriggerWindowText; window.__midLutealText = fMidLutealText; } catch (eSeam3) {}
+
   function fClassifySize(mean, cycleType) {
     if (mean == null) return { code: "none", label: "No measurable follicle" };
     var stimulated = cycleType === "oi" || cycleType === "iui" || cycleType === "art";
@@ -8118,7 +8170,7 @@
   function fMidLutealText(cycle) {
     var ml = fMidLuteal(cycle);
     if (!ml) return "about 7 days before the expected period (mid-luteal)";
-    return "around " + formatDate(parseLocalDate(ml.iso)) + " (cycle day " + ml.day + ", about 7 days after the expected ovulation)";
+    return "around " + formatDate(parseLocalDate(ml.iso)) + " (cycle day " + ml.day + "). NICE times the test 7 days before the expected period rather than on a fixed day 21. A result >30 nmol/L is consistent with ovulation; 16–28 nmol/L is equivocal and <30 should be reviewed or repeated; a single >3 ng/mL value only shows that ovulation occurred."
   }
   function fNextScanAdvice(cycle, scans) {
     cycle = cycle || {};
@@ -8838,6 +8890,7 @@
       set("f-final-card", '<div class="card-title">' + fEsc(fin.title) + '</div><div class="impression ' + (fin.cls === "warn" ? "warn" : "") + '"><h3>Structured impression</h3><p>' + fEsc(fin.text) + '</p></div>');
       set("f-next-card", '<div class="card-title">Suggested next step</div><p class="note" style="margin-top:0;color:var(--paper);font-size:13.5px;line-height:1.55;">' +
         fEsc(fNextScanAdvice(cycle, scans)) + '</p>' +
+        (fTriggerWindowText(cycle) ? '<p class="note" id="f-trigger-window">' + fEsc(fTriggerWindowText(cycle)) + '</p>' : '') +
         '<p class="note">Timing bands used here: natural-cycle growth about 1.0–2.0 mm/day to a mature 18–25 mm; stimulated cycles faster and protocol-driven; hCG trigger to oocyte maturation about 36–40 hours. This tool suggests an interval, it does not schedule a procedure.</p>');
     } else {
       set("f-scan-report-card", '<div class="card-title">Cycle interpretation</div><p class="empty">Save a scan to see the cycle interpretation.</p>');
@@ -9295,6 +9348,7 @@
     lines.push("");
     lines.push(fin.title + ": " + fin.text);
     lines.push("Suggested next step: " + fNextScanAdvice(cycle, scans));
+    if (fTriggerWindowText(cycle)) lines.push("Trigger: " + fTriggerWindowText(cycle));
     return lines.join("\n");
   }
   /* Print just the series: a temporary print stylesheet hides the rest of the
@@ -10296,6 +10350,7 @@
           cm: b.getAttribute("data-fill-cm") ? parseFloat(b.getAttribute("data-fill-cm")) : null
         };
         var organ = b.getAttribute("data-organ");
+        jumpTermCache = (document.getElementById("jump-q") || {}).value || "";
         goJump(b.getAttribute("data-tab"), organ);
         setTimeout(function () {
           applyMeasureFill(fill);
@@ -10319,6 +10374,7 @@
       });
     });
   }
+  var jumpTermCache = "";
   function goJump(tab, organ) {
     var ov = document.getElementById("jump-overlay");
     if (ov) { ov.classList.remove("open"); ov.hidden = true; }
@@ -10351,6 +10407,24 @@
     }
     if (organ && tab === "exam") {
       if (window.__showTab) window.__showTab("exam");
+    }
+    /* A search hit for an abbreviation lands on the glossary with that term
+       already typed, so the reader sees the expansion rather than a whole page. */
+    if (organ === "glossary" && tab === "about") {
+      if (renderGlossary) renderGlossary._done = 1;
+      setTimeout(function () {
+        /* The typed query, not the module name, is what the reader wanted
+           expanded ("EFW", "CPR", "MoM"). */
+        var term = (jumpTermCache || "").trim();
+        var box = document.getElementById("gloss-q");
+        if (box) {
+          box.value = term;
+          renderGlossary(term);
+        }
+        var card = document.getElementById("glossary-card");
+        if (card) { card.setAttribute("tabindex", "-1"); try { card.focus({ preventScroll: true }); } catch (eF) {} }
+        if (card) try { card.scrollIntoView({ block: "start" }); } catch (eS2) {}
+      }, 120);
     }
     var modeBox = document.getElementById("proto-mode");
     if (modeBox && tab === "protocol") {
@@ -14454,8 +14528,228 @@
     set("self-test-out", lines.join("\n"));
   }
 
+  /* =========================================================================
+     GLOSSARY — every abbreviation the app prints, in one searchable place.
+     Two abbreviation systems collide in reporting (cm = centimetre and
+     cisterna magna; ET = endometrial thickness and embryo transfer; CL =
+     corpus luteum and, in older papers, crown–rump length), so the entries
+     carry a caution rather than a bare expansion. Terminology follows the
+     cited sources: Hadlock 1984/1991 for biometry, ISUOG for Doppler and
+     twins, ACOG CO 700 for dating, SRU 2013 for early-pregnancy criteria,
+     International PCOS Guideline 2023 for PCOM.
+     ========================================================================= */
+  var GLOSSARY = [
+    /* --- core obstetric measurement abbreviations --- */
+    { t: "AC", g: "Biometry", m: "Abdominal circumference — the single best growth parameter and the one that drives most EFW error. Entered in centimetres or millimetres, measured on a transverse section at the stomach level and the umbilical vein/portal sinus.", u: "Growth, macrosomia, FGR" },
+    { t: "AFI", g: "Fluid", m: "Amniotic fluid index — the sum of the deepest pocket in each of four quadrants. ACOG prefers the single deepest pocket (SDP) for the oligohydramnios label because AFI over-calls it; both are shown, never mixed.", u: "≤5 cm low, ≥24 cm high" },
+    { t: "ART", g: "Dating", m: "Assisted reproduction technology — IVF, ICSI or frozen transfer. An ART date outranks any ultrasound: EDD is derived from embryo age and the transfer date (ACOG CO 700).", u: "Never redated by biometry" },
+    { t: "BPD", g: "Biometry", m: "Biparietal diameter — outer-to-inner width of the skull at the level of the thalami and cavum septi pellucidi. A shape-corrected BPD (cBPD, Doubilet & Greenes) replaces raw BPD for dating when the cephalic index is outside 74–83.", u: "Dating and EFW" },
+    { t: "cBPD", g: "Biometry", m: "Corrected biparietal diameter — BPD adjusted for head shape. Used for dating only; EFW equations still take raw BPD.", u: "Dolichocephaly, brachycephaly" },
+    { t: "CI", g: "Biometry", m: "Cephalic index = BPD ÷ OFD × 100. Normal roughly 74–83; below is dolichocephaly (long, narrow head), above is brachycephaly.", u: "Guard for BPD formulas" },
+    { t: "CRL", g: "Dating", m: "Crown–rump length — the longest measurable length of the embryo in a neutral position, from the top of the head to the rump. The most accurate first-trimester dating parameter while it remains in range (Robinson & Fleming 1975). Not the same as crown–heel length at birth.", u: "Dates the pregnancy ≤13+6" },
+    { t: "EFW", g: "Biometry", m: "Estimated fetal weight — from a published regression (Hadlock I–IV here), not a measurement. Typical error is ±10–15%, which is why a centile carries more meaning than a gram figure alone.", u: "SGA, LGA, macrosomia" },
+    { t: "EDD", g: "Dating", m: "Estimated date of delivery — LMP + 280 days, or the ultrasound/ART equivalent. One EDD per pregnancy; a later gap is growth, not a new date.", u: "Written on the report" },
+    { t: "FHR", g: "Dating", m: "Fetal heart rate — beats per minute, counted over at least a few seconds of real-time imaging. Early pregnancy has a banded normal range (about 100 bpm at 6 weeks rising to a 150–175 bpm peak at 9–10 weeks) before settling to 110–160 bpm.", u: "Bradycardia, tachycardia flags" },
+    { t: "FL", g: "Biometry", m: "Femur length — the ossified diaphysis only, excluding epiphyses. Short FL is a soft marker and part of every Hadlock weight equation.", u: "EFW, aneuploidy markers" },
+    { t: "GA", g: "Dating", m: "Gestational age — completed weeks plus days from the first day of the LMP, or from the assigned dating method. Written as 24+3 (24 weeks 3 days).", u: "Every threshold in the app" },
+    { t: "GS", g: "Early pregnancy", m: "Gestational sac — the first visible intrauterine structure. A sac is not an embryo: an empty sac is only concerning against the MSD thresholds (≥25 mm, transvaginal).", u: "Early pregnancy failure" },
+    { t: "HC", g: "Biometry", m: "Head circumference — measured around the outer skull table at the same level as the BPD. Preferred over BPD for dating in the second trimester and used in Hadlock III/IV.", u: "Dating ≥14 weeks, EFW" },
+    { t: "LMP", g: "Dating", m: "Last menstrual period — the first day of the last period, which is day 0 of the pregnancy calendar. Cycle length is applied only when you enter it.", u: "Naegele's rule, GA" },
+    { t: "LGA", g: "Growth", m: "Large for gestational age — EFW above the 90th centile. A size label, not a diagnosis of macrosomia or of maternal diabetes.", u: "Macrosomia counselling" },
+    { t: "MSD", g: "Early pregnancy", m: "Mean sac diameter — the average of three orthogonal sac diameters (length, width, depth). A dating rule of thumb (MSD mm + 30 days) used only before a CRL is measurable.", u: "Anembryonic pregnancy ≥25 mm" },
+    { t: "NT", g: "Aneuploidy", m: "Nuchal translucency — the maximum thickness of the fluid space behind the fetal neck, 11+0 to 13+6 weeks with a CRL of 45–84 mm. A screening measurement, not a diagnosis.", u: "Combined first-trimester screening" },
+    { t: "OFD", g: "Biometry", m: "Occipitofrontal diameter — the long axis of the skull, used with BPD to compute the cephalic index and, when the head is unusually shaped, a corrected BPD.", u: "Head shape correction" },
+    { t: "SGA", g: "Growth", m: "Small for gestational age — EFW below the 10th centile. A size descriptor; fetal growth restriction (FGR) needs evidence of a pathological process, usually serial growth plus Doppler.", u: "Growth surveillance" },
+    { t: "FGR", g: "Growth", m: "Fetal growth restriction — a fetus failing to reach its growth potential. Here it is never called from a single small EFW; the app looks for a package (size and/or a falling centile plus Doppler or fluid). Deliberately not scored inventively.", u: "Doppler, delivery planning" },
+    { t: "IUGR", g: "Growth", m: "Intrauterine growth restriction — the older name for FGR, kept as a search synonym so a typed 'IUGR' still finds growth content.", u: "Synonym of FGR" },
+    { t: "IUP", g: "Early pregnancy", m: "Intrauterine pregnancy — a pregnancy documented inside the uterus. Whether an IUP has already been documented changes what an empty uterus means on a later scan.", u: "PUL vs complete miscarriage" },
+    { t: "PUL", g: "Early pregnancy", m: "Pregnancy of unknown location — a positive pregnancy test with no intrauterine or extrauterine pregnancy seen. A protocol, not a diagnosis.", u: "hCG follow-up pathway" },
+    { t: "EPL", g: "Early pregnancy", m: "Early pregnancy loss — miscarriage before 13 weeks (some definitions 10 or 12 weeks). The app issues EPL wording only when an SRU size/time criterion is met; a suspicious scan gets repeat-imaging wording instead.", u: "SRU 2013 criteria" },
+    { t: "IUFD", g: "Late pregnancy", m: "Intrauterine fetal death — from 20 weeks (the threshold used throughout this app). Requires both absent cardiac activity and absent movement on ultrasound; a silent handheld Doppler is not enough.", u: "Stillbirth documentation" },
+    { t: "BPP", g: "Fetal wellbeing", m: "Biophysical profile — Manning's five components (breathing, gross movement, tone, fluid pocket, non-stress test) scored 2 or 0 each. A modified BPP is NST plus fluid only.", u: "8/8 reassuring, 6/10 equivocal, ≤4/10 abnormal" },
+    { t: "NST", g: "Fetal wellbeing", m: "Non-stress test — a cardiotocograph tracing read for reactivity of the fetal heart rate. Optional on a Manning BPP; without it the complete ultrasound BPP is out of 8.", u: "Modified BPP" },
+    { t: "CTG", g: "Fetal wellbeing", m: "Cardiotocography — the full electronic fetal monitoring trace (heart rate plus uterine activity). Mentioned for context; this app does not interpret CTG traces.", u: "Not interpreted here" },
+    { t: "SDP", g: "Fluid", m: "Single deepest pocket — the largest vertical pocket of amniotic fluid, measured perpendicular to the uterine wall with the transducer aligned to the maternal sagittal plane. ACOG's preferred measure for oligohydramnios.", u: "<2 cm low, ≥8 cm high" },
+    { t: "YS", g: "Early pregnancy", m: "Yolk sac — the first structure inside the gestational sac. A mean diameter over 6 mm raises concern but is not by itself an SRU definitive failure criterion.", u: "Suspicious, not diagnostic" },
+    { t: "POD", g: "Gynaecology", m: "Pouch of Douglas — the rectouterine pouch, where free pelvic fluid first collects. New fluid after a follicle collapses is one ovulation sign.", u: "Ovulation signs" },
+    { t: "TV", g: "Technique", m: "Transvaginal — the route that validates the SRU 7 mm / 25 mm criteria, the cervical-length measurement, and the best ovarian morphology. A transabdominal scan is not equivalent for these.", u: "Approach field" },
+    { t: "TA", g: "Technique", m: "Transabdominal — through the abdominal wall. Adequate for growth, fluid and placental site; not the reference route for early-pregnancy criteria, cervical length or antral follicle counts.", u: "Approach field" },
+    { t: "GA week notation", g: "Dating", m: "24+3 means 24 completed weeks and 3 days; 24+0 to 24+6 is the whole of the 24th week. Every threshold in the app is written this way so a boundary cannot be misread.", u: "Read every threshold this way" },
+
+    /* --- Doppler and fetal surveillance --- */
+    { t: "AEDF", g: "Doppler", m: "Absent end-diastolic flow — no forward flow in the umbilical artery at end-diastole, a marker of rising placental resistance. Overrides the PI number and its centile.", u: "Urgent senior review" },
+    { t: "REDF", g: "Doppler", m: "Reversed end-diastolic flow — flow reverses in the umbilical artery at end-diastole, the most severe umbilical artery pattern. A red-flag banner fires; this app does not time delivery.", u: "Red flag" },
+    { t: "PI", g: "Doppler", m: "Pulsatility index = (peak systolic − end-diastolic) ÷ time-averaged mean velocity. Higher means more downstream resistance. Always read with the vessel and the gestational age.", u: "UA-PI, MCA-PI, DV-PI" },
+    { t: "RI", g: "Doppler", m: "Resistive index = (peak systolic − end-diastolic) ÷ peak systolic. Different index from PI; this app reports PI, so do not substitute an RI value into a PI box.", u: "Not used for thresholds here" },
+    { t: "PSV", g: "Doppler", m: "Peak systolic velocity — the highest flow velocity in the waveform, measured in cm/s with the angle of insonation near 0°.", u: "MCA-PSV, carotid PSV" },
+    { t: "EDV", g: "Doppler", m: "End-diastolic velocity — flow velocity at the end of diastole; used as a concordance check in carotid grading and as the absent/reversed check in the umbilical artery.", u: "Carotid, UA" },
+    { t: "UA-PI", g: "Doppler", m: "Umbilical artery pulsatility index — placental resistance. INTERGROWTH-21st centiles are used here; a value above the 95th centile is the usual concern threshold.", u: "FGR surveillance" },
+    { t: "MCA", g: "Doppler", m: "Middle cerebral artery — the fetal cerebral vessel sampled near its origin. Low PI or high PSV are both abnormal but mean different things (brain sparing vs anaemia).", u: "CPR, anaemia" },
+    { t: "MCA-PI", g: "Doppler", m: "Middle cerebral artery pulsatility index — falls when the fetus dilates cerebral vessels to protect the brain ('brain sparing').", u: "CPR numerator" },
+    { t: "MCA-PSV", g: "Doppler", m: "Middle cerebral artery peak systolic velocity — the standard non-invasive screen for fetal anaemia. Reported in multiples of the median (MoM); ≥1.5 MoM is the usual threshold. Requires an angle near 0°.", u: "Red cell alloimmunisation, TAPS" },
+    { t: "CPR", g: "Doppler", m: "Cerebroplacental ratio = MCA-PI ÷ UA-PI. Below 1.0 is treated here as a qualitative brain-sparing flag, not a validated cut-off with a management algorithm.", u: "Late FGR suspicion" },
+    { t: "DV", g: "Doppler", m: "Ductus venosus — the fetal shunt between the umbilical vein and the inferior vena cava. Its a-wave reflects atrial systole; absent or reversed a-wave is a concern.", u: "Early FGR, twin surveillance" },
+    { t: "a-wave", g: "Doppler", m: "The atrial-systole component of the ductus venosus waveform. 'Absent or reversed a-wave' is the abnormal pattern; it is a qualitative call, not a PI threshold.", u: "DV waveform" },
+    { t: "MoM", g: "Statistics", m: "Multiple of the median — the measured value divided by the population median for that gestational age. Used so one number can be compared across gestations (MCA-PSV ≥1.5 MoM).", u: "MCA-PSV, TAPS" },
+    { t: "TAPS", g: "Twins", m: "Twin anaemia–polycythaemia sequence — a monochorionic complication diagnosed from MCA-PSV (≥1.5 MoM in the donor, ≤0.8 MoM in the recipient, or an intertwin difference ≥1.0 MoM). Staged by a separate consensus; this app does not stage it.", u: "Monochorionic twins" },
+    { t: "TTTS", g: "Twins", m: "Twin–twin transfusion syndrome — a monochorionic complication defined by the deepest-pocket pair (≤2 cm and ≥8 cm at any gestation per the North American pattern, or ≥8 cm before 20 weeks / ≥10 cm after). This app states the criteria and does not assign a Quintero stage.", u: "Monochorionic twins" },
+    { t: "TCD", g: "Fetal neuro", m: "Transverse cerebellar diameter — the cerebellar width across the posterior fossa, used with the cisterna magna and 4th ventricle when assessing the posterior fossa.", u: "Dandy–Walker, Chiari II" },
+    { t: "CM", g: "Fetal neuro", m: "Cisterna magna — the CSF space behind the cerebellum. Here it is entered in millimetres; 'cm' in a biometry box means centimetres, so the unit matters.", u: "Posterior fossa" },
+
+    /* --- Growth charts and statistics --- */
+    { t: "LMS", g: "Statistics", m: "Lambda–mu–sigma — the three parameters of the growth-chart model that converts a measurement and a gestational age into a centile or z-score. NOT the last-menstrual-period trio, which this app writes as LMP.", u: "INTERGROWTH-21st charts" },
+    { t: "SD", g: "Statistics", m: "Standard deviation — the spread of the reference population. A value described as 'more than 2 SD above the mean' is about the 97.7th centile in a normal distribution.", u: "Reference ranges" },
+    { t: "z-score", g: "Statistics", m: "How many standard deviations a measurement lies from the reference mean for that gestational age; the centile is read from it.", u: "Growth centiles" },
+    { t: "Centile", g: "Statistics", m: "The percentage of a reference population that falls at or below this measurement. The 10th centile is the SGA line, the 90th the LGA line, the 3rd the severe-SGA line used here.", u: "SGA, LGA, FGR" },
+    { t: "NICHD", g: "Charts", m: "Eunice Kennedy Shriver National Institute of Child Health and Human Development — source of the dichorionic twin growth chart (Grantz et al., AJOG 2016) drawn from 24 weeks. A United States reference, not a Nigerian standard.", u: "Twin growth overlay" },
+    { t: "INTERGROWTH-21st", g: "Charts", m: "The international fetal and newborn growth standards project — source of the UA-PI and other Doppler reference ranges used here.", u: "Doppler centiles" },
+    { t: "Hadlock", g: "Charts", m: "Frank Hadlock's 1984 (dating) and 1991 (weight) regression equations — the biometry engine of this app. The four-parameter form is used when BPD, HC, AC and FL are all entered.", u: "EFW and dating" },
+    { t: "Chitty", g: "Charts", m: "Chitty et al. 1994 abdominal-circumference reference (12–42 weeks), used only for the AC centile in monochorionic selective-growth assessment.", u: "Delphi AC item" },
+    { t: "Delphi", g: "Charts", m: "The Delphi consensus (Khalil et al., UOG 2019) defining selective fetal growth restriction in twins by a small set of items. A consensus statement, not a score invented here.", u: "Twin growth" },
+    { t: "EFW centile", g: "Charts", m: "The position of the estimated weight on the Hadlock 1991 chart for that gestational age. Serial falls of 20 centile points are flagged; a single centile is not a diagnosis.", u: "Growth trajectory" },
+
+    /* --- Gynaecology and ovarian morphology --- */
+    { t: "PCOM", g: "Gynaecology", m: "Polycystic ovarian morphology — a transvaginal ultrasound finding (FNPO ≥20 per ovary, or ovarian volume ≥10 mL, per the International PCOS Guideline 2023). It is not the diagnosis of PCOS, and it is not applied to adolescents or from a transabdominal count.", u: "Never a PCOS diagnosis alone" },
+    { t: "PCOS", g: "Gynaecology", m: "Polycystic ovary syndrome — a clinical/endocrine diagnosis requiring two of ovulatory dysfunction, hyperandrogenism and PCOM (Rotterdam). Ultrasound contributes one limb at most.", u: "Referral framing" },
+    { t: "FNPO", g: "Gynaecology", m: "Follicle number per ovary — the count of antral follicles 2–9 mm in one ovary, best taken in the early follicular phase. ≥20 supports PCOM in adults; the older Rotterdam figure was ≥12.", u: "PCOM criteria" },
+    { t: "AFC", g: "Gynaecology", m: "Antral follicle count — the total of 2–10 mm follicles in both ovaries, ideally on cycle day 2–4. A reserve marker; report it with the cycle day and route.", u: "Ovarian reserve context" },
+    { t: "OV", g: "Gynaecology", m: "Ovarian volume — length × width × height × 0.523, reported per ovary in mL. Measure on the ovary without the dominant follicle or corpus luteum when applying PCOM volume thresholds.", u: "PCOM criteria" },
+    { t: "CL", g: "Gynaecology", m: "Corpus luteum — the luteinised follicle after ovulation; a strong ovulation sign. Caution: in older fertility papers CL also abbreviates crown–rump length, so read the context.", u: "Ovulation signs" },
+    { t: "LUFS", g: "Gynaecology", m: "Luteinised unruptured follicle syndrome — a follicle that luteinises without releasing the oocyte, persisting or growing across the ovulatory window with a luteinised wall or secretory endometrium. Needs two scans; a pattern, not a hormone result.", u: "Never called probable ovulation" },
+    { t: "ET", g: "Gynaecology", m: "Endometrial thickness (the meaning used here) — the maximum double-layer thickness in the sagittal plane, read against phase-specific bands. Caution: in fertility notes ET often means embryo transfer; this app never uses it that way.", u: "PMB, implantation window" },
+    { t: "EM", g: "Gynaecology", m: "Endometrium — in this app the abbreviation that appears on the report; the thickness value is the one that matters, and it is phase-aware (a thin shedding lining on day 3 is normal).", u: "Endometrial assessment" },
+    { t: "PMB", g: "Gynaecology", m: "Postmenopausal bleeding — a reassuring endometrial band of ≤5 mm (some services use 4 mm) is shown here. The rule concerns the measurement, not a diagnosis; persistent bleeding needs clinical review whatever the number.", u: "Endometrial assessment" },
+    { t: "RMI", g: "Gynaecology", m: "Risk of malignancy index — U × M × CA-125, where U is the ultrasound score and M the menopausal status score. RMI-I is the version used here; a value over 200 is a commonly used referral cut-off, not a diagnosis.", u: "Adnexal mass triage" },
+    { t: "CA-125", g: "Gynaecology", m: "Cancer antigen 125 — a serum tumour marker entered into the RMI. It rises in many benign conditions, so it is never interpreted alone.", u: "RMI input" },
+    { t: "IOTA", g: "Gynaecology", m: "International Ovarian Tumor Analysis group — the simple rules and ADNEX model for adnexal masses. This app classifies the pattern using the published descriptors and does not invent a score.", u: "Adnexal mass" },
+    { t: "ADNEX", g: "Gynaecology", m: "Assessment of Different NEoplasias in the adneXa — the IOTA risk model. Named so a report can be checked against the original publication; this app does not run the model's arithmetic.", u: "Adnexal mass" },
+    { t: "IPP", g: "Gynaecology", m: "Intravesical prostatic protrusion — how far the prostate projects into the bladder base on sagittal imaging (grade I <5 mm, II 5–10 mm, III >10 mm). Shown with prostate volume; not an obstruction diagnosis on its own.", u: "Prostate assessment" },
+    { t: "PSA", g: "Urology", m: "Prostate-specific antigen — serum value used for PSA density (PSA ÷ prostate volume). A density around 0.15 ng/mL/cc has been discussed as a threshold; this is not a cancer diagnosis.", u: "PSA density" },
+    { t: "CBD", g: "Abdomen", m: "Common bile duct — the duct measured at the porta hepatis. Upper limits rise with age and after cholecystectomy; a normal calibre does not exclude a stone.", u: "Biliary assessment" },
+
+    /* --- Thyroid, breast, vascular --- */
+    { t: "TI-RADS", g: "Thyroid", m: "Thyroid Imaging Reporting and Data System — ACR 2017 points for composition, echogenicity, shape, margin and echogenic foci, giving TR1–TR5 and size thresholds for FNA versus follow-up.", u: "Nodule triage" },
+    { t: "TR1–TR5", g: "Thyroid", m: "The TI-RADS category, TR1 being benign and TR5 highly suspicious. The number a reader reports; the points are shown beside it.", u: "FNA versus follow-up" },
+    { t: "FNA", g: "Thyroid/breast", m: "Fine-needle aspiration — a cytology sample. This app gives the size at which FNA is usually considered; it does not order a biopsy.", u: "Nodule triage" },
+    { t: "BI-RADS", g: "Breast", m: "Breast Imaging Reporting and Data System (ACR 5th edition, ultrasound). A lexicon plus an assessment category from 0 to 6 that the reader assigns — category 3 is <2% malignant, category 5 is ≥95%.", u: "Breast ultrasound" },
+    { t: "Bosniak", g: "Renal", m: "The Bosniak 2019 classification of renal cystic masses (I, II, IIF, III, IV) by published class, not a point score invented here.", u: "Renal cyst triage" },
+    { t: "NASCET", g: "Vascular", m: "North American Symptomatic Carotid Endarterectomy Trial — the method that expresses carotid stenosis as a percentage from the internal carotid peak systolic velocity. A percentage here is a risk marker, not an operation order.", u: "Carotid grading" },
+    { t: "ICA", g: "Vascular", m: "Internal carotid artery — the vessel sampled for stenosis grading (PSV in cm/s).", u: "Carotid grading" },
+    { t: "CCA", g: "Vascular", m: "Common carotid artery — sampled for the ICA/CCA velocity ratio, a concordance check on the PSV grading.", u: "Carotid grading" },
+    { t: "CEA", g: "Vascular", m: "Carotid endarterectomy — the operation; this app never recommends it, only the degree of stenosis.", u: "Referral framing" },
+    { t: "AAA", g: "Vascular", m: "Abdominal aortic aneurysm — an aortic diameter above the local threshold; a descriptive measurement here, not a repair indication.", u: "Aortic assessment" },
+
+    /* --- Safety, technique and radiation --- */
+    { t: "ALARA", g: "Safety", m: "As Low As Reasonably Achievable — the principle of keeping acoustic output and dwell time to the minimum that gives diagnostic information, especially with Doppler in the first trimester.", u: "Doppler technique" },
+    { t: "TI", g: "Safety", m: "Thermal index — an estimate of heating risk at the beam focus. SOGC No. 359 raises concern above TI 1; teaching and research work often aims at TI ≤0.7.", u: "Safety check" },
+    { t: "MI", g: "Safety", m: "Mechanical index — an estimate of cavitation risk; teaching and research work often aims at MI ≤1.0.", u: "Safety check" },
+    { t: "TIB / TIS / TIC", g: "Safety", m: "Thermal index for bone, soft tissue and cranial applications respectively — the on-screen TI subtype, which changes with the preset and the region.", u: "On-screen indices" },
+    { t: "B-mode", g: "Safety", m: "Brightness mode — standard two-dimensional greyscale imaging. The default for early pregnancy; pulsed Doppler is avoided on the embryo.", u: "Technique" },
+    { t: "TV/TA", g: "Technique", m: "Shorthand for transvaginal and transabdominal — the approach that decides which criteria are valid (see TV and TA).", u: "Approach field" },
+    { t: "INSONATION", g: "Technique", m: "The angle between the ultrasound beam and the direction of blood flow. Near 0° gives the truest velocity; over 30° a PSV is unreliable.", u: "Doppler technique" },
+
+    /* --- Clinical contexts and abbreviations on the report --- */
+    { t: "GBS", g: "Antenatal", m: "Group B streptococcus — antenatal screening is offered at 36+0 to 37+6 weeks (ACOG CO 797). A swab result, not an ultrasound finding.", u: "Antenatal window" },
+    { t: "GDM", g: "Antenatal", m: "Gestational diabetes mellitus — screening typically at 24–28 weeks in patients not already known to have diabetes (ACOG PB 190).", u: "Antenatal window" },
+    { t: "EFM", g: "Fetal wellbeing", m: "Electronic fetal monitoring — continuous heart-rate and contraction recording in labour. Outside this app's scope; named so a report can distinguish it from the antenatal NST.", u: "Context only" },
+    { t: "hCG", g: "Early pregnancy", m: "Human chorionic gonadotrophin — the serum/urine pregnancy hormone. A single value shows pregnancy; a pair shows the trend. Also used as the trigger injection in IVF cycles.", u: "PUL, triggers" },
+    { t: "LH", g: "Fertility", m: "Luteinising hormone — the mid-cycle surge that precedes ovulation. A spontaneous LH surge can be used instead of an hCG trigger to time a scan.", u: "Ovulation timing" },
+    { t: "GnRH", g: "Fertility", m: "Gonadotrophin-releasing hormone — an agonist trigger is an alternative to hCG in IVF. In both cases oocyte retrieval follows about 34–37 hours later.", u: "Trigger timing" },
+    { t: "IVF", g: "Fertility", m: "In vitro fertilisation — a stimulated ART cycle. Trigger sizing and the retrieval interval are protocol-dependent, so this app states the usual ranges rather than one number.", u: "ART dating, stimulation" },
+    { t: "ICSI", g: "Fertility", m: "Intracytoplasmic sperm injection — a variant of IVF; for dating it behaves exactly like ART (embryo age plus transfer date).", u: "ART dating" },
+    { t: "IUI", g: "Fertility", m: "Intrauterine insemination — usually timed 24–42 hours after trigger, often 36–42. The app gives the window and does not schedule the procedure.", u: "Ovulation timing" },
+    { t: "OHSS", g: "Fertility", m: "Ovarian hyperstimulation syndrome — a stimulated-cycle complication. Its drivers (follicle number, oestradiol, young age, prior OHSS) are listed as counts when reported; this app deliberately does not compute a risk score.", u: "Stimulated cycles" },
+    { t: "AMH", g: "Fertility", m: "Anti-Müllerian hormone — a serum ovarian-reserve marker used as context alongside age. It is not an ultrasound measurement and does not diagnose PCOS here.", u: "Reserve context" },
+    { t: "NSAID", g: "Fertility", m: "Non-steroidal anti-inflammatory drug — including COX-2 inhibitors, associated with luteinised unruptured follicle (LUFS) in observational series (35.6% vs 3.4%).", u: "LUFS context" },
+    { t: "COX-2", g: "Fertility", m: "Cyclo-oxygenase-2 selective inhibitor — a class of NSAID linked to LUFS; named so the caution is traceable to its source.", u: "LUFS context" },
+    { t: "PAS", g: "Placenta", m: "Placenta accreta spectrum — the adherent placenta continuum (accreta, increta, percreta). The app lists FIGO/SMFM descriptive signs and does not score them.", u: "Placental assessment" },
+    { t: "FIGO", g: "Placenta", m: "International Federation of Gynecology and Obstetrics — source of the descriptive accreta signs and of a classification used across obstetrics.", u: "PAS signs" },
+    { t: "VASA PREVIA", g: "Placenta", m: "Unprotected fetal vessels crossing or lying within 2 cm of the internal os. Needs transvaginal colour and pulsed Doppler to show a fetal waveform; insertion type alone does not confirm it.", u: "Red flag" },
+
+    /* --- Societies, guidelines and publications --- */
+    { t: "ACOG", g: "Society", m: "American College of Obstetricians and Gynecologists — source of Committee Opinion 700 (dating), Practice Bulletin 190 (GDM), and others cited in the references.", u: "Guidelines" },
+    { t: "SMFM", g: "Society", m: "Society for Maternal-Fetal Medicine — source of consult series on vasa previa, accreta and other maternal-fetal topics cited here.", u: "Guidelines" },
+    { t: "ISUOG", g: "Society", m: "International Society of Ultrasound in Obstetrics and Gynecology — practice guidelines for the first-trimester, mid-trimester and twin scans, and for Doppler safety.", u: "Guidelines" },
+    { t: "SRU", g: "Society", m: "Society of Radiologists in Ultrasound — the 2012/2013 and 2024 consensus criteria for early-pregnancy failure (7 mm CRL, 25 mm MSD, the 11/14-day clocks) used in the impression engine.", u: "Early pregnancy criteria" },
+    { t: "ASRM", g: "Society", m: "American Society for Reproductive Medicine — source of the 18–25 mm mature-follicle range and of infertility terminology used in folliculometry.", u: "Folliculometry" },
+    { t: "ESHRE", g: "Society", m: "European Society of Human Reproduction and Embryology — cited for reproductive-medicine definitions; not a scoring engine here.", u: "Guidelines" },
+    { t: "NICE", g: "Society", m: "National Institute for Health and Care Excellence (UK) — source of NG156's mid-luteal progesterone timing and the >30 nmol/L ovulatory threshold shown in folliculometry.", u: "Progesterone timing" },
+    { t: "NG137 / NG156", g: "Society", m: "NICE guideline numbers: NG137 covers twin and triplet pregnancy, NG156 covers fertility problems. The number is given so the exact document can be checked.", u: "Guidelines" },
+    { t: "RCOG", g: "Society", m: "Royal College of Obstetricians and Gynaecologists (UK) — Green-top guidelines, including 27a (placenta praevia/low-lying) and 34 (ovarian masses/RMI).", u: "Guidelines" },
+    { t: "ACR", g: "Society", m: "American College of Radiology — source of TI-RADS 2017, BI-RADS 5th edition and the Bosniak 2019 update.", u: "Classification systems" },
+    { t: "AIUM", g: "Society", m: "American Institute of Ultrasound in Medicine — cited for practice and safety statements alongside ISUOG.", u: "Guidelines" },
+    { t: "SOGC", g: "Society", m: "Society of Obstetricians and Gynaecologists of Canada — guideline No. 359 on Doppler safety (TI >1).", u: "Safety" },
+    { t: "FMF", g: "Society", m: "Fetal Medicine Foundation — source of the 11+0–13+6 nuchal translucency window with CRL 45–84 mm.", u: "NT screening" },
+    { t: "AEPCOS / AE-PCOS", g: "Society", m: "Androgen Excess and PCOS Society — the society statement compared with Rotterdam when defining PCOM; its older antral threshold is noted in the PCOM card.", u: "PCOM criteria" },
+    { t: "SIGO-SIE", g: "Society", m: "Italian societies of gynaecology and ultrasound (SIGO and SIE) — cited for ovarian-morphology context in some references.", u: "References" },
+    { t: "AJOG / AJR / UOG / JACR", g: "Journal", m: "Journal abbreviations: American Journal of Obstetrics and Gynecology; American Journal of Roentgenology; Ultrasound in Obstetrics & Gynecology; Journal of the American College of Radiology.", u: "References" },
+    { t: "NEJM / BMJ / PLOS ONE", g: "Journal", m: "New England Journal of Medicine; British Medical Journal; Public Library of Science ONE — journals cited in the references and in the case bank.", u: "References" },
+    { t: "DOI / PMID", g: "Journal", m: "Digital Object Identifier and PubMed identifier — the permanent handles given so a cited paper can be found exactly.", u: "References" },
+    { t: "CO / PB / GT", g: "Journal", m: "Committee Opinion, Practice Bulletin and Green-top guideline — the document types that follow ACOG, SMFM or RCOG in a citation (e.g. ACOG CO 700).", u: "References" },
+
+    /* --- The app itself and its file formats --- */
+    { t: "PWA", g: "App", m: "Progressive web app — this site installed to the home screen. It caches itself for offline use and updates when online; it is not a store app.", u: "Installation" },
+    { t: "APK", g: "App", m: "Android application package — a signed installer file. The old APK offered by this site is an earlier build and has been withdrawn; Add to Home screen serves the current version.", u: "Installation" },
+    { t: "CSV", g: "App", m: "Comma-separated values — a plain spreadsheet file. The reports and thresholds exports use it so they open in Excel or a local audit system.", u: "Export" },
+    { t: "JSON", g: "App", m: "JavaScript Object Notation — a plain structured text format used for the full backup file. Restoring a backup reads this format.", u: "Backup/restore" },
+    { t: "AES-GCM", g: "App", m: "Advanced Encryption Standard in Galois/Counter Mode — the encryption used for an optional password-protected backup. There is no password recovery, by design.", u: "Encrypted backup" },
+    { t: "localStorage", g: "App", m: "The browser's small on-device key-value store. Everything stays on this device and is deleted when site data is cleared.", u: "Storage" },
+    { t: "IndexedDB", g: "App", m: "The browser's larger on-device database, used by the optional patient log behind a per-episode consent tick.", u: "Storage" },
+    { t: "h1 / h2 / h3", g: "App", m: "Heading levels — the outline a screen reader uses to move around the page. One h1 per screen, then h2 for sections.", u: "Accessibility" },
+    { t: "ARIA / role", g: "App", m: "Accessible Rich Internet Applications — attributes that name controls and landmarks for assistive technology. Panels here are labelled regions.", u: "Accessibility" },
+    { t: "WCAG", g: "App", m: "Web Content Accessibility Guidelines — the standard behind the focus rings, contrast and target sizing in this app.", u: "Accessibility" },
+    { t: "KB / MB", g: "App", m: "Kilobyte and megabyte — used by the storage meter to show how much of the browser allowance your saved work uses.", u: "Storage meter" },
+    { t: "HIPAA / GDPR", g: "App", m: "Health Insurance Portability and Accountability Act (US) and General Data Protection Regulation (EU) — privacy frameworks. This app stores data only on the device, which supports but does not guarantee compliance.", u: "Privacy" },
+    { t: "FDA / CE", g: "App", m: "US Food and Drug Administration clearance and the European CE mark for medical devices. This app holds neither; it is decision support for qualified professionals.", u: "Disclaimer" },
+
+    /* --- Mnemonics and named rules --- */
+    { t: "Naegele's rule", g: "Mnemonic", m: "EDD = first day of the LMP + 280 days (9 months and 7 days). Cycle-adjusted: LMP + cycle length − luteal length + 266. Named after Franz Naegele; a calendar rule, not a biological constant.", u: "Dating" },
+    { t: "Robinson formula", g: "Mnemonic", m: "The CRL-to-gestational-age equation (Robinson & Fleming 1975). Corrected form used here: GA days = 8.052 × √(CRL × 1.037) + 23.73.", u: "Dating ≤13+6" },
+    { t: "Hellman / Kobayashi", g: "Mnemonic", m: "The mean-sac-diameter rule of thumb: GA days ≈ MSD mm + 30 (Hellman 1969; Kobayashi 1972). Only for the window before a CRL is measurable.", u: "Very early dating" },
+    { t: "Doubilet & Benson", g: "Mnemonic", m: "The week-banded early-pregnancy heart-rate limits and the SRU criteria set (Doubilet et al., NEJM 2013). Named so a report can be audited against the paper.", u: "Early pregnancy criteria" },
+    { t: "Doubilet & Greenes", g: "Mnemonic", m: "The head-shape correction that turns a raw BPD and OFD into a corrected BPD for dating when the cephalic index is abnormal.", u: "Dolichocephaly" },
+    { t: "Manning score", g: "Mnemonic", m: "The original biophysical profile (Manning 1980): four ultrasound components plus the NST, 2 or 0 each, giving /10 or /8 without the NST.", u: "BPP" },
+    { t: "Quintero staging", g: "Mnemonic", m: "The five-stage system for TTTS (Quintero 1999). The criteria are stated here; the stage is deliberately not assigned.", u: "TTTS" },
+    { t: "Khalil consensus", g: "Mnemonic", m: "The twin-guideline and Delphi consensus author (Khalil et al.) behind the twin scan, TAPS and selective-growth content.", u: "Twins" },
+    { t: "Jacobs RMI", g: "Mnemonic", m: "Jacobs et al. 1990, the original RMI (U × M × CA-125); RCOG Green-top 34 uses 200 as a specialist-referral cut-off.", u: "Adnexal mass" },
+    { t: "Grantz chart", g: "Mnemonic", m: "Grantz et al., AJOG 2016 — the NICHD dichorionic twin weight chart (10th to 90th), 24–38 weeks. A US reference, not the referral cut-off.", u: "Twins" },
+    { t: "Lambert formula", g: "Mnemonic", m: "Testicular volume = L × W × H × 0.71 (Lambert 1982). The 0.52 prolate-ellipsoid constant under-reads testis volume and is not used here.", u: "Scrotal assessment" },
+    { t: "Andrade index", g: "Mnemonic", m: "Thyroid tracheal index = (right lobe width + left lobe width) ÷ tracheal width, measured at the isthmus (Andrade et al., Radiol Bras 2025).", u: "Thyroid" },
+    { t: "Prince & Stark", g: "Mnemonic", m: "The adult CT reference for the thyroid tracheal index (mean 1.46, SD 0.39); more than 2 SD above the mean is about 2.24.", u: "Thyroid" },
+    { t: "Kotgirwar", g: "Mnemonic", m: "The transverse cerebellar diameter reference used in the posterior-fossa rows (Kotgirwar 2021).", u: "Fetal neuro" }
+  ];
+
+  function glossNorm(s) {
+    return String(s == null ? "" : s).toLowerCase().replace(/[^a-z0-9+÷×.\- ]/g, " ");
+  }
+  function renderGlossary(q) {
+    var host = document.getElementById("gloss-list");
+    if (!host) return;
+    var nq = glossNorm(q).trim();
+    var groups = {}, order = [];
+    var shown = 0;
+    GLOSSARY.forEach(function (e) {
+      var blob = glossNorm(e.t + " " + e.g + " " + e.m + " " + (e.u || ""));
+      if (nq && blob.indexOf(nq) === -1) return;
+      shown++;
+      if (!groups[e.g]) { groups[e.g] = []; order.push(e.g); }
+      groups[e.g].push(e);
+    });
+    var html = order.map(function (g) {
+      return '<h3>' + fEsc(g) + '</h3><table class="ref rules-table"><thead><tr><th>Short form</th><th>Stands for / means</th></tr></thead><tbody>' +
+        groups[g].map(function (e) {
+          return '<tr><td><strong>' + fEsc(e.t) + "</strong></td><td>" + fEsc(e.m) + (e.u ? ' <span class="note" style="display:inline">Used for: ' + fEsc(e.u) + ".</span>" : "") + "</td></tr>";
+        }).join("") + "</tbody></table>";
+    }).join("");
+    host.innerHTML = html || '<p class="empty">No abbreviation matches that filter.</p>';
+    set("gloss-count", shown + " of " + GLOSSARY.length + " abbreviations shown" + (nq ? " for “" + fEsc(q) + "”." : "."));
+  }
+  window.__glossary = GLOSSARY;
+  window.__renderGlossary = renderGlossary;
+
   JUMP_INDEX.unshift(
     { name: "Start an examination", hint: "Home — pick the scan you are doing", tab: "home", keys: "home exam workflow growth" },
+    { name: "Acronyms & abbreviations", hint: "What every short form in this app stands for", tab: "about", organ: "glossary", keys: "glossary acronym abbreviation meaning definition symbol unit mnemonic" },
     { name: "Check and report", hint: "Completeness, impression, serial growth", tab: "exam", keys: "report impression serial backup" }
   );
 
@@ -14547,6 +14841,7 @@
       // Render only the panels that need fresh numbers. Deferred panels are
       // initialised by lazyPanel on first visit only.
       if (name === "report") { try { renderExamWrap(); } catch (eRp) {} }
+      if (name === "about") { try { if (!renderGlossary._done) { renderGlossary(""); renderGlossary._done = 1; } } catch (eGl) {} }
       if (name === "biometry" || name === "dating") {
         try { renderBiometry(); } catch (eBioTab) {}
         try { renderDating(); } catch (eDateTab) {}
@@ -14733,6 +15028,13 @@
       }
       [fn, fc, fa, fs, feo, fee, fet].forEach(function (el) { if (el) el.addEventListener("input", saveFac); });
     } catch (eFac) {}
+    var glq = document.getElementById("gloss-q");
+    if (glq) {
+      glq.addEventListener("input", function () { renderGlossary(glq.value); });
+      glq.addEventListener("keydown", function (ev) {
+        if (ev.key === "Enter") { ev.preventDefault(); var n = document.querySelector("#gloss-list tr"); if (n) n.scrollIntoView({ block: "center" }); }
+      });
+    }
     var stBtn = document.getElementById("self-test");
     if (stBtn) stBtn.addEventListener("click", clinicalSelfTest);
     var rcsv = document.getElementById("ref-csv");
@@ -14806,7 +15108,7 @@
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", function () {
     if (window.self !== window.top) return;
-    var reg = function () { navigator.serviceWorker.register("sw.js?v=69").catch(function () {}); };
+    var reg = function () { navigator.serviceWorker.register("sw.js?v=70").catch(function () {}); };
     if ("requestIdleCallback" in window) requestIdleCallback(reg, { timeout: 2500 });
     else setTimeout(reg, 800);
   });
@@ -14818,7 +15120,7 @@ if ("serviceWorker" in navigator) {
      improvement working offline, on the APK, and when sw.js is bypassed. */
   try {
     var fs = document.createElement("script");
-    fs.src = "follicle-folder-fix.js?v=69";
+    fs.src = "follicle-folder-fix.js?v=70";
     fs.async = true;
     fs.onerror = function () {};
     (document.body || document.head).appendChild(fs);

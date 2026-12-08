@@ -165,6 +165,60 @@ function eq(a, b, name) { ok(a === b, name, { got: a, want: b }); }
   const dupList = Object.keys(dupes).filter((k) => dupes[k] > 1);
   eq(dupList.length, 0, "no duplicate ids in the live DOM", dupList);
 
+  /* ---------- glossary: every printed acronym is expanded ---------- */
+  const gloss = w.__glossary || [];
+  ok(Array.isArray(gloss) && gloss.length >= 100, "the glossary covers the app's abbreviations", gloss.length);
+  const terms = {};
+  gloss.forEach((e) => { terms[e.t] = e; });
+  const mustHave = ["AC", "CRL", "MSD", "BPD", "HC", "FL", "OFD", "EFW", "EDD", "GA", "FHR", "LMP", "AFI", "SDP",
+    "UA-PI", "MCA-PI", "MCA-PSV", "CPR", "DV", "AEDF", "REDF", "PI", "PSV", "MoM",
+    "PCOM", "PCOS", "FNPO", "AFC", "LUFS", "ET", "RMI", "IOTA", "BI-RADS", "TI-RADS", "Bosniak",
+    "FGR", "SGA", "LGA", "IUFD", "EPL", "PUL", "IUP", "BPP", "NST", "ALARA", "TI", "MI",
+    "ART", "IVF", "IUI", "OHSS", "PCOS", "TAPS", "TTTS", "NASCET", "ICA", "CCA", "CEA"];
+  const missing = mustHave.filter((k) => !terms[k]);
+  eq(missing.length, 0, "every high-traffic abbreviation has an entry", missing);
+  const thin = gloss.filter((e) => !e.m || e.m.length < 25);
+  eq(thin.length, 0, "no entry is a bare expansion without a meaning", thin.map((e) => e.t));
+  const collision = gloss.filter((e) => /caution/i.test(e.m)).map((e) => e.t);
+  ok(collision.length >= 3, "colliding short forms carry a caution", collision);
+
+  w.__renderGlossary("");
+  await sleep(60);
+  const glossList = d.getElementById("gloss-list");
+  ok(glossList && glossList.textContent.length > 4000, "the glossary renders on About", glossList && glossList.textContent.length);
+  const glossHeads = glossList ? glossList.querySelectorAll("h3").length : 0;
+  ok(glossHeads >= 8, "the glossary is grouped, not one wall of text", glossHeads);
+  w.__renderGlossary("cpr");
+  await sleep(40);
+  ok(/Cerebroplacental/i.test(d.getElementById("gloss-list").textContent), "the filter finds an entry by short form");
+  ok(/^\d+ of \d+ abbreviations shown/i.test(d.getElementById("gloss-count").textContent), "the filter reports how many remain", d.getElementById("gloss-count").textContent);
+  w.__renderGlossary("zzzz");
+  await sleep(40);
+  ok(/No abbreviation matches/i.test(d.getElementById("gloss-list").textContent), "an empty filter says so");
+  w.__renderGlossary("");
+  await sleep(40);
+  const named = Array.from(d.querySelectorAll("#view-about label")).map((l) => l.textContent).join(" ");
+  ok(/Filter the glossary/i.test(named), "the glossary filter is labelled");
+  const gq = d.getElementById("gloss-q");
+  ok(gq && gq.tagName === "INPUT", "the filter is a real input");
+  const det = d.querySelectorAll("#glossary-card tr").length;
+  ok(det >= 100, "every entry is in the table", det);
+
+  /* ---------- trigger dates are real dates, not just cycle days ---------- */
+  const ftw = w.__triggerWindowText;
+  ok(typeof ftw === "function", "the trigger window helper exists");
+  if (typeof ftw === "function") {
+    const txt = ftw({ triggerType: "hcg", triggerDate: "2026-03-01", cd1: "2026-02-14", cycleLen: "28", luteal: "14" });
+    ok(/34–37 h/.test(txt), "an hCG trigger names the 34–37 h retrieval window", txt);
+    ok(/24–42 h/.test(txt), "the IUI window is named too", txt);
+    ok(/2 Mar 2026|02 Mar 2026|2026-03-02|1 Mar|01 Mar/.test(txt), "an absolute date is given, not only an hour count", txt);
+    ok(/local protocol/i.test(txt), "the app does not schedule the procedure", txt);
+    ok(ftw({ triggerType: "none", triggerDate: "" }) === "", "no trigger, no output");
+    const ml = w.__midLutealText({ cd1: "2026-02-14", cycleLen: "28", luteal: "14", type: "natural" });
+    ok(/30 nmol\/L/.test(ml), "the progesterone threshold is stated with its source band", ml);
+    ok(/day 21/.test(ml), "the fixed-day-21 misconception is addressed", ml);
+  }
+
   const real = errs.filter((e) => !/scrollTo|createObjectURL|Not implemented: Window's prompt/.test(e));
   ok(real.length === 0, "no runtime errors across the audit flows", real.slice(0, 5));
 
