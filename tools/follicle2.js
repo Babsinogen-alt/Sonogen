@@ -336,7 +336,34 @@ function near(a, b, tol, name) { ok(a != null && Math.abs(a - b) <= tol, name, {
   // day 1 was set above, so the field must carry the derived day exactly
   eq(d.getElementById("f-cd").value, "11", "the cycle-day field auto-fills from day 1 + scan date");
 
-    /* ================= Luteal length across cycles (3.42.0) ================= */
+    /* ================= Print-out completeness (3.43.0) ================= */
+  {
+    /* The printed series is the page a colleague reads. It must carry the
+       luteal table and the reserve/OHSS cards, and the stylesheet must give the
+       tables a printable rule — a table with no borders on paper is unreadable. */
+    w.__showTab("follicle");
+    await new Promise((r) => setTimeout(r, 250));
+    d.getElementById("f-new-patient").click();
+    await new Promise((r) => setTimeout(r, 250));
+    const putc = (id, v) => { const e = d.getElementById(id); if (!e) return; e.value = v; e.dispatchEvent(new w.Event("change", { bubbles: true })); };
+    putc("f-name", "Print T"); putc("f-cd1", "2026-10-01"); putc("f-ov-date", "2026-10-15"); putc("f-cd1", "2026-10-26");
+    await new Promise((r) => setTimeout(r, 300));
+    w.__printedCount = 0;
+    const btn = d.getElementById("f-print-series");
+    ok(!!btn, "the series offers a print control");
+    btn.click();
+    await new Promise((r) => setTimeout(r, 250));
+    const area = d.getElementById("f-print-area");
+    ok(!!area, "printing builds a print area", !!area);
+    ok(area.querySelectorAll(".card").length >= 6, "the print-out carries the cards, not just the chart", area.querySelectorAll(".card").length);
+    ok(/1 October 2026/.test(area.textContent), "the luteal table reaches the print-out", area.textContent.replace(/\s+/g, " ").slice(0, 120));
+    ok(!!area.querySelector(".compare-table"), "the printed table keeps its table markup");
+    const css = [...d.querySelectorAll("style")].map((x) => x.textContent).join("");
+    ok(/printing-foll #f-print-area \.compare-table/.test(css), "the print stylesheet has a rule for the printed tables");
+    ok(/printing-foll #f-print-area \.compare-table th/.test(css), "the printed table rules cover the header cells");
+  }
+
+  /* ================= Luteal length across cycles (3.42.0) ================= */
   {
     const rec = { lutealHistory: [] };
     /* One cycle, ovulation day 15, next day 1 ten days later. */

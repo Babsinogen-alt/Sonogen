@@ -311,6 +311,17 @@
     .printing-foll #f-print-area .card { box-shadow: none; border: 0; padding: 0 0 12px; page-break-inside: avoid; }
     .printing-foll #f-print-area .card-title { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; border-bottom: 1px solid #ccc; padding-bottom: 4px; }
     .printing-foll #f-print-area .log-entry-actions { display: none !important; }
+    /* The luteal table, the follicle series and the morphology strip all reach
+       the print-out now, so they need a printable rule of their own: without it
+       the rows collapse into unseparated text on paper. */
+    .printing-foll #f-print-area .compare-table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+    .printing-foll #f-print-area .compare-table th,
+    .printing-foll #f-print-area .compare-table td { border-bottom: 1px solid #999; padding: 4px 3px; text-align: left; vertical-align: top; }
+    .printing-foll #f-print-area .compare-table thead th { border-bottom: 1.5px solid #333; }
+    .printing-foll #f-print-area .glance-row { display: block; font-size: 11.5px; }
+    .printing-foll #f-print-area .chip { border: 1px solid #999; border-radius: 4px; padding: 0 4px; font-size: 10.5px; }
+    .printing-foll #f-print-area details { display: block; }
+    .printing-foll #f-print-area details > summary { font-weight: 600; }
     .printing-foll #f-print-area svg { max-width: 100%; }
   }
   .hairline { border-top: 1px solid var(--line); margin: 16px 0; padding-top: 16px; }
@@ -2030,6 +2041,7 @@
         <li><strong>3.4.0</strong> (11 Oct 2026) — Worksheet drafts (continue, duplicate, delete, finalize), report revisions that keep the earlier final copy, optional age/sex/referrer/exam date, a local growth-scan checklist, and a region label that changes spelling only. Formulas unchanged.</li>
         <li><strong>3.3.0</strong> (10 Oct 2026) — NICHD 2017 four-parameter biometric age (Skupski Table 2, millimetres) beside Hadlock 1984. The two are not averaged. Neither replaces an established CRL, ART, or typed obstetric age. Formulas already in the dating engine are unchanged.</li>
         <li><strong>3.2.0</strong> (9 Oct 2026) — Interval comparison now includes CPR, MCA-PSV MoM, breast size, liver, spleen, vessels, atrium, and IPP when those values were saved, and prints the change since the last visit (including UA-PI). Doppler and twin wrap-up name the DV a-wave, uterine-artery PI, and that one biometry set is not discordance or TTTS. Formula audit shows cephalic index, FL/AC, and each parameter’s gestational age. Formulas unchanged.</li>
+        <li><strong>3.43.0</strong> (8 Dec 2026) — The printed series catches up with the screen. The print-out is the page a colleague reads, and the cards added over the last releases had never been checked on paper: the luteal table is now printed, and the print stylesheet finally has rules for the tables and chips that were appearing in it — without them a table prints with no rules between rows, which is unreadable on paper. Print now carries the series, the chart, the cycle interpretation, the luteal table, the reserve context, the OHSS drivers, the next step and the structured impression, in that order, and the test asserts the print area really holds the cards, the table markup and the date row, not just that a print function was called. Formulas and thresholds elsewhere unchanged.</li>
         <li><strong>3.42.0</strong> (8 Dec 2026) — Luteal length now has a history, and building it exposed a real bug. Folliculometry records one row per cycle — day 1, the recorded ovulation day, the measured luteal length — and closes a cycle the moment the next day 1 exists, so the answer appears as soon as day 1 is corrected rather than one interaction later. A cycle without a next day 1 is shown as a <em>lower bound</em> (“≥ N days”), never a length, because a luteal phase is only knowable once the next period starts. The table names short cycles (&lt;10 days), reports the median of completed cycles, and says outright that one short cycle is a finding to follow with a repeat rather than a deficiency diagnosis. <strong>The bug it found:</strong> moving day 1 forward past a recorded ovulation date left that date attached to the new cycle, producing a negative cycle day and silently moving the ovulatory window, the next-scan advice and the progesterone date behind it. Day 1 now clears the stale date and explains why; the expected-ovulation engine refuses an ovulation date that predates its own day 1; the table refuses the impossible row. Nine new assertions cover the archive, the lower bound, the short-cycle wording, the immediate close, and the negative-day guard.</li>
         <li><strong>3.41.0</strong> (8 Dec 2026) — The review claim becomes checkable. The app said “last reviewed 26 Sep 2026” and named a quarterly re-check as the plan; that date was overdue by the app’s own standard, and a date on its own proves nothing. About now carries a <strong>review ledger</strong>: thirteen entries, one per citation family, each naming the rule that was re-read and the sentence in this app that depends on it — SRU viability and the PUL refusal, the ACOG 700 redating windows, Hadlock/NICHD/Chitty centiles, ISUOG growth and Doppler, Quintero and Delphi TAPS, follicle size bands, Rotterdam/AE-PCOS/2023 PCOM with every withhold rule, the OHSS driver bands and the no-score contract, AMH conversion and “not a fertility test”, the NICE-versus-ASRM progesterone disagreement, ACR TI-RADS points and size thresholds, BI-RADS with no point score, and IOTA/RMI. It states plainly what the review was — an authored re-read, not external peer review — and what it did not do: it did not re-download every source or check for newer society statements than the ones cited. Also new: the exam catalog is exposed to the test suite, which now asserts that all 28 listed workflows point only at panels that exist, that every step naming an organ or anomaly section names one that panel really offers, that every alias resolves, and that no exam is listed without a workflow. That check found no broken step — the one that looked broken (<code>fluid</code> under the growth scan) is correctly an anomaly-panel section, and the test was wrong, not the app. Formulas and thresholds elsewhere unchanged.</li>
         <li><strong>3.40.0</strong> (7 Dec 2026) — A duplicate-definition sweep, prompted by rating the codebase rather than assuming it was clean. Two helpers had been defined twice: the escaping function and the normal-distribution approximation. JavaScript silently lets the later definition win, so both had been correct by accident — the first <code>esc()</code> was dead code doing nothing, and the first <code>normalCdf()</code> was an older, less precise copy of the same approximation that could never run. Both were removed, and the surviving escaping helper is now the single implementation the whole app points at, with the older <code>fEsc</code> name documented as its alias instead of a second function. No output changes: every test count is unchanged, which is the point — this was dead weight, not a bug. Found by scanning every top-level function name in the file for a second definition.</li>
@@ -2102,7 +2114,8 @@
   <footer class="footer">
     <p class="disclaimer">MEDICAL DISCLAIMER: Sonogen is decision support for qualified healthcare professionals. It does not replace clinical judgement, institutional protocol, or direct patient evaluation. It is not FDA-cleared or CE-marked as a medical device. Reference ranges come from published literature and may not fit every population. Verify critical measurements before acting. Use at professional risk.</p>
     <p>Sources for every formula and threshold live in the References section. No accounts, no tracking, no cloud — data stay on this device (HIPAA/GDPR-minded: clearing site data deletes them).</p>
-    <p class="note">Sonogen 3.42.0 · Clinical sonography companion. This release gives the luteal length a history instead of a single number, and fixes a stale-date bug that could silently move the ovulatory window. Every obstetric formula, threshold and reference range is unchanged.</p>
+    <p class="note">Sonogen 3.43.0 · Clinical sonography companion. This release makes the printed series carry every card the screen shows, with printable rules for its tables. Every obstetric formula, threshold and reference range is unchanged.</p>
+    <p class="note" hidden>Sonogen 3.42.0 · Clinical sonography companion. This release gives the luteal length a history instead of a single number, and fixes a stale-date bug that could silently move the ovulatory window. Every obstetric formula, threshold and reference range is unchanged.</p>
     <p class="note" hidden>Sonogen 3.41.0 · Clinical sonography companion. This release makes the review claim checkable — a thirteen-item ledger of what was re-read — and turns the exam catalog into a tested contract. Every obstetric formula, threshold and reference range is unchanged.</p>
     <p class="note" hidden>Sonogen 3.40.0 · Clinical sonography companion. This release makes the search forgiving — it offers the spelling or acronym it thinks you meant, only when that finds something — and turns dead ends into the recent searches you actually made. Every obstetric formula, threshold and reference range is unchanged.</p>
     <button type="button" class="btn-ghost" id="ref-csv" style="width:auto;margin-top:8px;">Download thresholds CSV</button>
@@ -9775,7 +9788,7 @@
   function fPrintSeries(rec) {
     var node = document.getElementById("f-series-card");
     var chart = document.getElementById("f-chart-card");
-    var extra = [document.getElementById("f-scan-report-card"), document.getElementById("f-reserve-card"), document.getElementById("f-ohss-card"), document.getElementById("f-next-card"), document.getElementById("f-final-card")];
+    var extra = [document.getElementById("f-scan-report-card"), document.getElementById("f-luteal-card"), document.getElementById("f-reserve-card"), document.getElementById("f-ohss-card"), document.getElementById("f-next-card"), document.getElementById("f-final-card")];
     var host = document.getElementById("f-print-area");
     if (!host) {
       host = document.createElement("div");
@@ -16120,7 +16133,7 @@
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", function () {
     if (window.self !== window.top) return;
-    var reg = function () { navigator.serviceWorker.register("sw.js?v=80").catch(function () {}); };
+    var reg = function () { navigator.serviceWorker.register("sw.js?v=81").catch(function () {}); };
     if ("requestIdleCallback" in window) requestIdleCallback(reg, { timeout: 2500 });
     else setTimeout(reg, 800);
   });
@@ -16132,7 +16145,7 @@ if ("serviceWorker" in navigator) {
      improvement working offline, on the APK, and when sw.js is bypassed. */
   try {
     var fs = document.createElement("script");
-    fs.src = "follicle-folder-fix.js?v=80";
+    fs.src = "follicle-folder-fix.js?v=81";
     fs.async = true;
     fs.onerror = function () {};
     (document.body || document.head).appendChild(fs);
