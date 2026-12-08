@@ -540,7 +540,67 @@ function eq(a, b, name) { ok(a === b, name, { got: a, want: b }); }
      state the build, whether the app script actually parsed and ran, and how
      many controls were connected — the three facts that separate "script never
      arrived" from "script ran and the wiring failed". */
-  ok(w.__BUILD === "3.51.0", "the build stamp is present", w.__BUILD);
+  ok(w.__BUILD === "3.52.0", "the build stamp is present", w.__BUILD);
+  /* ---------- the citations name the edition actually in force (3.52.0) ---------- */
+  {
+    /* The 2024 SRU first-trimester lexicon retires "pregnancy failure",
+       "blighted ovum", "missed abortion", "pseudosac", and discourages
+       viable/nonviable. The 2026 IOTA consensus and BI-RADS v2025 both
+       changed lexicon wording. The app must not present retired wording or
+       superseded edition numbers as current. */
+    const raw = require("fs").readFileSync(require("path").join(__dirname, "..", "index.html"), "utf8");
+    const bodyText = (d.getElementById("view-home").textContent + d.getElementById("view-refs").textContent +
+      d.getElementById("view-about").textContent + d.getElementById("view-organ").textContent).toLowerCase();
+
+    ["blighted ovum", "missed abortion", "pseudosac", "pseudo-sac", "anembryonic pregnancy is also known as"].forEach((t) => {
+      ok(bodyText.indexOf(t) === -1, "the retired term \"" + t + "\" is not used as a finding", "");
+    });
+
+    /* "Viable" must not be the headline conclusion of a scan. The changelog
+       quotes the retired sentence on purpose, to explain why it went, so the
+       check reads the clinical engine rather than the release notes. */
+    const engine = raw.slice(0, raw.indexOf("<li><strong>3.52.0</strong>"));
+    ok(!/consistent with a viable intrauterine pregnancy/i.test(engine),
+      "a scan is not reported as a viable pregnancy");
+    ok(!/"Findings are consistent with a viable intrauterine pregnancy"/.test(raw),
+      "the retired impression string is gone from the code");
+    /* The phrase lives in the impression engine, not always on a rendered
+       panel, so check the source text for it and the panels for its absence. */
+    ok(/consistent with an intrauterine pregnancy with cardiac activity present/i.test(raw),
+      "an intrauterine pregnancy is described by what was seen instead of being called viable");
+
+    /* The ledger names the newer IOTA consensus and the correct BI-RADS
+       edition, and says the app has not adopted the newer breast wording. */
+    /* The review ledger is a collapsed <details> on About, so read its own
+       container rather than the refs panel. */
+    const ledgerEl = d.getElementById("review-ledger");
+    ok(!!ledgerEl, "the review ledger exists");
+    const refs = (ledgerEl ? ledgerEl.textContent : "") + d.getElementById("view-refs").textContent;
+    ok(/IOTA 2026 consensus/i.test(refs), "the review ledger cites the 2026 IOTA consensus");
+    ok(/2026;67:702/.test(refs), "the IOTA consensus is cited with its volume and pages");
+    ok(/BI-RADS\u00ae v2025|BI-RADS. v2025/i.test(refs), "the ledger names BI-RADS v2025 rather than 2013 as current");
+    ok(/not adopted here/i.test(refs), "the ledger says plainly that the v2025 breast wording is not yet adopted");
+
+    /* And the ovarian panel tells the reader which classification it is
+       running, so a Simple Rules answer is never mistaken for an ADNEX risk. */
+    w.__showTab("organ");
+    await sleep(200);
+    const organPicker = [...d.querySelectorAll("#organ-picker button")].find((b) => b.getAttribute("data-section") === "ovary");
+    ok(!!organPicker, "the ovary organ section exists");
+    if (organPicker) {
+      organPicker.click();
+      await sleep(300);
+      const panel = d.getElementById("organ-inputs").textContent + d.getElementById("organ-result").textContent;
+      ok(/IOTA/i.test(panel), "the ovarian panel names the classification it uses");
+    }
+    w.__showTab("home");
+    await sleep(150);
+
+    /* The SRU criteria themselves must be unchanged: 7 mm and 25 mm. */
+    ok(/CRL\s*≥?\s*7\s*mm|7 mm/.test(refs) || /CRL.*7 mm/i.test(bodyText), "the CRL 7 mm criterion is still stated");
+    ok(/25\s*mm/.test(bodyText), "the MSD 25 mm criterion is still stated");
+  }
+
   /* ---------- a premenopausal endometrium is read against a stated phase (3.51.0) ---------- */
   {
     /* This used to apply the late-follicular thresholds to every premenopausal
@@ -702,7 +762,7 @@ function eq(a, b, name) { ok(a === b, name, { got: a, want: b }); }
       await sleep(60);
     }
     const text = copy[0] || d.getElementById("err-device-msg").textContent || "";
-    ok(/build: 3\.51\.0/.test(text), "the report names the build", text.slice(0, 40));
+    ok(/build: 3\.52\.0/.test(text), "the report names the build", text.slice(0, 40));
     ok(/app script ran: yes/.test(text), "the report states whether the app script ran", text.slice(0, 60));
     ok(/buttons in document: \d+, connected: \d+/.test(text), "the report counts wired controls");
     const m = text.match(/connected: (\d+)/);
