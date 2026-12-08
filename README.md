@@ -31,6 +31,59 @@ This repository is a **static GitHub Pages app** (`index.html` plus icons). Open
 
 Teaching series are on the Folliculometry tab: **Load ovulatory example** and **Load irregular / inconclusive**.
 
+## What changed in 3.44.0 (sections that did nothing, and typing that lagged)
+
+Both complaints were reproduced before anything was changed. Neither was a
+render-speed problem, and neither was in the tests.
+
+**1. "Many icons and sections are not responding."** Every list and map is read
+back from `localStorage` with `JSON.parse(text) || []`. That only survives JSON
+that *will not parse*. A value that parses to the **wrong shape** — an object
+where an array belongs, or the reverse — was handed straight to `.forEach`
+inside a panel render, threw, and left a fully drawn screen: blank result cards,
+inert buttons, no timers, and nothing shown to the clinician. One malformed
+stored record was enough. Reproduced with six hostile payloads (object, array,
+scalar, string, boolean, `null` for every key): `home`, `exam` and `report`
+failed, and the Measure and More sheets came up **empty** — dock buttons that
+look live and open an empty box.
+
+Fixed at the source rather than key by key:
+
+- **One shape guard** (`loadList` / `loadMap`) used by every loader, so this
+  cannot recur one storage key at a time.
+- **Panel setup claims its flag only after it succeeds.** It used to claim it
+  first, so a single throw marked a panel "done" forever — the screen drew and
+  the taps did nothing, on every later visit too.
+- **The report's eight blocks fail independently** and say so, instead of one
+  block leaving the outline with empty cards.
+- **Boot is guarded per binding step and as a whole**, with a visible message
+  instead of a console-only `TypeError`.
+- **The dock sheets rebuild themselves** if ever found empty.
+- New suite `tools/resilience.js` boots the real file against all six hostile
+  payloads and demands zero errors, every panel reachable, both sheets
+  populated, and every item navigating. Run against the shipped 3.43.0 code it
+  fails **16** checks; against this build, 36/36 pass.
+
+**2. "The app is responding and loading slowly."** Keystrokes rebuilt biometry,
+dating, Doppler, impression, BPP, anomaly **and the whole report** — including
+the report card, which is not on screen while you type. Measured at 22.7 ms of
+work per keystroke in the harness (an order of magnitude more on a phone).
+
+- Keystrokes are **coalesced to one pass per animation frame**.
+- Only the fields that feed the panel being viewed are recomputed.
+- A single **debounced pass** brings the report and every off-screen panel
+  current once the typing stops.
+- **22.7 ms → 0.07 ms** per keystroke.
+- The rendered DOM of all 17 panels is **byte-identical** to 3.43.0 (snapshot
+  drift `[]`, 291,918 chars), so no number on screen changed.
+
+Tests: `audit-tests.js` **144 → 161**, new `resilience.js` **36**,
+`follicle2.js` 280, snapshot 17 panels. `tools/audit.js`: boot 1,180 ms,
+`slowTabs: []` (was `organ` at 374 ms), 176 buttons clicked, 0 errors.
+
+**Not changed:** every formula, threshold and reference range. The 1.28 MB
+single-file split remains **unapproved** and was not attempted.
+
 ## What changed in 3.43.0 (the printed series catches up with the screen)
 
 The print-out is the page a colleague reads, and the cards added over the last few releases had never been checked on paper.
