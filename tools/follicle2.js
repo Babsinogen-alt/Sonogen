@@ -336,7 +336,32 @@ function near(a, b, tol, name) { ok(a != null && Math.abs(a - b) <= tol, name, {
   // day 1 was set above, so the field must carry the derived day exactly
   eq(d.getElementById("f-cd").value, "11", "the cycle-day field auto-fills from day 1 + scan date");
 
-    /* ================= Measured luteal length (3.36.0) ================= */
+    /* ================= Mid-luteal progesterone (3.37.0) ================= */
+  {
+    const cyc = { cd1: "2026-11-02", cycleLen: "28", luteal: "14", ovDate: "2026-11-16" };
+    const hi = w.__progAssess(Object.assign({}, cyc, { prog: "42", progUnit: "nmol" }));
+    ok("a value above 30 nmol/L is called consistent with ovulation", hi && hi.cls === "ok" && /consistent with ovulation/.test(hi.band), JSON.stringify(hi && hi.band));
+    ok("30 nmol/L exactly is not pushed above the band", w.__progAssess(Object.assign({}, cyc, { prog: "30", progUnit: "nmol" })).cls === "warn", w.__progAssess(Object.assign({}, cyc, { prog: "30", progUnit: "nmol" })).band);
+    const eq = w.__progAssess(Object.assign({}, cyc, { prog: "22", progUnit: "nmol" }));
+    ok("16–30 nmol/L is equivocal, not a pass", eq.cls === "warn" && /equivocal/.test(eq.band), eq.band);
+    const mid = w.__progAssess(Object.assign({}, cyc, { prog: "22", progUnit: "nmol" }));
+    ok("22 nmol/L is not confused with the ASRM 9.5 band", mid.cls === "warn" && /equivocal/.test(mid.band), mid.band);
+    const asrmOnly = w.__progAssess(Object.assign({}, cyc, { prog: "13", progUnit: "nmol" }));
+    ok("9.5–16 nmol/L reports the NICE/ASRM disagreement instead of picking one", /ASRM threshold but below NICE/.test(asrmOnly.band), asrmOnly.band);
+    const lo = w.__progAssess(Object.assign({}, cyc, { prog: "9", progUnit: "nmol" }));
+    ok("a low value names sampling timing as a cause", /mistimed sample/.test(lo.text), lo.text.slice(0, 160));
+    const ng = w.__progAssess(Object.assign({}, cyc, { prog: "3.5", progUnit: "ng" }));
+    ok("ng/mL is converted, not compared raw", Math.abs(ng.nmol - 11.1) < 0.2 && ng.cls === "warn", JSON.stringify([ng.nmol, ng.band]));
+    const ngHigh = w.__progAssess(Object.assign({}, cyc, { prog: "12", progUnit: "ng" }));
+    ok("a clearly ovulatory ng/mL value reads as ovulatory", ngHigh.cls === "ok" && Math.abs(ngHigh.nmol - 38.2) < 0.3, JSON.stringify([ngHigh.nmol, ngHigh.band]));
+    ok("no value, no interpretation", w.__progAssess({ prog: "" }) === null && w.__progText({ prog: "0" }) === "", "empty must stay empty");
+    ok("the window is printed as a real date", /(Nov|Dec|Jan|Feb|Mar)/.test(w.__progText(cyc)), w.__progText(cyc).slice(0, 120));
+    ok("the summary says ovulation occurred, not that rupture was proven", /not follicular rupture/.test(w.__progText(cyc)), w.__progText(cyc).slice(-90));
+    ok("an assumed luteal phase is disclosed in the interpretation", /assumes a 14-day luteal phase/.test(w.__progText({ cd1: "2026-11-02", cycleLen: "28", luteal: "14", prog: "40" })), w.__progText({ cd1: "2026-11-02", cycleLen: "28", luteal: "14", prog: "40" }).slice(-160));
+    ok("a recorded ovulation date removes the assumption sentence", !/assumes a/.test(w.__progText(Object.assign({}, cyc, { prog: "40" }))), w.__progText(Object.assign({}, cyc, { prog: "40" })).slice(-160));
+  }
+
+  /* ================= Measured luteal length (3.36.0) ================= */
   {
     const cyc = { cd1: "2026-11-02", cycleLen: "28", luteal: "14", type: "natural" };
     const byCycle = w.__expectedOv(cyc);

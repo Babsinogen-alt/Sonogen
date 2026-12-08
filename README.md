@@ -31,6 +31,16 @@ This repository is a **static GitHub Pages app** (`index.html` plus icons). Open
 
 Teaching series are on the Folliculometry tab: **Load ovulatory example** and **Load irregular / inconclusive**.
 
+## What changed in 3.37.0 (the progesterone result, read against both band systems)
+
+The imaging can time the test; this release reads the answer.
+
+- **Mid-luteal progesterone + unit** beside the cycle fields, nmol/L or ng/mL, converted at `1 ng/mL = 3.18 nmol/L`.
+- **Both published systems, not one**: `>30 nmol/L` consistent with ovulation (NICE); `16–30` equivocal; **`9.5–16` nmol/L explicitly reports that ASRM's `>3 ng/mL` threshold and NICE's `>30 nmol/L` disagree** rather than silently picking a winner; below both, the card names pre-ovulation sampling, anovulation and a mistimed sample.
+- **Dated for the actual cycle**: the card prints the correct sampling window from a recorded ovulation date where there is one, or from cycle length − luteal length otherwise — and says which it used.
+- Repeats that a progesterone rise confirms **luteinisation, not follicular rupture**; the same line lands in the next-step card, copied summary and print-out. Blank input yields no interpretation.
+- Tests: `follicle2.js` **243 → 256**, including the 30.0 boundary, the NICE/ASRM disagreement band, ng→nmol conversion and the no-input case.
+
 ## What changed in 3.36.0 (the luteal phase is measured, not assumed)
 
 The deferred "luteal-length tracking" item, done as one source of truth rather than a new widget.
