@@ -13,6 +13,7 @@
 //
 // Usage: node tools/resilience.js
 const fs = require("fs"), path = require("path"), { JSDOM, VirtualConsole } = require("jsdom");
+const { installBanksReader } = require("./banks-helper");
 const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
 
 const KEYS = [
@@ -41,6 +42,7 @@ function boot(seed) {
   const dom = new JSDOM(html, {
     runScripts: "dangerously", url: "http://localhost/index.html", pretendToBeVisual: true, virtualConsole: vc,
     beforeParse(w) {
+    installBanksReader(w);
       w.matchMedia = (q) => ({ matches: false, media: q, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {} });
       w.requestAnimationFrame = (cb) => w.setTimeout(() => cb(Date.now()), 0);
       w.requestIdleCallback = (cb) => { w.setTimeout(() => cb({ didTimeout: false, timeRemaining: () => 50 }), 0); return 1; };

@@ -3,6 +3,7 @@
 const fs = require("fs");
 const path = require("path");
 const { JSDOM, VirtualConsole } = require("jsdom");
+const { installBanksReader } = require("./banks-helper");
 
 const root = path.join(__dirname, "..");
 const file = path.join(root, "index.html");
@@ -23,6 +24,7 @@ const dom = new JSDOM(html, {
   pretendToBeVisual: true,
   virtualConsole: vc,
   beforeParse(win) {
+    installBanksReader(win);
     win.matchMedia = (q) => ({ matches: false, media: q, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {} });
     win.requestAnimationFrame = (cb) => win.setTimeout(() => cb(Date.now()), 0);
     win.confirm = () => true;
