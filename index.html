@@ -733,10 +733,17 @@
       <option value="impress">Impression / BPP</option>
       <option value="follicle">Folliculometry</option>
       <option value="organ">Organ / lexicon</option>
+      <option value="slow">Slow to load / icons not responding</option>
       <option value="quiz">Quiz</option>
       <option value="protocol">Protocols</option>
       <option value="other">Other</option>
     </select></div></div>
+    <div class="field">
+      <label>Device report (for "icons not responding" or "slow to load")</label>
+      <button type="button" id="err-device">Copy device report</button>
+      <p class="note" style="margin-top:6px">Says whether this browser can run the app script at all, how long the script took to arrive, and how many controls have been connected — no measurements, no identifiers.</p>
+      <p class="note" id="err-device-msg" role="status" aria-live="polite"></p>
+    </div>
     <div class="field"><label>What is wrong</label>
       <textarea id="err-text" rows="5" placeholder="e.g. AFI oligohydramnios line, quiz item, missing citation" style="width:100%;margin-top:6px;min-height:120px;background:var(--panel2);color:var(--paper);border:1px solid var(--line);border-radius:10px;padding:10px;font-family:var(--sans);font-size:14px;"></textarea>
     </div>
@@ -2041,6 +2048,7 @@
         <li><strong>3.4.0</strong> (11 Oct 2026) — Worksheet drafts (continue, duplicate, delete, finalize), report revisions that keep the earlier final copy, optional age/sex/referrer/exam date, a local growth-scan checklist, and a region label that changes spelling only. Formulas unchanged.</li>
         <li><strong>3.3.0</strong> (10 Oct 2026) — NICHD 2017 four-parameter biometric age (Skupski Table 2, millimetres) beside Hadlock 1984. The two are not averaged. Neither replaces an established CRL, ART, or typed obstetric age. Formulas already in the dating engine are unchanged.</li>
         <li><strong>3.2.0</strong> (9 Oct 2026) — Interval comparison now includes CPR, MCA-PSV MoM, breast size, liver, spleen, vessels, atrium, and IPP when those values were saved, and prints the change since the last visit (including UA-PI). Doppler and twin wrap-up name the DV a-wave, uterine-artery PI, and that one biometry set is not discordance or TTTS. Formula audit shows cephalic index, FL/AC, and each parameter’s gestational age. Formulas unchanged.</li>
+        <li><strong>3.45.0</strong> (8 Dec 2026) — Faster to open, and a way to tell me what is actually wrong. <em>Loading:</em> the service worker served the app shell <strong>network-first</strong>, so every launch — even one with a complete copy already on the device — waited for a round trip to the server before anything could paint. On a slow connection that is seconds of blank screen on every single open. It now serves the cached shell immediately and refreshes it in the background (stale-while-revalidate), so the next launch is current and the current one is instant. When a refreshed shell differs from the one running, the page says so through the existing “Update ready — reload” chip rather than swapping under a half-filled form; a first launch, or any launch with no cache, still waits for the network. <em>Diagnosis:</em> “icons not responding” was not reproducible in the test harness across clean storage, six hostile payloads, blocked storage, missing IndexedDB, repeat panel visits and 176 button clicks — so guessing was clearly not working. About → Report an error now has a <strong>Copy device report</strong> button that states the build, whether this browser could run the app script at all, how many controls were actually connected, and which panels drew nothing. It reads no measurements and no identifiers. Every formula, threshold and reference range is unchanged.</li>
         <li><strong>3.44.0</strong> (8 Dec 2026) — Sections that looked loaded but did nothing, and typing that felt like wading. Both were reproduced before anything was changed. <em>Dead sections:</em> every list and map was read back from localStorage with <code>JSON.parse(text) || []</code>, which only survives JSON that will not parse. A value that parses to the <strong>wrong shape</strong> — an object where an array belongs, or the reverse — went straight into <code>.forEach</code> inside a panel render, threw, and left the screen fully drawn with blank result cards, no timers and inert buttons. One malformed stored record was enough, and nothing was shown to the clinician. All loaders now pass through one shape guard (<code>loadList</code>/<code>loadMap</code>), each panel claims its "ready" flag only <em>after</em> its setup succeeds (it used to claim it first, so a single throw marked a panel done forever), the report's eight blocks fail independently instead of blanking each other, boot is guarded at each binding step and as a whole, and the dock sheets rebuild themselves if ever found empty. A new suite boots the real file against six hostile payloads, so this cannot quietly return. <em>Typing:</em> every keystroke rebuilt biometry, dating, Doppler, impression, BPP, anomaly and the entire report — including the report card, which is not on screen while you type. Keystrokes are now coalesced to one pass per frame, only the fields that feed the panel you are looking at are recomputed, and one debounced pass brings everything else current when you stop. Measured in the test harness: 22.7&nbsp;ms to 0.07&nbsp;ms of work per keystroke. The rendered DOM of all 17 panels is byte-identical to 3.43.0, so no number on screen changed. Every formula, threshold and reference range is unchanged.</li>
         <li><strong>3.43.0</strong> (8 Dec 2026) — The printed series catches up with the screen. The print-out is the page a colleague reads, and the cards added over the last releases had never been checked on paper: the luteal table is now printed, and the print stylesheet finally has rules for the tables and chips that were appearing in it — without them a table prints with no rules between rows, which is unreadable on paper. Print now carries the series, the chart, the cycle interpretation, the luteal table, the reserve context, the OHSS drivers, the next step and the structured impression, in that order, and the test asserts the print area really holds the cards, the table markup and the date row, not just that a print function was called. Formulas and thresholds elsewhere unchanged.</li>
         <li><strong>3.42.0</strong> (8 Dec 2026) — Luteal length now has a history, and building it exposed a real bug. Folliculometry records one row per cycle — day 1, the recorded ovulation day, the measured luteal length — and closes a cycle the moment the next day 1 exists, so the answer appears as soon as day 1 is corrected rather than one interaction later. A cycle without a next day 1 is shown as a <em>lower bound</em> (“≥ N days”), never a length, because a luteal phase is only knowable once the next period starts. The table names short cycles (&lt;10 days), reports the median of completed cycles, and says outright that one short cycle is a finding to follow with a repeat rather than a deficiency diagnosis. <strong>The bug it found:</strong> moving day 1 forward past a recorded ovulation date left that date attached to the new cycle, producing a negative cycle day and silently moving the ovulatory window, the next-scan advice and the progesterone date behind it. Day 1 now clears the stale date and explains why; the expected-ovulation engine refuses an ovulation date that predates its own day 1; the table refuses the impossible row. Nine new assertions cover the archive, the lower bound, the short-cycle wording, the immediate close, and the negative-day guard.</li>
@@ -2115,7 +2123,7 @@
   <footer class="footer">
     <p class="disclaimer">MEDICAL DISCLAIMER: Sonogen is decision support for qualified healthcare professionals. It does not replace clinical judgement, institutional protocol, or direct patient evaluation. It is not FDA-cleared or CE-marked as a medical device. Reference ranges come from published literature and may not fit every population. Verify critical measurements before acting. Use at professional risk.</p>
     <p>Sources for every formula and threshold live in the References section. No accounts, no tracking, no cloud — data stay on this device (HIPAA/GDPR-minded: clearing site data deletes them).</p>
-    <p class="note">Sonogen 3.44.0 · Clinical sonography companion. This release fixes sections that looked loaded but did nothing, and makes typing respond immediately. Every obstetric formula, threshold and reference range is unchanged.</p>
+    <p class="note">Sonogen 3.45.0 · Clinical sonography companion. This release makes the app open from the cache instead of waiting on the network every time, and adds a device report so a failure on your own phone can be described exactly. Every obstetric formula, threshold and reference range is unchanged.</p>
     <p class="note" hidden>Sonogen 3.42.0 · Clinical sonography companion. This release gives the luteal length a history instead of a single number, and fixes a stale-date bug that could silently move the ovulatory window. Every obstetric formula, threshold and reference range is unchanged.</p>
     <p class="note" hidden>Sonogen 3.41.0 · Clinical sonography companion. This release makes the review claim checkable — a thirteen-item ledger of what was re-read — and turns the exam catalog into a tested contract. Every obstetric formula, threshold and reference range is unchanged.</p>
     <p class="note" hidden>Sonogen 3.40.0 · Clinical sonography companion. This release makes the search forgiving — it offers the spelling or acronym it thinks you meant, only when that finds something — and turns dead ends into the recent searches you actually made. Every obstetric formula, threshold and reference range is unchanged.</p>
@@ -2142,6 +2150,28 @@
 <script>
 (function () {
   "use strict";
+  /* If the device report says the script did not run, this line is what makes
+     that provable: it is reached once the whole 1.1 MB body has parsed. */
+  window.__sonogenScriptRan = true;
+  window.__BUILD = "3.45.0";
+  /* "Icons not responding" is, mechanically, "this control has no listener".
+     Record which nodes ever received one, so the device report can say how
+     many controls were actually connected on the machine that is failing
+     instead of leaving it to guesswork. `_sonogenWired` is a plain property:
+     it survives innerHTML re-renders only where the node does, which is the
+     truth we want to report anyway. */
+  (function markWired() {
+    try {
+      var ET = window.EventTarget && window.EventTarget.prototype;
+      if (!ET || ET._sonogenMarked) return;
+      var orig = ET.addEventListener;
+      ET.addEventListener = function () {
+        try { this._sonogenWired = 1; } catch (eW) {}
+        return orig.apply(this, arguments);
+      };
+      ET._sonogenMarked = 1;
+    } catch (eMark) {}
+  })();
 
   /* =========================================================================
      UTILITIES
@@ -11504,6 +11534,45 @@
     var errOpen = document.getElementById("err-open");
     var errOv = document.getElementById("err-overlay");
     function closeErr() { if (errOv) closeDialog("err-overlay"); }
+    /* "It is broken on my device" was unanswerable from here, twice. This
+       button produces the one thing that cannot be guessed at: whether the
+       app script ran on THAT browser, how long the document took to arrive,
+       and how many of its controls actually got wired. It reads no stored
+       measurements. */
+    var errDev = document.getElementById("err-device");
+    if (errDev) errDev.addEventListener("click", function () {
+      var nav = (performance.getEntriesByType && performance.getEntriesByType("navigation")[0]) || null;
+      var wired = 0, total = 0;
+      document.querySelectorAll("button").forEach(function (b) { total++; if (b._sonogenWired || b.closest("[data-wired]")) wired++; });
+      var undrawn = [];
+      document.querySelectorAll(".panel-view").forEach(function (v) {
+        if (!v.querySelector("button")) return;
+        if (v.textContent.replace(/\s+/g, "").length < 40) undrawn.push(v.id);
+      });
+      var lines = [
+        "Sonogen device report",
+        "build: " + (window.__BUILD || document.documentElement.getAttribute("data-build") || "unknown"),
+        "app script ran: " + (window.__booted ? "yes" : "NO — the app could not start on this browser"),
+        "boot completed: " + (window.__bootRan ? "yes" : "no"),
+        "service worker: " + ("serviceWorker" in navigator ? (navigator.serviceWorker.controller ? "controlling this page" : "supported, not controlling") : "not supported"),
+        "cache storage: " + ("caches" in window ? "available" : "unavailable"),
+        "local storage: " + (function () { try { localStorage.getItem("x"); return "available"; } catch (e) { return "blocked"; } })(),
+        "document transfer: " + (nav && nav.transferSize ? Math.round(nav.transferSize / 1024) + " KB" : "cached or withheld") ,
+        "time to app script end: " + (nav && nav.domInteractive ? Math.round(nav.domInteractive) + " ms" : "unknown"),
+        "time to DOM ready: " + (function () { try { var t = performance.timing; return (t.domContentLoadedEventEnd - t.navigationStart) + " ms"; } catch (e) { return "unknown"; } })(),
+        "buttons in document: " + total + ", connected: " + wired,
+        "panels that drew nothing: " + (undrawn.length ? undrawn.join(", ") : "none"),
+        "screen: " + (window.screen ? screen.width + "x" + screen.height + " @" + (window.devicePixelRatio || 1) + "x" : "unknown"),
+        "browser: " + navigator.userAgent
+      ];
+      var body = lines.join("\n");
+      var msg = document.getElementById("err-device-msg");
+      function done(okCopy) {
+        if (msg) msg.textContent = okCopy ? "Copied — paste it into an email or issue. Nothing left this device." : body;
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(body).then(function () { done(true); }).catch(function () { done(false); });
+      else done(false);
+    });
     if (errOpen && errOv) errOpen.addEventListener("click", function () {
       openDialog("err-overlay", errOpen);
       var tx = document.getElementById("err-text"); if (tx) tx.focus();
@@ -16307,7 +16376,7 @@
      reported, the boot attribute is cleared so the page is at least visible,
      and the panels that did get set up keep working. */
   function bootSafe() {
-    try { onReady(); }
+    try { onReady(); window.__bootRan = true; }
     catch (eBoot) {
       try { console.error("Sonogen boot error:", eBoot); } catch (eC) {}
       try { document.documentElement.removeAttribute("data-app-booting"); } catch (eR) {}
@@ -16323,7 +16392,7 @@
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", function () {
     if (window.self !== window.top) return;
-    var reg = function () { navigator.serviceWorker.register("sw.js?v=82").catch(function () {}); };
+    var reg = function () { navigator.serviceWorker.register("sw.js?v=83").catch(function () {}); };
     if ("requestIdleCallback" in window) requestIdleCallback(reg, { timeout: 2500 });
     else setTimeout(reg, 800);
   });
@@ -16335,7 +16404,7 @@ if ("serviceWorker" in navigator) {
      improvement working offline, on the APK, and when sw.js is bypassed. */
   try {
     var fs = document.createElement("script");
-    fs.src = "follicle-folder-fix.js?v=82";
+    fs.src = "follicle-folder-fix.js?v=83";
     fs.async = true;
     fs.onerror = function () {};
     (document.body || document.head).appendChild(fs);
@@ -16415,6 +16484,25 @@ if ("serviceWorker" in navigator) {
     }
   });
   paint();
+  /* The worker refreshes the cached shell in the background. When the fresh
+     copy differs from the one this page is running, say so instead of
+     swapping under a half-filled form — the chip already knows how to reload
+     onto a waiting worker, and a waiting worker is what makes that safe. */
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.addEventListener("message", function (ev) {
+      if (!ev.data || ev.data.type !== "SHELL_UPDATED") return;
+      waiting = waiting || true;
+      paint();
+      if (waiting === true) {
+        txt.textContent = "Update ready — reload";
+        chip.title = "A newer version has been downloaded. Tap to reload it.";
+        chip.addEventListener("click", function retryOnce() {
+          chip.removeEventListener("click", retryOnce);
+          try { location.reload(); } catch (e) {}
+        });
+      }
+    });
+  }
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker.ready.then(function (reg) {
       if (reg.waiting) { waiting = reg.waiting; paint(); }
