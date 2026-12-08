@@ -1502,8 +1502,9 @@
               <div class="grid2">
                 <div class="field"><label>Folder note (optional)</label><div class="row"><input id="f-pnote" type="text" maxlength="80" placeholder="e.g. IUI cycle 2"></div></div>
                 <div class="field"><label>Age (for ovarian reserve framing)</label><div class="row"><input id="f-age" type="number" inputMode="numeric" min="10" max="60" placeholder="years"></div></div>
+                <div class="field"><label>AMH, if known (ng/mL)</label><div class="row"><input id="f-amh" type="number" inputMode="decimal" step="0.01" min="0" max="40" placeholder="e.g. 2.4"><span class="suffix">ng/mL</span></div></div>
               </div>
-              <p class="note" style="margin-top:0;">Age is used only to withhold polycystic-ovary-morphology thresholds in adolescents (under 20, PCOS Guideline 2023). It is stored in this folder on this device.</p>
+              <p class="note" style="margin-top:0;">Age withholds polycystic-ovary-morphology thresholds in adolescents (under 20, PCOS Guideline 2023). Anti-Müllerian hormone (AMH) is shown only as reserve and OHSS context beside the antral count; it is never an ultrasound measurement or a diagnosis. Both stay in this folder on this device.</p>
               <div class="btn-row">
                 <button type="button" class="btn-ghost" id="f-close-patient">Close folder</button>
                 <button type="button" class="btn-danger" id="f-delete-patient" style="width:auto;">Delete this patient</button>
@@ -1738,6 +1739,8 @@
         <div class="card" id="f-trend-card"></div>
         <div class="card" id="f-next-card"></div>
         <div class="card" id="f-final-card"></div>
+        <div class="card" id="f-reserve-card"></div>
+        <div class="card" id="f-ohss-card"></div>
         <div class="card">
           <div class="card-title">Interpretation rules (ranges, not single cut-offs)</div>
           <p class="note" style="margin-top:0;">Follicle size at ovulation varies between women and between cycles. Size alone does not prove ovulation, and an ultrasound call never proves oocyte release. These are decision-support categories for structured reporting.</p>
@@ -1885,7 +1888,8 @@
           <li><strong>Corroboration.</strong> Mid-luteal progesterone about 7 days before the expected period: &gt;30 nmol/L supports ovulation (NICE); ASRM accepts &gt;3 ng/mL (~9.5 nmol/L) on correctly timed sampling.</li>
           <li><strong>Endometrium.</strong> Trilaminar peri-ovulatory pattern; under 7 mm is often called thin in ART series but is not an absolute barrier. Report thickness with the pattern.</li>
           <li><strong>Timing.</strong> Expected ovulation ≈ cycle length − luteal length (luteal typically 12–16 days). Do not assume 28 days.</li>
-          <li><strong>Ovarian morphology / reserve.</strong> Antral count 2–9 mm per ovary (FNPO) and ovarian volume (length × width × height × 0.523). Adult transvaginal PCOM: FNPO ≥20 or volume ≥10 mL (International Evidence-based PCOS Guideline 2023); Rotterdam 2003 used ≥12 and &gt;10 mL. Counts in the early follicular phase; not applied in adolescents; use the contralateral ovary when a dominant follicle or corpus luteum is present. Baseline antral count also predicts response to stimulation, but age and AMH are needed for a full reserve assessment, which this app does not perform.</li>
+          <li><strong>Ovarian morphology / reserve.</strong> Antral count 2–9 mm per ovary (FNPO) and ovarian volume (length × width × height × 0.523). Adult transvaginal PCOM: FNPO ≥20 or volume ≥10 mL (International Evidence-based PCOS Guideline 2023); Rotterdam 2003 used ≥12 and &gt;10 mL. Counts in the early follicular phase; not applied in adolescents; use the contralateral ovary when a dominant follicle or corpus luteum is present. Baseline antral count also predicts response to stimulation, but age and AMH are needed for a full reserve assessment, which this app does not perform.</li>          <li><strong>OHSS drivers (stimulated cycles).</strong> Ovarian hyperstimulation syndrome follows granulosa-cell exposure to hCG. ESHRE Guidelines on ovarian stimulation (2019; 2025 update): a high response is generally &gt;18 follicles ≥11 mm on the maturation-trigger day and/or ≥18 oocytes; in agonist cycles ≥19 follicles ≥11 mm is an increased risk where preventive measures are recommended. British Fertility Society policy and practice guideline (2024): consider preventive measures at &gt;17–19 follicles ≥11–12 mm on the trigger day, and at ≥20 oocytes; oestradiol alone should not decide prevention. ASRM/F&amp;S 2024: baseline factors include PCOS, previous OHSS, AFC &gt;24 and AMH &gt;3.4 ng/mL; at trigger, &gt;17 follicles &gt;10 mm, oestradiol &gt;3500 pg/mL and &gt;15–18 oocytes. This app lists these drivers and does not compute a risk score: the same guideline states that overlap between affected and unaffected cycles prevents fixed cut-offs.</li>
+          <li><strong>AMH as reserve context.</strong> Anti-Müllerian hormone is a serum marker of the growing follicle pool, measured in ng/mL (1 ng/mL = 7.14 pmol/L). Reference ranges are assay- and laboratory-specific, so no single "normal" band is asserted here; the card shows position relative to the published low (&lt;1.0 ng/mL), high-response (&gt;3.4 ng/mL, ASRM 2024) and very-low (&lt;0.3 ng/mL, consider premature ovarian insufficiency) markers. ASRM: reserve markers are poor independent predictors of reproductive potential and are not a fertility test. Values from a hormonal-contraceptive user may be 20–30% lower.</li>
         </ul>
       </div>
       <div class="card ref-block">
@@ -2013,6 +2017,7 @@
         <li><strong>3.4.0</strong> (11 Oct 2026) — Worksheet drafts (continue, duplicate, delete, finalize), report revisions that keep the earlier final copy, optional age/sex/referrer/exam date, a local growth-scan checklist, and a region label that changes spelling only. Formulas unchanged.</li>
         <li><strong>3.3.0</strong> (10 Oct 2026) — NICHD 2017 four-parameter biometric age (Skupski Table 2, millimetres) beside Hadlock 1984. The two are not averaged. Neither replaces an established CRL, ART, or typed obstetric age. Formulas already in the dating engine are unchanged.</li>
         <li><strong>3.2.0</strong> (9 Oct 2026) — Interval comparison now includes CPR, MCA-PSV MoM, breast size, liver, spleen, vessels, atrium, and IPP when those values were saved, and prints the change since the last visit (including UA-PI). Doppler and twin wrap-up name the DV a-wave, uterine-artery PI, and that one biometry set is not discordance or TTTS. Formula audit shows cephalic index, FL/AC, and each parameter’s gestational age. Formulas unchanged.</li>
+        <li><strong>3.35.0</strong> (7 Dec 2026) — Two deferred clinical-context items, both built as driver lists rather than invented scores. <strong>OHSS drivers:</strong> a new card in Folliculometry lists the published drivers for a stimulated cycle — age under 30, AMH above 3.4 ng/mL, the largest number of ≥11 mm follicles recorded in the series read against the 17–19 preventive-measure band, and a recorded trigger — each with its source and the caveat that guideline bodies refuse fixed cut-offs. There is no total, no percentage and no recommendation to dose or trigger. A natural or irregular cycle downgrades the same facts to context, because OHSS is read in stimulated cycles. <strong>AMH:</strong> a new field on the patient folder (ng/mL, 1 ng/mL = 7.14 pmol/L), validated so a pmol/L value pasted into an ng/mL box is dropped rather than misread, shown in a reserve card beside the antral count, and fed into the OHSS drivers. The card states that reference bands are assay- and laboratory-specific, that a low value is not a fertility test, and that a high value is not a PCOS diagnosis. Both are cited in the Folliculometry references block (ESHRE 2019/2025, British Fertility Society 2024, ASRM/F&amp;S 2024). Formulas and thresholds elsewhere unchanged.</li>
         <li><strong>3.34.0</strong> (7 Dec 2026) — Dialog and regression layer. Every overlay (Measure, More, search, report-an-error) now uses one controller: it takes focus when it opens, traps Tab and Shift+Tab inside itself, marks the rest of the page inert so nothing behind it can be reached by keyboard or screen reader, closes on Esc, and returns focus to the control that opened it. Before this, a sheet claimed to be a modal while Tab walked straight into the form behind it. Two queries that iterated an element set the app no longer renders were removed, along with 22 CSS rules for classes that nothing uses (an older tab bar, scan cards, segmented controls) — verified dead before deletion, not after. A structural regression harness now hashes the rendered DOM of all seventeen panels against committed baselines, with dates, timestamps, sizes and generated ids normalised out, so an unintended change in what a panel renders fails the build. It is a DOM snapshot, not a pixel test: it says so in the file. Formulas and thresholds unchanged.</li>
         <li><strong>3.33.0</strong> (7 Dec 2026) — Organisation release. One list of modules now drives the dock, the Measure and More sheets, the dock highlighting, the Home groups and a new Modules table on About, so a panel cannot exist without a home or appear in a menu with nothing behind it. The Measure sheet is grouped Obstetrics / Gynaecology / General instead of one flat grid; the More sheet is grouped Clinical reference / Learning / This device, with Clinical reference open. Dark room and A+, A− moved out of the menu into the header, where display belongs to the whole app. A new “How to use this app” index on About answers the practical tasks (start an exam, enter biometry, date a pregnancy, track follicles, read the ovarian criteria, write and save the report, back up, understand an abbreviation, change the theme, work by keyboard) and states where each one lives. The menus are now generated from that list; a delegated click handler replaces fourteen per-button bindings that were silently binding to nothing after generation. Tests assert that the module list and the seventeen panels match exactly in both directions, that every module has a dock and a purpose, that every sheet entry is unique and reachable, that clicking a generated entry really opens its panel, and that the header display controls work. Formulas and thresholds elsewhere unchanged.</li>
         <li><strong>3.32.0</strong> (7 Dec 2026) — Every abbreviation the app prints now has a plain-English entry: a searchable, grouped glossary on About (159 entries) that names what the short form stands for, what it means for the number you enter, and where two systems collide (cm is centimetre and cisterna magna; ET is endometrial thickness and embryo transfer; CL is corpus luteum and, in older papers, crown–rump length). Each entry explains the mnemonic or named rule it comes from — Naegele, Robinson, Hellman, Manning, Quintero, Jacobs, Lambert, Andrade — and the society or journal behind an acronym (ACOG, ISUOG, SRU, RMI, TAPS). The glossary is a search hit, so typing “EFW” jumps straight to it with the filter applied, and the abbreviation is spelled out at the point of use on Dating, Biometry, Doppler and the BPP card. Folliculometry now converts a recorded trigger into real dates: an hCG trigger names the 34–37 hour oocyte-retrieval window and the 24–42 hour IUI window as calendar dates, and the progesterone advice states the NICE bands (>30 nmol/L consistent with ovulation, 16–28 equivocal, <30 review or repeat) rather than a bare threshold. Formulas and thresholds elsewhere unchanged.</li>
@@ -2058,7 +2063,7 @@
   <footer class="footer">
     <p class="disclaimer">MEDICAL DISCLAIMER: Sonogen is decision support for qualified healthcare professionals. It does not replace clinical judgement, institutional protocol, or direct patient evaluation. It is not FDA-cleared or CE-marked as a medical device. Reference ranges come from published literature and may not fit every population. Verify critical measurements before acting. Use at professional risk.</p>
     <p>Sources for every formula and threshold live in the References section. No accounts, no tracking, no cloud — data stay on this device (HIPAA/GDPR-minded: clearing site data deletes them).</p>
-    <p class="note">Sonogen 3.34.0 · Clinical sonography companion. This release closes the dialog layer (focus, Tab trap, inert background, focus return) and adds a structural regression harness that hashes what every panel renders. Every obstetric formula, threshold and reference range is unchanged.</p>
+    <p class="note">Sonogen 3.35.0 · Clinical sonography companion. This release adds cited OHSS drivers for stimulated cycles and AMH as reserve context — listed, never scored. Every obstetric formula, threshold and reference range is unchanged.</p>
     <button type="button" class="btn-ghost" id="ref-csv" style="width:auto;margin-top:8px;">Download thresholds CSV</button>
     <p class="note" id="ref-csv-msg">The CSV is the same published bands this app already uses — not a new table.</p>
     <p><button type="button" class="btn-ghost" id="err-open" style="width:auto;">Report an error</button></p>
@@ -7509,16 +7514,22 @@
     var last = "";
     var scans = rec.scans || [];
     if (scans.length) last = scans[scans.length - 1].date || "";
-    return [rec.name, rec.initials, rec.mrn, rec.note, rec.cycle && rec.cycle.cd1, rec.cycle && rec.cycle.type, last].join(" ").toLowerCase();
+    return [rec.name, rec.initials, rec.mrn, rec.note, rec.cycle && rec.cycle.cd1, rec.cycle && rec.cycle.type, last, rec.age, rec.amh].join(" ").toLowerCase();
   }
   function fReadIdentity() {
     var age = num(val("f-age"));
     if (age != null && (age < 10 || age > 60)) age = null;
+    /* AMH is a lab value in ng/mL. Plausible adult range 0.01–20; anything
+       outside is almost always a unit error (pmol/L pasted into an ng/mL box),
+       so it is dropped rather than silently misread. 1 ng/mL = 7.14 pmol/L. */
+    var amh = num(val("f-amh"));
+    if (amh != null && (amh <= 0 || amh > 20)) amh = null;
     return {
       name: val("f-name").trim(),
       mrn: val("f-mrn").trim(),
       note: val("f-pnote").trim(),
-      age: age
+      age: age,
+      amh: amh
     };
   }
   function fWriteIdentity(rec) {
@@ -7528,6 +7539,8 @@
     document.getElementById("f-pnote").value = rec && rec.note ? rec.note : "";
     var ageEl = document.getElementById("f-age");
     if (ageEl) ageEl.value = rec && rec.age != null && String(rec.age) !== "" ? String(rec.age) : "";
+    var amhEl = document.getElementById("f-amh");
+    if (amhEl) amhEl.value = rec && rec.amh != null && String(rec.amh) !== "" ? String(rec.amh) : "";
   }
   function fFlushActive() {
     var st = fState();
@@ -7544,6 +7557,7 @@
     rec.mrn = idn.mrn;
     rec.note = idn.note;
     if (idn.age != null) rec.age = idn.age; else delete rec.age;
+    if (idn.amh != null) rec.amh = idn.amh; else delete rec.amh;
     rec.updatedAt = new Date().toISOString();
     fSaveState(st);
     return st;
@@ -7996,6 +8010,133 @@
     if (l <= 0 || w <= 0 || h <= 0 || l > 200 || w > 200 || h > 200) return null;
     return (l * w * h * 0.523) / 1000;
   }
+  /* OHSS is driven by the granulosa-cell response to hCG, not by one number.
+     The published drivers are listed as counts, and this app deliberately does
+     NOT compute a risk score: ESHRE 2025 and ASRM 2024 both say the overlap
+     between affected and unaffected cycles defeats fixed cut-offs. Sources:
+     ESHRE Guidelines on ovarian stimulation 2019/2025 (high response: >18
+     follicles ≥11 mm on the trigger day, or ≥18 oocytes); BFS policy 2024
+     (>17–19 follicles ≥11–12 mm → consider preventive measures; ≥20 oocytes);
+     ASRM/F&S 2024 (baseline: PCOS, previous OHSS, AFC >24, AMH >3.4 ng/mL;
+     at trigger: >17 follicles >10 mm, oestradiol >3500 pg/mL, >15 oocytes). */
+  function fOhssDrivers(rec, scan, cycle) {
+    rec = rec || {}; scan = scan || {}; cycle = cycle || {};
+    var out = [];
+    var age = num(rec.age);
+    var amh = num(rec.amh);
+    var approach = scan.approach || "tv";
+    if (age != null && age < 30) out.push({ label: "Age under 30", detail: "young age is a recognised predictor of a high response (ESHRE 2025); among people hospitalised with severe OHSS, age over 40 is associated with more life-threatening complications (ASRM 2024)", band: "context" });
+    if (amh != null) {
+      if (amh > 3.4) out.push({ label: "AMH " + amh.toFixed(2) + " ng/mL (>3.4)", detail: "listed by ASRM 2024 as a baseline risk factor: counsel about OHSS risk and use a GnRH antagonist protocol with an agonist trigger", band: "driver" });
+      else if (amh >= 1.2) out.push({ label: "AMH " + amh.toFixed(2) + " ng/mL", detail: "within the usual adult range; it does not add an OHSS driver here, and it does not exclude OHSS on its own", band: "context" });
+      else out.push({ label: "AMH " + amh.toFixed(2) + " ng/mL (low)", detail: "low reserve argues against a high response but does not remove the risk; ESHRE 2025 recommends AMH or AFC for response prediction, not for ruling OHSS out", band: "context" });
+    }
+    /* The largest mature-range (≥11 mm) count recorded in this series. */
+    var best = null;
+    (rec.scans || []).forEach(function (sc) {
+      var n = 0;
+      (sc.follicles || []).forEach(function (f) {
+        var m = fMeanDiam(f);
+        if (m != null && m >= 11) n++;
+      });
+      if (n && (best == null || n > best.n)) best = { n: n, cd: sc.cycleDay, date: sc.date, approach: sc.approach };
+    });
+    var stimulated = cycle.type === "oi" || cycle.type === "iui" || cycle.type === "art";
+    if (best) {
+      var rel = best.n >= 19 ? "at or above the 17–19 follicle preventive-measure band (BFS 2024; ESHRE 2025)"
+        : best.n >= 17 ? "inside the 17–19 follicle band where BFS 2024 advises considering preventive measures"
+        : best.n > 12 ? "above 12 but below the 17–19 band; a rising count matters more than today's number"
+        : "below the 17–19 band";
+      out.push({
+        label: best.n + " follicles ≥11 mm on day " + (best.cd != null ? best.cd : "—"),
+        detail: "counted from this folder's saved scans (" + rel + "). A count from a transabdominal scan is a floor, not an equivalent measure.",
+        band: best.n >= 17 ? "driver" : "context"
+      });
+    } else if (stimulated) {
+      out.push({ label: "No ≥11 mm follicle count saved yet", detail: "a stimulated cycle's OHSS risk is read at the trigger scan: record each follicle diameter so the count can be checked against the 17–19 band", band: "context" });
+    }
+    if (stimulated) {
+      out.push({ label: "Stimulated cycle (" + (cycle.type === "art" ? "ART/IVF" : cycle.type === "iui" ? "IUI" : "ovulation induction") + ")", detail: "every gonadotrophin-stimulated cycle is potentially at risk (BFS 2024). Being stimulated is a reason to reassess, not a score.", band: "context" });
+    }
+    if (cycle.triggerType && cycle.triggerType !== "none") {
+      out.push({ label: "Trigger recorded (" + cycle.triggerType.replace("hcg", "hCG") + ")", detail: "an hCG trigger is the exposure that drives early OHSS; a GnRH-agonist trigger with freeze-all is the recommended prevention in people at risk (ESHRE 2025). This app does not choose the trigger.", band: "context" });
+    }
+    /* In a natural or irregular cycle OHSS is not a live concern, so the same
+       facts are shown as context rather than as drivers. Nothing is hidden:
+       the point is that the framing follows the cycle type. */
+    if (!stimulated) out.forEach(function (d) { d.band = "context"; });
+    return {
+      drivers: out,
+      driverCount: out.filter(function (d) { return d.band === "driver"; }).length,
+      stimulated: stimulated,
+      hasData: out.length > 0,
+      scanned: approach
+    };
+  }
+  /* The card itself. It prints drivers and says what it is not. */
+  function fOhssHtml(rec, scan, cycle) {
+    var r = fOhssDrivers(rec, scan, cycle);
+    if (!r.hasData) {
+      return '<div class="card-title">OHSS drivers (stimulated cycles)</div><p class="empty">Record age, or AMH, or a stimulated cycle to see the published drivers.</p>';
+    }
+    var drivers = r.drivers.filter(function (d) { return d.band === "driver"; });
+    var context = r.drivers.filter(function (d) { return d.band !== "driver"; });
+    var html = '<div class="card-title">OHSS drivers (stimulated cycles)</div>';
+    html += '<p class="note" style="margin-top:0;">Ovarian hyperstimulation syndrome is driven by the ovarian response to hCG. These are the published <em>drivers</em>, listed — not a risk score, and not a probability. There is deliberately no total out of anything.</p>';
+    if (!r.stimulated) {
+      html += '<p class="note">This is not a stimulated cycle, so these items are shown as reserve context only. OHSS risk is read in gonadotrophin-stimulated cycles.</p>';
+    }
+    if (drivers.length) {
+      html += '<ul class="follow-list">' + drivers.map(function (d) {
+        return "<li><strong>" + fEsc(d.label) + "</strong> — " + fEsc(d.detail) + "</li>";
+      }).join("") + "</ul>";
+    } else {
+      html += '<p class="note">No published driver is present in what is recorded. That is reassuring, not protective: BFS 2024 states that every gonadotrophin-stimulated cycle should be considered potentially at risk.</p>';
+    }
+    if (context.length) {
+      html += '<details class="depth-fold"><summary>Context items (' + context.length + ')</summary><ul class="follow-list">' + context.map(function (d) {
+        return "<li><strong>" + fEsc(d.label) + "</strong> — " + fEsc(d.detail) + "</li>";
+      }).join("") + "</ul></details>";
+    }
+    html += '<p class="note">Prevention belongs to the treating team: GnRH antagonist protocol, agonist trigger with freeze-all in people at risk, and dopamine agonists for early OHSS (ESHRE 2025, ASRM 2024). This app records and lists; it does not dose, trigger or schedule. Decision support only.</p>';
+    return html;
+  }
+  /* Reserve context: AMH beside the antral count, age-aware, and explicitly not
+     a diagnosis. AMH reference ranges are assay- and lab-specific, so this shows
+     position against the published high/low bands rather than a "normal" label. */
+  function fReserveContextHtml(rec) {
+    rec = rec || {};
+    var amh = num(rec.amh);
+    var age = num(rec.age);
+    if (amh == null) return "";
+    var band, cls = "";
+    if (amh > 3.4) { band = "above the 3.4 ng/mL band ASRM lists as a high-response risk factor"; cls = "warn"; }
+    else if (amh < 0.3) { band = "very low for any adult age — consider premature ovarian insufficiency before it is read as age-expected"; cls = "warn"; }
+    else if (amh < 1.0) { band = "low; a low value is not a fertility test and does not predict spontaneous conception on its own"; cls = "warn"; }
+    else if (amh > 5.0) { band = "high — often polycystic morphology, never a PCOS diagnosis by itself"; cls = ""; }
+    else band = "within the broad adult reference band";
+    var assess = null;
+    try { assess = fReserveAssessment(fReserveScan(rec.scans || []), rec); } catch (eR) { assess = null; }
+    var afc = null;
+    if (assess && assess.hasData) {
+      assess.rows.forEach(function (r) { if (r.afc != null && (afc == null || r.afc > afc)) afc = r.afc; });
+    }
+    var html = '<div class="card-title">Ovarian reserve context</div>';
+    html += '<p class="note" style="margin-top:0;">AMH ' + amh.toFixed(2) + " ng/mL" + (age != null ? " at age " + age : "") + " — " + fEsc(band) + ".</p>";
+    if (afc != null) {
+      html += '<p class="note">Largest antral count recorded (FNPO) ' + afc + ". AMH and the antral count are related but not interchangeable; when they disagree the count is the one this app can show you a follicle measurement for.</p>";
+    }
+    html += '<p class="note">Reference bands differ by assay and laboratory (1 ng/mL = 7.14 pmol/L), so compare this number with the range printed on your own laboratory report. ASRM: reserve markers predict response to stimulation, not the ability to conceive.</p>';
+    return html;
+  }
+  /* Test seams (tools/follicle2.js asserts the driver list, not a score). */
+  try {
+    window.__ohssDrivers = fOhssDrivers;
+    window.__ohssHtml = fOhssHtml;
+    window.__reserveContextHtml = fReserveContextHtml;
+    window.__readIdentity = fReadIdentity;
+  } catch (eSeamO) {}
+
   function fReserveAssessment(scan, rec) {
     var o = (scan && scan.ovaries) || {};
     var approach = (scan && scan.approach) || "tv";
@@ -8715,6 +8856,8 @@
       set("f-scan-report-card", '<div class="card-title">Cycle interpretation</div><p class="empty">Select a patient first.</p>');
       set("f-trend-card", '<div class="card-title">Trend interpretation</div><p class="empty">Select a patient first.</p>');
       set("f-final-card", '<div class="card-title">End-of-tracking interpretation</div><p class="empty">Select a patient first.</p>');
+      set("f-reserve-card", "");
+      set("f-ohss-card", "");
       set("f-next-card", '<div class="card-title">Suggested next step</div><p class="empty">Select a patient first.</p>');
       return;
     }
@@ -8833,6 +8976,8 @@
       set("f-scan-report-card", sr);
       set("f-trend-card", '<div class="card-title">Trend interpretation</div><p class="note" style="margin-top:0;color:var(--paper);font-size:13.5px;line-height:1.55;">' + fEsc(fTrendNarrative(cycle, scans)) + '</p>');
       var fin = fFinalNarrative(cycle, scans);
+      set("f-reserve-card", fReserveContextHtml(rec));
+      set("f-ohss-card", fOhssHtml(rec, scans[scans.length - 1], cycle));
       set("f-final-card", '<div class="card-title">' + fEsc(fin.title) + '</div><div class="impression ' + (fin.cls === "warn" ? "warn" : "") + '"><h3>Structured impression</h3><p>' + fEsc(fin.text) + '</p></div>');
       set("f-next-card", '<div class="card-title">Suggested next step</div><p class="note" style="margin-top:0;color:var(--paper);font-size:13.5px;line-height:1.55;">' +
         fEsc(fNextScanAdvice(cycle, scans)) + '</p>' +
@@ -8841,6 +8986,8 @@
     } else {
       set("f-scan-report-card", '<div class="card-title">Cycle interpretation</div><p class="empty">Save a scan to see the cycle interpretation.</p>');
       set("f-trend-card", '<div class="card-title">Trend interpretation</div><p class="empty">Needs at least two visits.</p>');
+      set("f-reserve-card", fReserveContextHtml(rec));
+      set("f-ohss-card", fOhssHtml(rec, null, cycle));
       set("f-final-card", '<div class="card-title">End-of-tracking interpretation</div><p class="empty">Complete the series (or tick “last scan”) for an end-of-period impression.</p>');
       set("f-next-card", '<div class="card-title">Suggested next step</div><p class="note" style="margin-top:0;">' + fEsc(fNextScanAdvice(cycle, scans)) + '</p>');
     }
@@ -9094,6 +9241,11 @@
     if (ageEl) {
       ageEl.addEventListener("change", function () { fFlushActive(); renderFolliculometry(); });
       ageEl.addEventListener("blur", function () { fFlushActive(); fRenderPatientList(); });
+    }
+    var amhEl = document.getElementById("f-amh");
+    if (amhEl) {
+      amhEl.addEventListener("change", function () { fFlushActive(); renderFolliculometry(); });
+      amhEl.addEventListener("blur", function () { fFlushActive(); fRenderPatientList(); });
     }
     document.getElementById("f-patient-search").addEventListener("input", function (e) {
       fSearchQ = e.target.value || "";
@@ -14631,6 +14783,7 @@
     { t: "PCOM", g: "Gynaecology", m: "Polycystic ovarian morphology — a transvaginal ultrasound finding (FNPO ≥20 per ovary, or ovarian volume ≥10 mL, per the International PCOS Guideline 2023). It is not the diagnosis of PCOS, and it is not applied to adolescents or from a transabdominal count.", u: "Never a PCOS diagnosis alone" },
     { t: "PCOS", g: "Gynaecology", m: "Polycystic ovary syndrome — a clinical/endocrine diagnosis requiring two of ovulatory dysfunction, hyperandrogenism and PCOM (Rotterdam). Ultrasound contributes one limb at most.", u: "Referral framing" },
     { t: "FNPO", g: "Gynaecology", m: "Follicle number per ovary — the count of antral follicles 2–9 mm in one ovary, best taken in the early follicular phase. ≥20 supports PCOM in adults; the older Rotterdam figure was ≥12.", u: "PCOM criteria" },
+    { t: "AFC (bilateral)", g: "Fertility", m: "Bilateral antral follicle count — both ovaries summed, used with AMH to predict a low or high response to stimulation (ESHRE 2025) and listed by ASRM as an OHSS risk factor above 24.", u: "Reserve and response" },
     { t: "AFC", g: "Gynaecology", m: "Antral follicle count — the total of 2–10 mm follicles in both ovaries, ideally on cycle day 2–4. A reserve marker; report it with the cycle day and route.", u: "Ovarian reserve context" },
     { t: "OV", g: "Gynaecology", m: "Ovarian volume — length × width × height × 0.523, reported per ovary in mL. Measure on the ovary without the dominant follicle or corpus luteum when applying PCOM volume thresholds.", u: "PCOM criteria" },
     { t: "CL", g: "Gynaecology", m: "Corpus luteum — the luteinised follicle after ovulation; a strong ovulation sign. Caution: in older fertility papers CL also abbreviates crown–rump length, so read the context.", u: "Ovulation signs" },
@@ -14677,8 +14830,8 @@
     { t: "IVF", g: "Fertility", m: "In vitro fertilisation — a stimulated ART cycle. Trigger sizing and the retrieval interval are protocol-dependent, so this app states the usual ranges rather than one number.", u: "ART dating, stimulation" },
     { t: "ICSI", g: "Fertility", m: "Intracytoplasmic sperm injection — a variant of IVF; for dating it behaves exactly like ART (embryo age plus transfer date).", u: "ART dating" },
     { t: "IUI", g: "Fertility", m: "Intrauterine insemination — usually timed 24–42 hours after trigger, often 36–42. The app gives the window and does not schedule the procedure.", u: "Ovulation timing" },
-    { t: "OHSS", g: "Fertility", m: "Ovarian hyperstimulation syndrome — a stimulated-cycle complication. Its drivers (follicle number, oestradiol, young age, prior OHSS) are listed as counts when reported; this app deliberately does not compute a risk score.", u: "Stimulated cycles" },
-    { t: "AMH", g: "Fertility", m: "Anti-Müllerian hormone — a serum ovarian-reserve marker used as context alongside age. It is not an ultrasound measurement and does not diagnose PCOS here.", u: "Reserve context" },
+    { t: "OHSS", g: "Fertility", m: "Ovarian hyperstimulation syndrome — a stimulated-cycle complication driven by the granulosa-cell response to hCG. Its published drivers (age, AMH, PCOS, previous OHSS, the ≥11 mm follicle count at trigger, oestradiol, oocyte yield) are listed as counts; this app deliberately does not compute a risk score.", u: "Stimulated cycles" },
+    { t: "AMH", g: "Fertility", m: "Anti-Müllerian hormone — a serum marker of the growing follicle pool, in ng/mL (1 ng/mL = 7.14 pmol/L). Shown as reserve and OHSS context beside the antral count; not an ultrasound measurement, not a fertility test, and not a PCOS diagnosis here.", u: "Reserve and OHSS context" },
     { t: "NSAID", g: "Fertility", m: "Non-steroidal anti-inflammatory drug — including COX-2 inhibitors, associated with luteinised unruptured follicle (LUFS) in observational series (35.6% vs 3.4%).", u: "LUFS context" },
     { t: "COX-2", g: "Fertility", m: "Cyclo-oxygenase-2 selective inhibitor — a class of NSAID linked to LUFS; named so the caution is traceable to its source.", u: "LUFS context" },
     { t: "PAS", g: "Placenta", m: "Placenta accreta spectrum — the adherent placenta continuum (accreta, increta, percreta). The app lists FIGO/SMFM descriptive signs and does not score them.", u: "Placental assessment" },
@@ -15252,7 +15405,7 @@
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", function () {
     if (window.self !== window.top) return;
-    var reg = function () { navigator.serviceWorker.register("sw.js?v=72").catch(function () {}); };
+    var reg = function () { navigator.serviceWorker.register("sw.js?v=73").catch(function () {}); };
     if ("requestIdleCallback" in window) requestIdleCallback(reg, { timeout: 2500 });
     else setTimeout(reg, 800);
   });
@@ -15264,7 +15417,7 @@ if ("serviceWorker" in navigator) {
      improvement working offline, on the APK, and when sw.js is bypassed. */
   try {
     var fs = document.createElement("script");
-    fs.src = "follicle-folder-fix.js?v=72";
+    fs.src = "follicle-folder-fix.js?v=73";
     fs.async = true;
     fs.onerror = function () {};
     (document.body || document.head).appendChild(fs);

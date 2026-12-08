@@ -31,6 +31,15 @@ This repository is a **static GitHub Pages app** (`index.html` plus icons). Open
 
 Teaching series are on the Folliculometry tab: **Load ovulatory example** and **Load irregular / inconclusive**.
 
+## What changed in 3.35.0 (OHSS drivers and AMH, listed not scored)
+
+Two deferred items, built the way the standing rule requires: a driver list with sources, never an invented score.
+
+- **OHSS drivers card** (Folliculometry). Lists, for a stimulated cycle: age under 30; AMH above 3.4 ng/mL; the largest number of **≥11 mm follicles** recorded in the series, read against the 17–19 band where the British Fertility Society advises considering preventive measures; and a recorded trigger. Each item names its source and the guideline caveat. **No total, no percentage, no dose, no trigger recommendation.** A natural or irregular cycle shows the same facts as *context* and says why.
+- **AMH on the patient folder** (ng/mL, with `1 ng/mL = 7.14 pmol/L` stated). Validated at the form: a pmol/L value pasted into an ng/mL box (e.g. `35`) is dropped rather than misread. It renders a **reserve context card** beside the largest recorded antral count, positioned against the published low (<1.0), high-response (>3.4, ASRM 2024) and very-low (<0.3 → consider premature ovarian insufficiency) markers — and states that bands are assay- and laboratory-specific, that a low value is *not* a fertility test, and that a high value is *not* a PCOS diagnosis.
+- **Citations** added to the Folliculometry references block and the glossary: ESHRE ovarian-stimulation guidelines 2019/2025 (>18 follicles ≥11 mm is a high response; ≥19 in agonist cycles), BFS policy 2024 (>17–19 follicles → consider prevention; oestradiol alone must not decide), ASRM/*F&S* 2024 (baseline PCOS/previous OHSS/AFC >24/AMH >3.4; trigger >17 follicles >10 mm, E2 >3500 pg/mL, >15 oocytes).
+- Tests: `tools/follicle2.js` **211 → 232 assertions** — the 19-follicle band, the AMH driver, the count-not-score contract, natural-cycle downgrade, empty states, the absence of any printed "risk %", and the unit-error drop.
+
 ## What changed in 3.34.0 (dialogs that behave, and a regression net)
 
 - **One dialog controller.** `openDialog` / `closeDialog` / `topDialog` serve the Measure sheet, More sheet, search and report-an-error overlay. Opening moves focus in; **Tab and Shift+Tab are trapped**; every element behind the dialog gets `inert`; Esc closes the top layer; closing returns focus to the trigger. Previously a sheet declared `aria-modal="true"` while Tab walked into the hidden form behind it, and the background stayed clickable.
