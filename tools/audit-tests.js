@@ -165,6 +165,44 @@ function eq(a, b, name) { ok(a === b, name, { got: a, want: b }); }
   const dupList = Object.keys(dupes).filter((k) => dupes[k] > 1);
   eq(dupList.length, 0, "no duplicate ids in the live DOM", dupList);
 
+  /* ---------- dialog layer: focus, trap, inert background ---------- */
+  const sheet = d.getElementById("measure-sheet");
+  const dockBtn = d.querySelector('[data-dock="measure"]');
+  dockBtn.click();
+  await sleep(90);
+  ok(sheet.getAttribute("data-open") === "1", "opening a sheet marks it open for the controller");
+  ok(sheet.contains(d.activeElement), "focus moves into the dialog", d.activeElement && d.activeElement.id);
+  const inertBehind = Array.from(d.body.children).filter((c) => c.hasAttribute("inert") && c !== sheet);
+  ok(inertBehind.length >= 3, "everything behind the dialog is inert", inertBehind.length);
+  ok(sheet.querySelector(".jump-box") && !sheet.querySelector(".jump-box").hasAttribute("inert"), "the dialog itself is not inert");
+  /* Tab wraps inside the dialog */
+  const focusables = Array.from(sheet.querySelectorAll("button")).filter((b) => !b.disabled);
+  focusables[focusables.length - 1].focus();
+  d.dispatchEvent(new w.KeyboardEvent("keydown", { key: "Tab", bubbles: true }));
+  await sleep(30);
+  ok(sheet.contains(d.activeElement), "Tab stays inside the dialog", d.activeElement && d.activeElement.tagName);
+  ok(d.activeElement === focusables[0], "Tab wraps from the last control to the first");
+  d.dispatchEvent(new w.KeyboardEvent("keydown", { key: "Tab", shiftKey: true, bubbles: true }));
+  await sleep(30);
+  ok(d.activeElement === focusables[focusables.length - 1], "Shift+Tab wraps the other way");
+  /* Escape closes and returns focus to the trigger */
+  d.body.dispatchEvent(new w.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+  await sleep(60);
+  ok(sheet.hidden && !sheet.getAttribute("data-open"), "Escape closes the dialog");
+  ok(d.activeElement === dockBtn, "focus returns to the control that opened it", d.activeElement && d.activeElement.getAttribute("data-dock"));
+  const stillInert = Array.from(d.body.children).filter((c) => c.hasAttribute("inert"));
+  eq(stillInert.length, 0, "the background is released on close", stillInert.length);
+
+  /* the search dialog uses the same controller */
+  const jumpOv = d.getElementById("jump-overlay");
+  d.getElementById("jump-open").click();
+  await sleep(80);
+  ok(jumpOv.getAttribute("data-open") === "1" && !jumpOv.hidden, "search opens through the dialog controller");
+  ok(jumpOv.contains(d.activeElement), "search takes focus");
+  d.body.dispatchEvent(new w.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+  await sleep(60);
+  ok(jumpOv.hidden, "Escape closes search");
+
   /* ---------- organisation: one list drives every menu ---------- */
   const mods = w.__modules || [];
   ok(mods.length >= 17, "the module list covers every panel", mods.length);

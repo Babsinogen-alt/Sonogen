@@ -1,0 +1,82 @@
+// Structural regression: hash the rendered DOM of the main panels and compare
+// with the committed baselines. This is NOT a pixel test (there is no browser in
+// the sandbox) — it catches unintended structure changes: a card that stops
+// rendering, a list that loses items, a control that disappears after a
+// refactor. Volatile parts (today's date, timestamps, generated ids) are
+// normalised out so the hash is stable between runs.
+// Usage: node tools/snapshot.js [--update]
+const fs = require("fs"), path = require("path"), crypto = require("crypto");
+const { JSDOM, VirtualConsole } = require("jsdom");
+const ROOT = path.join(__dirname, "..");
+const SNAP_DIR = path.join(__dirname, "snaps");
+const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
+const PANELS = ["home", "exam", "report", "dating", "biometry", "doppler", "anomaly", "impress", "follicle", "organ", "log", "quiz", "cases", "refs", "about", "protocol", "weeks"];
+
+function normalise(s) {
+  return String(s)
+    .replace(/\d{4}-\d{2}-\d{2}T[\d:.]+Z?/g, "<ISO>")
+    .replace(/\d{4}-\d{2}-\d{2}/g, "<DATE>")
+    .replace(/\b\d{1,2}:\d{2}(:\d{2})?\b/g, "<TIME>")
+    .replace(/\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/gi, "<UUID>")
+    .replace(/\b(t|d|f|r|q|c|w)_[a-z0-9]{6,}\b/gi, "<ID>")
+    .replace(/\b\d+(\.\d+)? (KB|MB)\b/g, "<SIZE>")
+    .replace(/\b\d+(\.\d+)? ?%/g, "<PCT>")
+    .replace(/\b\d+ (minutes?|hours?|days?) ago\b/g, "<AGO>")
+    .replace(/\b\d+ saved reports?\b/g, "<N> saved reports")
+    .replace(/\b\d+ drafts?\b/g, "<N> drafts")
+    .replace(/\/"title":"[^"]*\"/g, "")
+    .replace(/\b\d+ of \d+ abbreviations shown\b/, "<COUNT> abbreviations shown")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+(async () => {
+  const update = process.argv.includes("--update");
+  if (!fs.existsSync(SNAP_DIR)) fs.mkdirSync(SNAP_DIR, { recursive: true });
+  const errs = [];
+  const vc = new VirtualConsole();
+  vc.on("jsdomError", (e) => errs.push(String(e && e.message).slice(0, 160)));
+  const dom = new JSDOM(html, {
+    runScripts: "dangerously", url: "http://localhost/index.html", pretendToBeVisual: true, virtualConsole: vc,
+    beforeParse(w) {
+      w.matchMedia = (q) => ({ matches: false, media: q, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {} });
+      w.requestAnimationFrame = (cb) => w.setTimeout(() => cb(Date.now()), 0);
+      w.scrollTo = () => {}; w.confirm = () => true; w.alert = () => {}; w.prompt = () => "AB";
+      w.URL.createObjectURL = () => "blob:snap";
+      w.HTMLElement.prototype.scrollIntoView = function () {};
+    }
+  });
+  const w = dom.window, d = w.document;
+  await new Promise((r) => setTimeout(r, 900));
+  // A deterministic working set, so panel content is stable between runs.
+  const prep = () => {
+    try {
+      const put = (id, v) => { const el = d.getElementById(id); if (el) { el.value = v; el.dispatchEvent(new w.Event("input", { bubbles: true })); el.dispatchEvent(new w.Event("change", { bubbles: true })); } };
+      put("d-lmp", "2026-03-02"); put("b-bpd", "8.4"); put("b-hc", "30.2"); put("b-ac", "28.9"); put("b-fl", "6.5");
+      put("dp-wk", "32"); put("dp-uapi", "1.1"); put("dp-mcapi", "1.6"); put("dp-mcapsv", "55");
+      w.eval("if (typeof SNAP_IDS !== 'undefined') 0;");
+    } catch (e) {}
+  };
+  prep();
+  const drift = [];
+  const results = [];
+  for (const name of PANELS) {
+    w.__showTab(name);
+    await new Promise((r) => setTimeout(r, 260));
+    const view = d.getElementById("view-" + name);
+    const text = normalise(view ? (view.querySelector(".card, .layout, div") ? view.innerHTML : view.textContent) : "");
+    const hash = crypto.createHash("sha1").update(name + "|" + text).digest("hex").slice(0, 16);
+    const chars = text.length;
+    const file = path.join(SNAP_DIR, name + ".sha");
+    const prevLine = fs.existsSync(file) ? fs.readFileSync(file, "utf8").trim() : "";
+    const [prevHash, prevChars] = prevLine.split(" ");
+    if (update) fs.writeFileSync(file, hash + " " + chars + "\n");
+    else if (prevHash && prevHash !== hash) drift.push({ panel: name, was: prevHash, now: hash, chars: chars + "/" + prevChars });
+    else if (!prevHash) drift.push({ panel: name, was: "(none)", now: hash, chars: String(chars) });
+    results.push({ panel: name, chars, hash, baseline: update ? "written" : (prevHash || "none") });
+  }
+  const real = errs.filter((e) => !/createObjectURL|Not implemented/.test(e));
+  const out = { panels: results.length, drift, realErrors: real.slice(0, 5), chars: results.reduce((a, r) => a + r.chars, 0), ok: drift.length === 0 && real.length === 0 };
+  console.log(JSON.stringify(out, null, 2));
+  process.exit(out.ok ? 0 : 1);
+})();
