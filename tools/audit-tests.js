@@ -630,7 +630,7 @@ function eq(a, b, name) { ok(a === b, name, { got: a, want: b }); }
     ok(/IOTA 2026 consensus/i.test(refs), "the review ledger cites the 2026 IOTA consensus");
     ok(/2026;67:702/.test(refs), "the IOTA consensus is cited with its volume and pages");
     ok(/BI-RADS\u00ae v2025|BI-RADS. v2025/i.test(refs), "the ledger names BI-RADS v2025 rather than 2013 as current");
-    ok(/not adopted here/i.test(refs), "the ledger says plainly that the v2025 breast wording is not yet adopted");
+    ok(/Adopted\./.test(refs), "the ledger records that the v2025 breast wording was adopted, not merely cited");
 
     /* And the ovarian panel tells the reader which classification it is
        running, so a Simple Rules answer is never mistaken for an ADNEX risk. */
@@ -646,6 +646,161 @@ function eq(a, b, name) { ok(a === b, name, { got: a, want: b }); }
     }
     w.__showTab("home");
     await sleep(150);
+
+    /* ---------- ADNEX and BI-RADS v2025 are actually adopted (3.54.0) ---------- */
+    {
+      /* The engine was a copy of a published equation, so the published worked
+         examples are the test. All four must land within half of the printed
+         rounding unit (0.05 percentage point) — a coefficient typo fails here
+         instead of reaching a report. */
+      ok(typeof w.__adnex === "function", "the ADNEX engine is reachable");
+      const st = w.__adnexSelfTest ? w.__adnexSelfTest() : [];
+      ok(st.length === 4, "all four published worked examples are run", String(st.length));
+      st.forEach((c) => {
+        ok(c.ok, "ADNEX reproduces \"" + c.name + "\" to the printed 0.1 percentage point",
+          "got " + c.got.join("/") + " expected " + c.expect.join("/"));
+      });
+
+      /* The no-CA-125 model is a separately fitted model, not the CA-125 model
+         with the term removed. If the app ever collapsed the two, these two
+         runs would coincide. */
+      const base = { age: 55, lesionDiameter: 120, solidDiameter: 20, locules10: true, papillary: 0, shadows: false, ascites: true, oncologyCentre: true };
+      const withCa = w.__adnex(Object.assign({}, base, { ca125: 42 }));
+      const noCa = w.__adnex(Object.assign({}, base, { ca125: null }));
+      ok(withCa.usedCA125 === true, "CA-125 is used when it is supplied");
+      ok(noCa.usedCA125 === false, "the no-CA-125 model is selected when CA-125 is blank");
+      ok(Math.abs(withCa.stageIIIV - noCa.stageIIIV) > 0.15,
+        "the two ADNEX models give genuinely different subtype risks",
+        (withCa.stageIIIV * 100).toFixed(1) + " vs " + (noCa.stageIIIV * 100).toFixed(1));
+
+      /* The five probabilities must sum to one, and a solid component larger
+         than the lesion must not push the proportion above 1. */
+      const sum = withCa.benign + withCa.borderline + withCa.stageI + withCa.stageIIIV + withCa.metastatic;
+      ok(Math.abs(sum - 1) < 1e-9, "the five ADNEX probabilities sum to 1", String(sum));
+      const clamp = w.__adnex({ age: 60, lesionDiameter: 40, solidDiameter: 90, papillary: 0 });
+      ok(clamp.proportionSolid === 1, "a solid diameter above the lesion diameter is clamped to 1", String(clamp.proportionSolid));
+
+      /* O-RADS band boundaries, exactly as the 2026 consensus states them. */
+      const band = (p) => w.__oradsBand(p).id;
+      ok(band(0.0099) === 2 && band(0.01) === 3, "the <1% / 1% boundary sits between O-RADS 2 and 3");
+      ok(band(0.0999) === 3 && band(0.10) === 4, "the 10% boundary sits between O-RADS 3 and 4");
+      ok(band(0.4999) === 4 && band(0.50) === 5, "the 50% boundary sits between O-RADS 4 and 5");
+
+      /* The ovarian panel must offer the benign descriptors and the ADNEX
+         inputs, and the papillary count must be a real count. */
+      w.__showTab("organ");
+      await sleep(200);
+      const ovBtn = [...d.querySelectorAll("#organ-picker button")].find((b) => b.getAttribute("data-section") === "ovary");
+      ok(!!ovBtn, "the ovary section is available");
+      if (ovBtn) {
+        ovBtn.click();
+        await sleep(300);
+        const set = (id, v) => {
+          const el = d.getElementById(id);
+          ok(!!el, "the ovary panel has " + id);
+          if (!el) return;
+          if (el.type === "checkbox") el.checked = !!v;
+          else el.value = String(v);
+          el.dispatchEvent(new w.Event(el.type === "checkbox" || el.tagName === "SELECT" ? "change" : "input", { bubbles: true }));
+        };
+        const papOpts = [...(d.getElementById("ov-papillary") ? d.getElementById("ov-papillary").options : [])].map((o) => o.value);
+        ok(papOpts.join(",") === "none,1,2,3,4plus", "the papillary projection count is 0/1/2/3/\u22654, not a 1-3 bucket", papOpts.join(","));
+
+        set("ov-age", 59); set("ov-meno", "post"); set("ov-structure", "unilocular");
+        set("ov-fluid", "anechoic"); set("ov-locules10", false); set("ov-centre", "other");
+        set("ov-diam", 59); set("ov-soliddiam", 59); set("ov-shadows", false);
+        set("ov-ascites", true); set("ov-papillary", "none"); set("ov-ca125", 153);
+        await sleep(250);
+        const res = d.getElementById("organ-result").textContent;
+        ok(/O-RADS/.test(res), "the ovarian result is read against O-RADS bands");
+        ok(/ADNEX/.test(res), "the ovarian result reports an ADNEX risk");
+        ok(/Step 1/.test(res) && /Step 2/.test(res), "the two-step strategy is shown as two steps");
+
+        /* A unilocular regular-walled anechoic cyst under 10 cm must satisfy a
+           benign descriptor and land in O-RADS 2. */
+        set("ov-age", 44); set("ov-meno", "pre"); set("ov-fluid", "anechoic");
+        set("ov-diam", 42); set("ov-soliddiam", ""); set("ov-papillary", "none");
+        set("ov-ascites", false); set("ov-ca125", "");
+        await sleep(250);
+        const res2 = d.getElementById("organ-result").textContent;
+        ok(/BD3/.test(res2), "a 42 mm anechoic unilocular cyst matches benign descriptor BD3");
+        ok(/O-RADS 2/.test(res2), "a benign descriptor puts the mass in O-RADS 2");
+
+        /* A benign descriptor must never cover a solid component of 3 mm or
+           more, nor ascites. Before this was enforced, a unilocular cyst with a
+           59 mm solid nodule and ascites was being labelled BD3 - the exact
+           "do not calm a suspicious mass with a benign label" failure the 2026
+           statement warns against. */
+        set("ov-soliddiam", 8);
+        await sleep(200);
+        ok(!/BD3 applies/.test(d.getElementById("organ-result").textContent),
+          "a 8 mm solid component stops the benign descriptor applying");
+        set("ov-soliddiam", "");
+        set("ov-ascites", true);
+        await sleep(200);
+        ok(!/BD3 applies/.test(d.getElementById("organ-result").textContent),
+          "ascites stops the benign descriptor applying");
+        ok(/never applies with ascites/.test(d.getElementById("organ-result").textContent),
+          "the panel says why the descriptor was withheld");
+        set("ov-ascites", false);
+        await sleep(200);
+
+        /* And a 12 cm one must not: the descriptor stops at 10 cm. */
+        set("ov-diam", 120);
+        await sleep(250);
+        const res3 = d.getElementById("organ-result").textContent;
+        ok(!/BD3 applies/.test(res3), "the benign descriptor does not apply at 12 cm, because it stops at 10 cm");
+        ok(/No IOTA benign descriptor/.test(res3), "a 12 cm cyst falls through to ADNEX");
+      }
+      w.__showTab("home");
+      await sleep(150);
+    }
+
+    {
+      /* BI-RADS v2025 wording must reach the panels and the report, and the
+         retired 2013 terms must not be offered anywhere a reader can pick
+         them or see them. */
+      w.__showTab("organ");
+      await sleep(200);
+      const brBtn = [...d.querySelectorAll("#organ-picker button")].find((b) => b.getAttribute("data-section") === "birads");
+      ok(!!brBtn, "the breast section is available");
+      if (brBtn) {
+        brBtn.click();
+        await sleep(300);
+        const opts = (id) => [...(d.getElementById(id) ? d.getElementById(id).options : [])].map((o) => o.textContent.toLowerCase()).join(" | ");
+        ok(/non-parallel/.test(opts("br-orient")), "orientation uses the v2025 term non-parallel");
+        ok(!/not parallel/.test(opts("br-orient")), "the 2013 term not parallel is gone from orientation");
+        ok(/non-circumscribed/.test(opts("br-margin")), "margin uses the v2025 term non-circumscribed");
+        ok(!/not circumscribed/.test(opts("br-margin")), "the 2013 term not circumscribed is gone from margin");
+        ok(/mixed solid and cystic/.test(opts("br-echo")), "echo pattern uses the v2025 term mixed solid and cystic");
+        ok(!/complex cystic/.test(opts("br-echo")), "complex cystic and solid is no longer offered");
+        ok(!/combined/.test(opts("br-post")), "the combined posterior pattern is no longer offered");
+        ok(/lobulated/.test(opts("br-shape")), "lobulated is offered as a mass shape");
+        ok(/avascular/.test(opts("br-vasc")), "vascularity uses the v2025 term avascular");
+        ok(/peripheral vascularity/.test(opts("br-vasc")), "vessels in a rim is now peripheral vascularity");
+        ok([...d.querySelectorAll("#br-type option")].some((o) => o.value === "nonmass"), "a non-mass lesion finding type exists");
+
+        const cat = d.getElementById("br-cat");
+        if (cat) { cat.value = "4b"; cat.dispatchEvent(new w.Event("change", { bubbles: true })); }
+        const echo = d.getElementById("br-echo");
+        if (echo) { echo.value = "complex"; echo.dispatchEvent(new w.Event("change", { bubbles: true })); }
+        await sleep(250);
+        /* The panel's closing note explains the rename on purpose, so the
+           retired-phrase check reads the lexicon line itself rather than the
+           whole result. */
+        const resHtml = d.getElementById("organ-result").innerHTML;
+        const lexLine = (resHtml.split("Lexicon line (v2025)</div>")[1] || "").split("</p>")[0];
+        ok(/mixed solid and cystic/.test(lexLine), "the lexicon line says mixed solid and cystic", lexLine.slice(0, 120));
+        ok(!/complex cystic/i.test(lexLine), "the retired echo phrase does not appear in the lexicon line");
+        const res = d.getElementById("organ-result").textContent;
+        ok(/v2025/.test(res), "the result names the edition it follows");
+      }
+      w.__showTab("home");
+      await sleep(150);
+      const ledgerTxt = (d.getElementById("review-ledger") ? d.getElementById("review-ledger").textContent : "");
+      ok(/Adopted/.test(ledgerTxt), "the review ledger records that the newer wording was adopted");
+      ok(!/not adopted here/.test(ledgerTxt), "the ledger no longer says the v2025 wording is unadopted");
+    }
 
     /* The SRU criteria themselves must be unchanged: 7 mm and 25 mm. */
     ok(/CRL\s*≥?\s*7\s*mm|7 mm/.test(refs) || /CRL.*7 mm/i.test(bodyText), "the CRL 7 mm criterion is still stated");
