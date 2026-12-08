@@ -66,11 +66,25 @@ function normalise(s) {
   prep();
   const drift = [];
   const results = [];
+  /* Panels that render in two passes (the log writes its timeline, then its
+     backup card) can be caught between passes by a fixed sleep: that produced a
+     hash that alternated between two 6,229-character states and looked like
+     drift. Wait for the text to stop changing instead of guessing a delay. */
+  async function settled(read, maxMs) {
+    let last = "", stable = 0;
+    const t0 = Date.now();
+    while (Date.now() - t0 < (maxMs || 2500)) {
+      await new Promise((r) => setTimeout(r, 120));
+      const now = read();
+      if (now === last) { if (++stable >= 2) return now; } else { stable = 0; last = now; }
+    }
+    return last;
+  }
   for (const name of PANELS) {
     w.__showTab(name);
-    await new Promise((r) => setTimeout(r, 260));
+    await new Promise((r) => setTimeout(r, 200));
     const view = d.getElementById("view-" + name);
-    const text = normalise(view ? (view.querySelector(".card, .layout, div") ? view.innerHTML : view.textContent) : "");
+    const text = await settled(() => normalise(view ? (view.querySelector(".card, .layout, div") ? view.innerHTML : view.textContent) : ""));
     const hash = crypto.createHash("sha1").update(name + "|" + text).digest("hex").slice(0, 16);
     const chars = text.length;
     const file = path.join(SNAP_DIR, name + ".sha");
