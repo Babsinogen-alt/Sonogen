@@ -31,6 +31,15 @@ This repository is a **static GitHub Pages app** (`index.html` plus icons). Open
 
 Teaching series are on the Folliculometry tab: **Load ovulatory example** and **Load irregular / inconclusive**.
 
+## What changed in 3.43.0 (the printed series catches up with the screen)
+
+The print-out is the page a colleague reads, and the cards added over the last few releases had never been checked on paper.
+
+- **The luteal table now prints**, alongside the series, chart, cycle interpretation, reserve context, OHSS drivers, next step and structured impression — in that order.
+- **The print stylesheet got rules for the tables and chips** it was newly printing. Without them a table prints with no rules between rows, which is unreadable on paper. `.compare-table` now gets borders, header rules, tabular padding and a fixed size inside `#f-print-area`.
+- The test asserts the print area really holds the cards, the table markup and the day-1 date row — **not just that a print function was called**, which is what the old check did.
+- Tests: `follicle2.js` **273 → 280**.
+
 ## What changed in 3.42.0 (luteal length gets a history — and a stale-date bug falls out)
 
 - **One row per cycle** in Folliculometry: day 1, the recorded ovulation day, and the measured luteal length. A cycle closes the moment the next day 1 exists, so the answer appears when day 1 is corrected, not one interaction later.
