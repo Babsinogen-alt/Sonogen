@@ -31,6 +31,15 @@ This repository is a **static GitHub Pages app** (`index.html` plus icons). Open
 
 Teaching series are on the Folliculometry tab: **Load ovulatory example** and **Load irregular / inconclusive**.
 
+## What changed in 3.33.0 (organisation: one list, every menu)
+
+- **One module list.** `MODULES` declares each of the 17 panels with a name, a dock, a Home group and a one-line purpose. The Measure and More sheets are **generated** from it at boot, `DOCK_FOR` (dock highlighting) is derived from it, the Home groups read `HOME_GROUPS`, and the new **Modules** table on About renders it. A panel cannot exist without a home, and a menu cannot list something with no panel behind it — both directions are asserted.
+- **Grouped menus.** Measure groups its seven calculators as Obstetrics / Gynaecology / General with a small uppercase section head; More groups as Clinical reference (open) / Learning / This device.
+- **Display controls moved to the header.** Dark room, A+ and A− were buried in the More sheet; they now sit in the header as a labelled group, persist as before, and repaint the charts.
+- **A “How to use this app” index** on About answers the practical tasks — start an exam, enter biometry, date a pregnancy, track follicles, read the ovarian criteria, write the report, save/backup, understand an abbreviation, change display, keyboard-only — each with where it lives and what to do. Rendered from `HELP_TASKS`.
+- **A bug the refactor exposed:** after generating the sheets, the fourteen per-button click handlers bound to nothing, so Measure/More entries stopped navigating. Replaced with one delegated handler per sheet, now covered by a test that clicks a generated entry and checks the panel opens.
+- Tests: `tools/audit-tests.js` **85 assertions** — module list vs the 17 `.panel-view` ids in both directions, unique ids, every module has a valid dock and a purpose, sheet entries unique and complete, the generated entries actually navigate, the header controls work, and the Modules map and how-to index render in full.
+
 ## What changed in 3.32.0 (acronyms, and dates instead of cycle days)
 
 - **A glossary for every short form.** About → *Acronyms, abbreviations and symbols* holds 159 entries grouped by domain (biometry, Doppler, gynaecology, societies, mnemonics, app/format terms). Each entry gives the expansion, what it means for the number you are entering, and the setting it is used in — so `PI` is defined as a formula and `MoM` as a normalisation, not just spelled out.

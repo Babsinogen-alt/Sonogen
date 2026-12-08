@@ -152,6 +152,18 @@
   }
   .dock button.on { color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); }
   .sheet-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+  .sheet-gear { margin-top: 14px; }
+  .help-item { border-top: 1px solid var(--line); padding: 10px 0; }
+  .help-item:first-child { border-top: 0; }
+  .help-item summary { cursor: pointer; font-size: 14px; }
+  .help-item summary::marker { color: var(--accent); }
+  .help-where { font-family: var(--mono); font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-left: 8px; }
+  .sheet-head { font-family: var(--mono); font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 2px; }
+  .display-cluster { display: flex; gap: 4px; align-items: center; }
+  .display-cluster .icon-btn { min-width: 34px; padding: 6px 8px; font-size: 12.5px; }
+  .linkish { background: none; border: 0; padding: 0; color: var(--accent); font: inherit; text-align: left; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; min-height: 0; }
+  .linkish:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+  @media (max-width: 520px) { .display-cluster { display: none; } }
   .more-group { margin-top: 6px; border-top: 1px solid var(--line); }
   .more-group:first-of-type { border-top: 0; }
   .more-group > summary {
@@ -787,6 +799,11 @@
         <p class="tagline" style="margin-top:0">Clinical sonography</p>
       </div>
       <span class="offline-chip" id="net-chip" role="status" aria-live="polite" title="This app works with no connection"><span class="dot" id="net-dot"></span><span id="net-text">Offline ready</span></span>
+      <div class="display-cluster" role="group" aria-label="Display settings">
+        <button type="button" class="icon-btn" id="theme-toggle" aria-pressed="false" aria-label="Dark room (dark theme)" title="Dark room">◐</button>
+        <button type="button" class="icon-btn" id="fs-down" aria-label="Smaller text" title="Smaller text">A−</button>
+        <button type="button" class="icon-btn" id="fs-up" aria-label="Larger text" title="Larger text">A+</button>
+      </div>
       <button type="button" class="icon-btn" id="jump-open" aria-label="Search modules, calculators, and measurements" title="Search (press /)" aria-haspopup="dialog" aria-controls="jump-overlay" aria-expanded="false"><span aria-hidden="true">🔍</span> <span class="jump-open-text">Search</span></button>
     </div>
   </header>
@@ -799,53 +816,10 @@
     <button type="button" data-dock="more">More</button>
   </nav>
   <div id="measure-sheet" class="jump-overlay" role="dialog" aria-modal="true" aria-labelledby="measure-sheet-title" tabindex="-1" hidden>
-    <div class="jump-box">
-      <p class="card-title" id="measure-sheet-title">Measure</p>
-      <p class="note">Calculators. They fill the one report. They are not separate reports.</p>
-      <div class="sheet-grid">
-        <button type="button" data-tab="dating">Dating and EDD</button>
-        <button type="button" data-tab="biometry">Biometry / EFW</button>
-        <button type="button" data-tab="doppler">Doppler</button>
-        <button type="button" data-tab="anomaly">Anomaly markers</button>
-        <button type="button" data-tab="follicle">Folliculometry</button>
-        <button type="button" data-tab="organ">Organ size</button>
-        <button type="button" data-tab="impress">BPP and context</button>
-      </div>
-    </div>
+    <div class="jump-box"><!-- generated from MODULES by renderSheets() --></div>
   </div>
   <div id="more-sheet" class="jump-overlay" role="dialog" aria-modal="true" aria-labelledby="more-sheet-title" tabindex="-1" hidden>
-    <div class="jump-box">
-      <p class="card-title" id="more-sheet-title">More</p>
-      <p class="note">Library and display. Writing and printing stay on Report.</p>
-      <div class="sheet-grid" style="margin-bottom:10px">
-        <button type="button" class="icon-btn" id="new-exam-more">New examination</button>
-        <button type="button" class="icon-btn" id="theme-toggle" aria-pressed="false">Dark room</button>
-        <button type="button" class="icon-btn" id="fs-down" aria-label="Smaller text">Smaller text</button>
-        <button type="button" class="icon-btn" id="fs-up" aria-label="Larger text">Larger text</button>
-      </div>
-      <details class="more-group" open>
-        <summary>Clinical reference</summary>
-        <div class="sheet-grid">
-          <button type="button" data-tab="protocol">Protocols</button>
-          <button type="button" data-tab="weeks">Scan weeks</button>
-          <button type="button" data-tab="refs">References</button>
-        </div>
-      </details>
-      <details class="more-group">
-        <summary>Learning</summary>
-        <div class="sheet-grid">
-          <button type="button" data-tab="quiz">Quiz</button>
-          <button type="button" data-tab="cases">Cases</button>
-        </div>
-      </details>
-      <details class="more-group">
-        <summary>This device</summary>
-        <div class="sheet-grid">
-          <button type="button" data-tab="log">Saved reports and backup</button>
-          <button type="button" data-tab="about">About and settings</button>
-        </div>
-      </details>
-    </div>
+    <div class="jump-box"><!-- generated from MODULES by renderSheets() --></div>
   </div>
   <div id="crit-bar" class="crit-bar" role="status" aria-live="polite"></div>
 
@@ -2029,6 +2003,17 @@
         <li>This tool is not FDA-cleared or CE-marked as a medical device. It is decision support for qualified professionals.</li>
       </ul>
     </div>
+    <div class="card ref-block" id="help-card">
+      <h2>How to use this app</h2>
+      <p class="note" style="margin-top:0;">Each task says where it lives and what to do, in the order a scan actually happens. This list is generated from one source, so it cannot describe a screen that no longer exists.</p>
+      <div id="help-index"></div>
+    </div>
+    <div class="card ref-block" id="modules-card">
+      <h2>Modules in this app</h2>
+      <p class="note" style="margin-top:0;">Every panel, where it lives in the dock, and what it is for. This table is generated from the same list the menus use, so it cannot list something that does not exist or miss something that does.</p>
+      <div id="module-map"></div>
+      <p class="note">The organisation rule: <strong>Measure</strong> holds calculators that fill the report, <strong>Exam</strong> holds the patient and completeness record, <strong>Report</strong> holds the one written output, and <strong>More</strong> holds reference, learning and this device. Nothing writes a second report.</p>
+    </div>
     <div class="card ref-block" id="glossary-card">
       <h2>Acronyms, abbreviations and symbols</h2>
       <p class="note" style="margin-top:0;">Every abbreviation this app prints, with what it stands for and what it means for the measurement you are entering. Type to filter, or search from the main search box — each entry is also a search hit. Where an abbreviation has two meanings (cm is centimetre and cisterna magna; ET is endometrial thickness and embryo transfer; CL is corpus luteum and crown–rump length in the older literature), the entry says so.</p>
@@ -2069,6 +2054,7 @@
         <li><strong>3.4.0</strong> (11 Oct 2026) — Worksheet drafts (continue, duplicate, delete, finalize), report revisions that keep the earlier final copy, optional age/sex/referrer/exam date, a local growth-scan checklist, and a region label that changes spelling only. Formulas unchanged.</li>
         <li><strong>3.3.0</strong> (10 Oct 2026) — NICHD 2017 four-parameter biometric age (Skupski Table 2, millimetres) beside Hadlock 1984. The two are not averaged. Neither replaces an established CRL, ART, or typed obstetric age. Formulas already in the dating engine are unchanged.</li>
         <li><strong>3.2.0</strong> (9 Oct 2026) — Interval comparison now includes CPR, MCA-PSV MoM, breast size, liver, spleen, vessels, atrium, and IPP when those values were saved, and prints the change since the last visit (including UA-PI). Doppler and twin wrap-up name the DV a-wave, uterine-artery PI, and that one biometry set is not discordance or TTTS. Formula audit shows cephalic index, FL/AC, and each parameter’s gestational age. Formulas unchanged.</li>
+        <li><strong>3.33.0</strong> (7 Dec 2026) — Organisation release. One list of modules now drives the dock, the Measure and More sheets, the dock highlighting, the Home groups and a new Modules table on About, so a panel cannot exist without a home or appear in a menu with nothing behind it. The Measure sheet is grouped Obstetrics / Gynaecology / General instead of one flat grid; the More sheet is grouped Clinical reference / Learning / This device, with Clinical reference open. Dark room and A+, A− moved out of the menu into the header, where display belongs to the whole app. A new “How to use this app” index on About answers the practical tasks (start an exam, enter biometry, date a pregnancy, track follicles, read the ovarian criteria, write and save the report, back up, understand an abbreviation, change the theme, work by keyboard) and states where each one lives. The menus are now generated from that list; a delegated click handler replaces fourteen per-button bindings that were silently binding to nothing after generation. Tests assert that the module list and the seventeen panels match exactly in both directions, that every module has a dock and a purpose, that every sheet entry is unique and reachable, that clicking a generated entry really opens its panel, and that the header display controls work. Formulas and thresholds elsewhere unchanged.</li>
         <li><strong>3.32.0</strong> (7 Dec 2026) — Every abbreviation the app prints now has a plain-English entry: a searchable, grouped glossary on About (159 entries) that names what the short form stands for, what it means for the number you enter, and where two systems collide (cm is centimetre and cisterna magna; ET is endometrial thickness and embryo transfer; CL is corpus luteum and, in older papers, crown–rump length). Each entry explains the mnemonic or named rule it comes from — Naegele, Robinson, Hellman, Manning, Quintero, Jacobs, Lambert, Andrade — and the society or journal behind an acronym (ACOG, ISUOG, SRU, RMI, TAPS). The glossary is a search hit, so typing “EFW” jumps straight to it with the filter applied, and the abbreviation is spelled out at the point of use on Dating, Biometry, Doppler and the BPP card. Folliculometry now converts a recorded trigger into real dates: an hCG trigger names the 34–37 hour oocyte-retrieval window and the 24–42 hour IUI window as calendar dates, and the progesterone advice states the NICE bands (>30 nmol/L consistent with ovulation, 16–28 equivocal, <30 review or repeat) rather than a bare threshold. Formulas and thresholds elsewhere unchanged.</li>
         <li><strong>3.31.0</strong> (7 Dec 2026) — Whole-app audit release. Text from saved data, quiz, cases and reports is now escaped, so a stray angle bracket can no longer break a card or inject markup. The ovarian PCOM call no longer fires on a postmenopausal ovary, and an ovary under 20 years is shown without adult thresholds; the life-stage and age fields are new on the gynae card, following the International PCOS Guideline 2023. Reports are kept to the newest 200 (previously 80, silently), and a save that the device refuses no longer reports success. Folder storage is capped at 120 records with the open folder kept; the cap applies whichever module writes the store. Quiz progress survives a tab switch and offers Resume or Discard. Small preference writes (theme, bookmarks, protocol ticks, case progress, saved templates) announce a storage failure instead of failing silently. Growth-chart lines, grid, markers and legend follow the theme palette, including the dark theme. Every panel is a labelled landmark, the skip link moves real focus, and the references page uses h2 headings in order. Formulas and thresholds elsewhere unchanged.</li>
         <li><strong>3.30.0</strong> (7 Dec 2026) — Data-integrity and usability release. A folliculometry save can no longer fail silently: a full or blocked device now says so instead of showing “Scan saved”. One scan per folder per day is enforced (with an offer to replace), and future-dated scans are refused. A whole set of follicles can be pasted into any diameter box (“R 18x17, L 9x8”, decimals, or one pair per line); Enter and the arrow keys move through the table and add rows; new follicle rows are inserted at the top and take focus. A “fill typical dimensions” preset seeds a normal ovary for editing. The endometrium now has one shared phase-aware engine used by both Folliculometry and the gynae module, so 6.5 mm no longer means two different things in two tabs. The growth charts draw from theme variables, so dark mode no longer shows a white slab, and the new chips and tags have dark rules. The stale APK link is withdrawn in favour of Add to Home screen. Formulas and thresholds elsewhere unchanged.</li>
@@ -2112,7 +2098,7 @@
   <footer class="footer">
     <p class="disclaimer">MEDICAL DISCLAIMER: Sonogen is decision support for qualified healthcare professionals. It does not replace clinical judgement, institutional protocol, or direct patient evaluation. It is not FDA-cleared or CE-marked as a medical device. Reference ranges come from published literature and may not fit every population. Verify critical measurements before acting. Use at professional risk.</p>
     <p>Sources for every formula and threshold live in the References section. No accounts, no tracking, no cloud — data stay on this device (HIPAA/GDPR-minded: clearing site data deletes them).</p>
-    <p class="note">Sonogen 3.32.0 · Clinical sonography companion. This release adds a full acronym and abbreviation glossary (159 entries, searchable, with the mnemonic or society behind each), inline expansions where a short form is first entered, and real calendar dates for a recorded trigger. Every obstetric formula, threshold and reference range is unchanged.</p>
+    <p class="note">Sonogen 3.33.0 · Clinical sonography companion. This release makes the app's structure explicit: one module list drives every menu and the new Modules table, the dock sheets are grouped by clinical area, display controls live in the header, and a task index on About says where each job is done. Every obstetric formula, threshold and reference range is unchanged.</p>
     <button type="button" class="btn-ghost" id="ref-csv" style="width:auto;margin-top:8px;">Download thresholds CSV</button>
     <p class="note" id="ref-csv-msg">The CSV is the same published bands this app already uses — not a new table.</p>
     <p><button type="button" class="btn-ghost" id="err-open" style="width:auto;">Report an error</button></p>
@@ -10548,8 +10534,14 @@
         if (window.__showTab) window.__showTab(which);
       });
     });
-    document.querySelectorAll("#measure-sheet [data-tab], #more-sheet [data-tab]").forEach(function (b) {
-      b.addEventListener("click", function () {
+    /* Delegated, because the sheets are generated from MODULES at boot: a
+       handler bound to the buttons themselves would bind to nothing. */
+    ["measure-sheet", "more-sheet"].forEach(function (id) {
+      var host = document.getElementById(id);
+      if (!host) return;
+      host.addEventListener("click", function (ev) {
+        var b = ev.target && ev.target.closest ? ev.target.closest("[data-tab]") : null;
+        if (!b) return;
         closeSheets();
         if (window.__showTab) window.__showTab(b.getAttribute("data-tab"));
       });
@@ -12901,12 +12893,8 @@
 
   function renderHome() {
     renderHomeStats();
-    var groups = ["Obstetrics", "Gynaecology", "General"];
-    var blurbs = {
-      Obstetrics: "Dating, growth, anatomy, Doppler",
-      Gynaecology: "Pelvis, follicles, adnexa",
-      General: "Thyroid, breast, abdomen, vessels"
-    };
+    var groups = Object.keys(HOME_GROUPS);
+    var blurbs = HOME_GROUPS;
     var focus = window.__homeOpen || "";
     var html = "";
     var device = "";
@@ -14747,6 +14735,130 @@
   window.__glossary = GLOSSARY;
   window.__renderGlossary = renderGlossary;
 
+  /* =========================================================================
+     MODULE MAP — the one place that says what exists, where it lives, and
+     what it is for. The Measure and More sheets, the dock highlighting, the
+     Modules map and the coverage test all read this, so a panel can never
+     again exist without a home, or appear in a menu with no panel behind it.
+     group: dock section. home: the Home group it belongs to (or "").
+     ========================================================================= */
+  var MODULES = [
+    { id: "home",     name: "Home",                  dock: "home",  home: "",            blurb: "Start here: pick the examination you are doing." },
+    { id: "exam",     name: "Examination",           dock: "exam",  home: "",            blurb: "Folder, approach, obstetric context, completeness, and the report handoff." },
+    { id: "report",   name: "Report",                dock: "report", home: "",           blurb: "The one written report, its preview, and print." },
+
+    { id: "dating",   name: "Dating & EDD",          dock: "measure", home: "Obstetrics",  blurb: "LMP, CRL, MSD, ART, locking, and the ACOG redating windows." },
+    { id: "biometry", name: "Biometry & EFW",        dock: "measure", home: "Obstetrics",  blurb: "Hadlock equations, centiles, growth chart, body ratios." },
+    { id: "doppler",  name: "Fetal Doppler",         dock: "measure", home: "Obstetrics",  blurb: "UA-PI, AEDF/REDF, MCA, CPR, ductus venosus, uterine artery." },
+    { id: "anomaly",  name: "Anomaly markers",       dock: "measure", home: "Obstetrics",  blurb: "Fluid, placenta, ventricles, NT, soft markers, anatomy checklist." },
+    { id: "impress",  name: "Impression & BPP",      dock: "measure", home: "Obstetrics",  blurb: "SRU criteria, EPL/IUFD wording, Manning BPP, next steps." },
+    { id: "follicle", name: "Folliculometry",        dock: "measure", home: "Gynaecology", blurb: "Serial follicle tracking, ovulation signs, LUFS, ovarian morphology." },
+    { id: "organ",    name: "Organ measurements",    dock: "measure", home: "General",     blurb: "Pelvis, thyroid, breast, renal, scrotal, carotid, abdomen." },
+
+    { id: "protocol", name: "Protocols & pitfalls",  dock: "more",  group: "Clinical reference", home: "", blurb: "How-to cards, red-flag atlas, common errors." },
+    { id: "weeks",    name: "Scan weeks",            dock: "more",  group: "Clinical reference", home: "", blurb: "What to see and measure at each gestational age." },
+    { id: "refs",     name: "References",            dock: "more",  group: "Clinical reference", home: "", blurb: "Every formula and threshold mapped to a publication." },
+    { id: "quiz",     name: "Quiz",                  dock: "more",  group: "Learning",           home: "", blurb: "Topic-based questions with explanations and progress." },
+    { id: "cases",    name: "Cases",                 dock: "more",  group: "Learning",           home: "", blurb: "Scenario cases with findings, outcome and teaching point." },
+    { id: "log",      name: "Saved reports & backup", dock: "more", group: "This device",        home: "", blurb: "The report archive, drafts, exports and restores." },
+    { id: "about",    name: "About & settings",      dock: "more",  group: "This device",        home: "", blurb: "Privacy, glossary, accessibility, changelog, self-test." }
+  ];
+  var MODULE_BY_ID = {};
+  MODULES.forEach(function (m) { MODULE_BY_ID[m.id] = m; });
+  /* The Measure and More sheets are generated from this list, in this order,
+     so a module added above appears in the menu without a second edit. */
+  var SHEET_GROUPS = [
+    { sheet: "measure", title: "Measure", note: "Calculators. They fill the one report. They are not separate reports.", groups: ["Obstetrics", "Gynaecology", "General"] },
+    { sheet: "more", title: "More", note: "Reference, learning and this device. Writing and printing stay on Report. Dark room and text size are in the header.", groups: ["Clinical reference", "Learning", "This device"] }
+  ];
+  /* Home group names, with the one-line promise each group makes. */
+  var HOME_GROUPS = {
+    Obstetrics: "Dating, growth, anatomy, Doppler",
+    Gynaecology: "Pelvis, follicles, adnexa",
+    General: "Thyroid, breast, abdomen, vessels"
+  };
+  try { window.__renderSheets = function () { return renderSheets; }; } catch (eRS) {}
+  function modulesForDock(dock, home) {
+    return MODULES.filter(function (m) { return m.dock === dock && (home === undefined ? true : m.home === home); });
+  }
+  function renderSheets() {
+    SHEET_GROUPS.forEach(function (sg) {
+      var host = document.getElementById(sg.sheet + "-sheet");
+      if (!host) return;
+      var box = host.querySelector(".jump-box");
+      if (!box) return;
+      var html = '<p class="card-title" id="' + sg.sheet + '-sheet-title">' + fEsc(sg.title) + "</p><p class=\"note\">" + fEsc(sg.note) + "</p>";
+      var order = ["Obstetrics", "Gynaecology", "General"];
+      sg.groups.forEach(function (g) {
+        var list = MODULES.filter(function (m) {
+          if (m.dock !== sg.sheet) return false;
+          if (sg.sheet === "measure") return m.home === g;
+          return (m.group || "") === g;
+        });
+        if (!list.length) return;
+        var inner = list.map(function (m) {
+          return '<button type="button" data-tab="' + m.id + '">' + fEsc(m.name) + "</button>";
+        }).join("");
+        html += sg.sheet === "measure"
+          ? '<div class="sheet-gear"><p class="sheet-head">' + fEsc(g) + '</p><div class="sheet-grid">' + inner + "</div></div>"
+          : '<details class="more-group"' + (g === "Clinical reference" ? " open" : "") + "><summary>" + fEsc(g) + '</summary><div class="sheet-grid">' + inner + "</div></details>";
+      });
+      box.innerHTML = html;
+    });
+  }
+  /* Test seams: the organisation contracts are asserted by tools/audit-tests.js. */
+  try { window.__modules = MODULES; window.__sheetGroups = SHEET_GROUPS; window.__homeGroups = HOME_GROUPS; } catch (eMod) {}
+
+  /* The Modules map on About: every panel, its dock, its group, and a jump.
+     Rendered from MODULES, so it is a table of truth rather than a second list
+     that can drift. */
+  function renderModuleMap() {
+    var host = document.getElementById("module-map");
+    if (!host) return;
+    var dockLabel = { home: "Home", measure: "Measure", exam: "Exam", report: "Report", more: "More" };
+    var rows = MODULES.map(function (m) {
+      return '<tr><td><button type="button" class="linkish" data-tab="' + m.id + '">' + fEsc(m.name) + "</button></td><td>" + fEsc(dockLabel[m.dock] || m.dock) + "</td><td>" + fEsc(m.home || "—") + "</td><td>" + fEsc(m.blurb) + "</td></tr>";
+    }).join("");
+    host.innerHTML = '<table class="ref rules-table"><caption class="sr-only">Every panel in this app, where it lives, and what it does</caption><thead><tr><th>Panel</th><th>Dock</th><th>Home group</th><th>What it does</th></tr></thead><tbody>' + rows + "</tbody></table>" +
+      '<p class="note">' + MODULES.length + " panels. Type <strong>/</strong> anywhere to search across all of them, or open <button type=\"button\" class=\"linkish\" id=\"module-map-search\">the full search</button>.</p>";
+    var s = document.getElementById("module-map-search");
+    if (s) s.addEventListener("click", function () { var o = document.getElementById("jump-open"); if (o) o.click(); });
+    host.querySelectorAll("[data-tab]").forEach(function (b) {
+      b.addEventListener("click", function () { if (window.__showTab) window.__showTab(b.getAttribute("data-tab")); });
+    });
+  }
+  var MODULES_TOTAL = MODULES.length;
+
+  /* =========================================================================
+     HELP INDEX — the app documents itself. Sections are
+     { title, where, body } objects rendered from one list, so the keyboard
+     help, the "how do I…" answers and the About page cannot disagree with
+     each other or with the module map above.
+     ========================================================================= */
+  var HELP_TASKS = [
+    { title: "Start an examination", where: "Home", body: "Home → pick a group (Obstetrics, Gynaecology, General) → pick the examination. A workflow bar then walks you through the panels that scan needs, in order. “New examination” clears the working copy first and offers a draft." },
+    { title: "Move between panels", where: "Dock", body: "The bottom dock has five entries. Measure and More open sheets grouped by clinical area; Exam and Report go straight to the patient record and the written report. Alt + ←/→ steps through the primary dock; a swipe works on a phone." },
+    { title: "Find a calculator fast", where: "Search", body: "Press / or Ctrl/Cmd+K anywhere outside a text field. Type a module name, an abbreviation (EFW, CPR, PCOM), or a measurement (AC 32 cm) — a measurement hit fills that field after it jumps." },
+    { title: "Enter biometry", where: "Measure → Biometry & EFW", body: "Set the unit toggle (cm or mm) once; BPD, OFD, HC, AC and FL then follow it. HC auto-fills from BPD and OFD until you type in it. EFW needs AC and FL at minimum; the four-parameter Hadlock IV is used when all four are entered." },
+    { title: "Date a pregnancy", where: "Measure → Dating & EDD", body: "Enter the LMP and the cycle length if it is not 28 days, or an ART transfer, or a CRL/MSD. A first-trimester CRL or an ART date locks the EDD. Later biometry is compared, not substituted, and the ACOG 700 windows decide any redating." },
+    { title: "Track follicles", where: "Measure → Folliculometry", body: "Create a folder, set day 1 and the cycle type, then save each scan. Two orthogonal diameters are the mean; a third is optional for follicles ≥15 mm. The series chart shades the expected ovulatory window, and the interpretation counts ovulation signs rather than size alone." },
+    { title: "Read the ovarian criteria", where: "Measure → Folliculometry / Organ", body: "PCOM needs a transvaginal approach and an adult patient: FNPO ≥20 or volume ≥10 mL in either ovary (International PCOS Guideline 2023). The app withholds the thresholds under 20 years, after menopause, and where the counted ovary holds the dominant follicle." },
+    { title: "Write the report", where: "Report", body: "One report, assembled from what you entered. “Preview” shows the printed sheet, “Print” sends it, and the footer carries the decision-support line. Nothing is uploaded; a saved copy stays on this device." },
+    { title: "Save, reopen and back up", where: "Exam + Reports", body: "Saving needs the consent tick. Reports are kept to the newest 200 with the trim announced. Export backup writes a JSON file (optionally AES-GCM encrypted, with no password recovery); restoring replaces this device's store after a confirmation." },
+    { title: "Understand an abbreviation", where: "About → Acronyms", body: "The glossary lists every short form with its expansion, what it means for the number, and where two systems collide (cm, ET, CL, LMS). It is filtered by default when you arrive from a search hit." },
+    { title: "Change the theme or text size", where: "Header", body: "The header carries dark room and A−/A+. Both persist on this device and repaint the charts. Larger text also reaches the printed preview." },
+    { title: "Use the keyboard only", where: "Anywhere", body: "Tab reaches every control, the skip link jumps to the panel, Esc closes the top layer, Ctrl/Cmd+Enter prints, Ctrl/Cmd+Shift+Z undoes the last delete, and the arrow keys move through search hits." },
+    { title: "Check the app is honest", where: "References + About", body: "References maps every formula to a source. About carries a formula self-test, the thresholds CSV, the module map and the glossary. The app is not a cleared medical device; every impression says so." }
+  ];
+  try { window.__helpTasks = HELP_TASKS; } catch (eHelp) {}
+  function renderHelpIndex() {
+    var host = document.getElementById("help-index");
+    if (!host) return;
+    host.innerHTML = HELP_TASKS.map(function (t) {
+      return '<details class="help-item"><summary><strong>' + fEsc(t.title) + '</strong> <span class="help-where">' + fEsc(t.where) + "</span></summary><p class=\"note\" style=\"margin-top:6px\">" + fEsc(t.body) + "</p></details>";
+    }).join("");
+  }
+
   JUMP_INDEX.unshift(
     { name: "Start an examination", hint: "Home — pick the scan you are doing", tab: "home", keys: "home exam workflow growth" },
     { name: "Acronyms & abbreviations", hint: "What every short form in this app stands for", tab: "about", organ: "glossary", keys: "glossary acronym abbreviation meaning definition symbol unit mnemonic" },
@@ -14763,7 +14875,9 @@
       if (splash) { splash.classList.add("hide"); setTimeout(function () { if (splash.parentNode) splash.parentNode.removeChild(splash); }, 240); }
     } catch (eBoot) {}
     var views = { biometry: document.getElementById("view-biometry"), dating: document.getElementById("view-dating"), doppler: document.getElementById("view-doppler"), home: document.getElementById("view-home"), exam: document.getElementById("view-exam"), report: document.getElementById("view-report"), organ: document.getElementById("view-organ"), log: document.getElementById("view-log"), anomaly: document.getElementById("view-anomaly"), quiz: document.getElementById("view-quiz"), follicle: document.getElementById("view-follicle"), refs: document.getElementById("view-refs"), about: document.getElementById("view-about"), impress: document.getElementById("view-impress"), weeks: document.getElementById("view-weeks"), protocol: document.getElementById("view-protocol"), cases: document.getElementById("view-cases") };
-    var DOCK_FOR = { home: "home", exam: "exam", report: "report", dating: "measure", biometry: "measure", doppler: "measure", anomaly: "measure", follicle: "measure", organ: "measure", impress: "measure", log: "more", quiz: "more", cases: "more", refs: "more", about: "more", protocol: "more", weeks: "more" };
+    /* Derived from MODULES so a new panel cannot be dock-highlighted wrongly. */
+    var DOCK_FOR = {};
+    MODULES.forEach(function (m) { DOCK_FOR[m.id] = m.dock; });
     // Panels that only render on demand. Deferring them keeps tab changes at
     // one frame on a phone instead of re-running every calculator.
     function lazyPanel(name) {
@@ -14841,7 +14955,11 @@
       // Render only the panels that need fresh numbers. Deferred panels are
       // initialised by lazyPanel on first visit only.
       if (name === "report") { try { renderExamWrap(); } catch (eRp) {} }
-      if (name === "about") { try { if (!renderGlossary._done) { renderGlossary(""); renderGlossary._done = 1; } } catch (eGl) {} }
+      if (name === "about") {
+        try { if (!renderGlossary._done) { renderGlossary(""); renderGlossary._done = 1; } } catch (eGl) {}
+        try { renderModuleMap(); } catch (eMm) {}
+        try { if (!renderHelpIndex._done) { renderHelpIndex(); renderHelpIndex._done = 1; } } catch (eHi) {}
+      }
       if (name === "biometry" || name === "dating") {
         try { renderBiometry(); } catch (eBioTab) {}
         try { renderDating(); } catch (eDateTab) {}
@@ -15028,6 +15146,7 @@
       }
       [fn, fc, fa, fs, feo, fee, fet].forEach(function (el) { if (el) el.addEventListener("input", saveFac); });
     } catch (eFac) {}
+    try { renderSheets(); } catch (eSheets) {}
     var glq = document.getElementById("gloss-q");
     if (glq) {
       glq.addEventListener("input", function () { renderGlossary(glq.value); });
@@ -15108,7 +15227,7 @@
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", function () {
     if (window.self !== window.top) return;
-    var reg = function () { navigator.serviceWorker.register("sw.js?v=70").catch(function () {}); };
+    var reg = function () { navigator.serviceWorker.register("sw.js?v=71").catch(function () {}); };
     if ("requestIdleCallback" in window) requestIdleCallback(reg, { timeout: 2500 });
     else setTimeout(reg, 800);
   });
@@ -15120,7 +15239,7 @@ if ("serviceWorker" in navigator) {
      improvement working offline, on the APK, and when sw.js is bypassed. */
   try {
     var fs = document.createElement("script");
-    fs.src = "follicle-folder-fix.js?v=70";
+    fs.src = "follicle-folder-fix.js?v=71";
     fs.async = true;
     fs.onerror = function () {};
     (document.body || document.head).appendChild(fs);
