@@ -914,6 +914,35 @@ function eq(a, b, name) { ok(a === b, name, { got: a, want: b }); }
       }
     }
 
+    /* ---------- no markdown in the prose (3.55.3) --------------------------- */
+    {
+      /* The prose in this file is HTML. Twice now a release note has been
+         written as if it were markdown: 3.54.0 shipped a "\\u00b1" escape and
+         3.55.2 shipped _emphasis_ wrapped in underscores, which reached the
+         screen as literal underscores because HTML has no markdown. The
+         escape class already has a test; this is the other one. */
+      const rawHtml = require("fs").readFileSync(require("path").join(__dirname, "..", "index.html"), "utf8");
+      const staticParts = rawHtml.split(/<script[\s\S]*?<\/script>/)
+        .filter((p, i) => i % 2 === 0);
+      const prose = staticParts.join("\n");
+      const em = prose.match(/(?<![A-Za-z0-9])_([^_\n<>]{2,80})_(?![A-Za-z0-9])/);
+      ok(!em, "no markdown _emphasis_ survives in static markup, where it renders as underscores",
+        em && em[0].slice(0, 60));
+      const bold = prose.match(/(?<!\w)\*\*([^*\n<>]{2,80})\*\*/);
+      ok(!bold, "no markdown **bold** survives in static markup", bold && bold[0].slice(0, 60));
+      /* Prose may quote code in <code>, but a bare backtick pair is markdown. */
+      const tick = prose.match(/`[^`\n]{1,60}`/);
+      ok(!tick, "no markdown `code` survives in static markup", tick && tick[0].slice(0, 60));
+      /* And the changelog itself must use HTML emphasis throughout. */
+      const card = d.getElementById("changelog-card");
+      if (card) {
+        const txt = card.textContent || "";
+        ok(!/(^|\s)_[A-Z][^_]{3,60}_(\s|$)/.test(txt),
+          "the changelog carries no underscore-wrapped sentence",
+          (txt.match(/(^|\s)_[A-Z][^_]{3,60}_(\s|$)/) || [""])[0].slice(0, 50));
+      }
+    }
+
     /* ---------- the changelog reads newest-first ---------------------------- */
     {
       /* It had been appending BACKWARDS since about 3.28.0: each release was
