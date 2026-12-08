@@ -165,6 +165,76 @@ function eq(a, b, name) { ok(a === b, name, { got: a, want: b }); }
   const dupList = Object.keys(dupes).filter((k) => dupes[k] > 1);
   eq(dupList.length, 0, "no duplicate ids in the live DOM", dupList);
 
+  /* ---------- organisation: one list drives every menu ---------- */
+  const mods = w.__modules || [];
+  ok(mods.length >= 17, "the module list covers every panel", mods.length);
+  const viewIds = Array.from(d.querySelectorAll(".panel-view")).map((v) => v.id.replace(/^view-/, ""));
+  eq(viewIds.length, 17, "seventeen panels exist");
+  const listed = mods.map((m) => m.id);
+  eq(viewIds.filter((v) => listed.indexOf(v) === -1).length, 0, "every panel is in the module list", viewIds.filter((v) => listed.indexOf(v) === -1));
+  eq(listed.filter((id) => viewIds.indexOf(id) === -1).length, 0, "the module list names no panel that does not exist", listed.filter((id) => viewIds.indexOf(id) === -1));
+  const dupIds = listed.filter((id, i) => listed.indexOf(id) !== i);
+  eq(dupIds.length, 0, "no module is listed twice", dupIds);
+  const noBlurb = mods.filter((m) => !m.blurb || m.blurb.length < 15);
+  eq(noBlurb.length, 0, "every module says what it does", noBlurb.map((m) => m.id));
+  const noDock = mods.filter((m) => ["home", "measure", "exam", "report", "more"].indexOf(m.dock) === -1);
+  eq(noDock.length, 0, "every module has a valid dock", noDock.map((m) => m.id));
+
+  /* the generated sheets: each panel reachable, each listed once */
+  const sheetBtns = Array.from(d.querySelectorAll("#measure-sheet [data-tab], #more-sheet [data-tab]"));
+  ok(sheetBtns.length === 14, "the dock sheets are generated and hold exactly the 14 non-dock panels", sheetBtns.length);
+  const sheetTargets = sheetBtns.map((b) => b.getAttribute("data-tab"));
+  eq(sheetTargets.filter((t, i) => sheetTargets.indexOf(t) !== i).length, 0, "no panel appears twice in the sheets", sheetTargets);
+  const inSheets = mods.filter((m) => m.dock === "measure" || m.dock === "more").map((m) => m.id);
+  eq(inSheets.filter((id) => sheetTargets.indexOf(id) === -1).length, 0, "every measure/more module is in its sheet", inSheets.filter((id) => sheetTargets.indexOf(id) === -1));
+  const allSheetBtns = Array.from(d.querySelectorAll("#measure-sheet button, #more-sheet button")).filter((b) => !b.hasAttribute("aria-label"));
+  ok(allSheetBtns.every((b) => (b.textContent || "").trim().length > 3), "every sheet button is named");
+  eq(d.querySelectorAll("#more-sheet details.more-group").length >= 3, true, "the More sheet is grouped, not a flat list");
+
+  /* the dock sheets actually navigate (they are generated, so the click path is a contract) */
+  d.querySelector('[data-dock="measure"]').click();
+  await sleep(80);
+  ok(!d.getElementById("measure-sheet").hidden, "the Measure dock opens its sheet");
+  const dopplerBtn = d.querySelector('#measure-sheet [data-tab="doppler"]');
+  ok(!!dopplerBtn, "a generated sheet button exists to click");
+  if (dopplerBtn) {
+    dopplerBtn.click();
+    await sleep(220);
+    eq(w.__currentTab, "doppler", "a generated sheet button opens its panel");
+    ok(d.getElementById("measure-sheet").hidden, "the sheet closes behind it");
+  }
+  d.querySelector('[data-dock="more"]').click();
+  await sleep(80);
+  const quizBtn = d.querySelector('#more-sheet [data-tab="quiz"]');
+  if (quizBtn) {
+    quizBtn.click();
+    await sleep(220);
+    eq(w.__currentTab, "quiz", "the More sheet navigates too");
+  }
+  /* header display controls */
+  const hdrThemeBtn = d.getElementById("theme-toggle");
+  const before = d.documentElement.getAttribute("data-theme");
+  hdrThemeBtn.click();
+  await sleep(120);
+  ok(d.documentElement.getAttribute("data-theme") !== before, "the theme control works from the header");
+  d.getElementById("theme-toggle").click();
+  await sleep(120);
+  d.getElementById("fs-up").click();
+  ok(["md", "lg", "xl"].indexOf(d.documentElement.getAttribute("data-fs")) !== -1, "the text-size control works from the header");
+
+  /* the module map is the same list, rendered */
+  w.__showTab("about");
+  await sleep(250);
+  const mapRows = d.querySelectorAll("#module-map tbody tr").length;
+  eq(mapRows, mods.length, "the Modules map lists every module exactly once", mapRows);
+  ok(d.getElementById("module-map").textContent.length > 800, "the map carries names, docks, groups and purposes");
+  const helpItems = d.querySelectorAll("#help-index details.help-item").length;
+  ok(helpItems >= 10, "the how-to index is rendered", helpItems);
+  const helpWhere = Array.from(d.querySelectorAll("#help-index .help-where")).map((e) => e.textContent.trim());
+  eq(helpWhere.filter((x) => !x).length, 0, "every how-to entry says where it lives");
+  const taskTitles = (w.__helpTasks || []).map((t) => t.title);
+  eq(taskTitles.filter((t, i) => taskTitles.indexOf(t) !== i).length, 0, "how-to titles are unique");
+
   /* ---------- glossary: every printed acronym is expanded ---------- */
   const gloss = w.__glossary || [];
   ok(Array.isArray(gloss) && gloss.length >= 100, "the glossary covers the app's abbreviations", gloss.length);
