@@ -399,7 +399,7 @@ function eq(a, b, name) { ok(a === b, name, { got: a, want: b }); }
   const mods = w.__modules || [];
   ok(mods.length >= 17, "the module list covers every panel", mods.length);
   const viewIds = Array.from(d.querySelectorAll(".panel-view")).map((v) => v.id.replace(/^view-/, ""));
-  eq(viewIds.length, 17, "seventeen panels exist");
+  eq(viewIds.length, 18, "eighteen panels exist");
   const listed = mods.map((m) => m.id);
   eq(viewIds.filter((v) => listed.indexOf(v) === -1).length, 0, "every panel is in the module list", viewIds.filter((v) => listed.indexOf(v) === -1));
   eq(listed.filter((id) => viewIds.indexOf(id) === -1).length, 0, "the module list names no panel that does not exist", listed.filter((id) => viewIds.indexOf(id) === -1));
@@ -412,7 +412,7 @@ function eq(a, b, name) { ok(a === b, name, { got: a, want: b }); }
 
   /* the generated sheets: each panel reachable, each listed once */
   const sheetBtns = Array.from(d.querySelectorAll("#measure-sheet [data-tab], #more-sheet [data-tab]"));
-  ok(sheetBtns.length === 14, "the dock sheets are generated and hold exactly the 14 non-dock panels", sheetBtns.length);
+  ok(sheetBtns.length === 15, "the dock sheets are generated and hold exactly the 15 non-dock panels", sheetBtns.length);
   const sheetTargets = sheetBtns.map((b) => b.getAttribute("data-tab"));
   eq(sheetTargets.filter((t, i) => sheetTargets.indexOf(t) !== i).length, 0, "no panel appears twice in the sheets", sheetTargets);
   const inSheets = mods.filter((m) => m.dock === "measure" || m.dock === "more").map((m) => m.id);
@@ -811,6 +811,145 @@ function eq(a, b, name) { ok(a === b, name, { got: a, want: b }); }
       const staticParts = parts.filter((p) => !p.startsWith("<script"));
       const hit = staticParts.some((p) => /\\u[0-9a-fA-F]{4}/.test(p));
       ok(!hit, "no JavaScript unicode escape leaks into static markup, where it renders literally");
+    }
+
+    /* ---------- liver in three planes, HC precision, EFW band, mean case (3.55.0) ---------- */
+    {
+      w.__showTab("organ");
+      await sleep(200);
+      const liverBtn = [...d.querySelectorAll("#organ-picker button")].find((b) => b.getAttribute("data-section") === "liver");
+      ok(!!liverBtn, "the liver section is available");
+      if (liverBtn) {
+        liverBtn.click();
+        await sleep(250);
+        ok(!!d.getElementById("lv-max"), "the liver panel offers a maximum dimension");
+        ok(!!d.getElementById("lv-depth"), "the liver panel offers a ventrodorsal depth");
+        const setv = (id, v) => {
+          const el = d.getElementById(id);
+          if (!el) return false;
+          el.value = String(v);
+          el.dispatchEvent(new w.Event("input", { bubbles: true }));
+          return true;
+        };
+        setv("lv-age", 40);
+        setv("lv-liver", 14.0); setv("lv-max", 17.0); setv("lv-depth", 12.0);
+        await sleep(220);
+        let lr = d.getElementById("organ-result").textContent;
+        ok(/All three planes within reference/.test(lr), "three normal planes report as concordant");
+        ok(!/Above reference|hepatomegaly by craniocaudal/i.test(lr),
+          "three normal planes raise no above-reference badge");
+
+        setv("lv-max", 19.0);
+        await sleep(220);
+        lr = d.getElementById("organ-result").textContent;
+        ok(/Only the maximum dimension is above its reference/.test(lr),
+          "a single enlarged plane is named rather than calling the whole liver enlarged");
+        ok(/18 cm/.test(lr), "the adult maximum-dimension limit is stated as 18 cm");
+
+        setv("lv-max", 19.0); setv("lv-depth", 14.5);
+        await sleep(220);
+        lr = d.getElementById("organ-result").textContent;
+        ok(/Above reference in 2 planes \(maximum dimension, ventrodorsal depth\)/.test(lr),
+          "two enlarged planes are reported as concordant, naming both");
+        ok(/13 cm/.test(lr), "the adult ventrodorsal limit is stated as 13 cm");
+
+        /* A child must not be graded against the adult planes. */
+        setv("lv-age", 4); setv("lv-liver", 12.0); setv("lv-max", 17.0);
+        await sleep(220);
+        lr = d.getElementById("organ-result").textContent;
+        ok(/Reported, not graded/.test(lr), "the adult 18 cm limit is not applied to a child");
+        setv("lv-age", "");
+        setv("lv-liver", ""); setv("lv-max", ""); setv("lv-depth", "");
+      }
+      w.__showTab("home");
+      await sleep(150);
+    }
+
+    /* HC is shown to two decimals: 1.62 x (BPD + OFD) routinely lands on a
+       second decimal, and a one-decimal readout threw that digit away. */
+    {
+      const hcVal = w.calcHC ? w.calcHC(9.2, 11.6) : null;
+      ok(hcVal != null && Math.abs(hcVal - 33.696) < 1e-9, "HC arithmetic is unchanged", hcVal && hcVal.toFixed(3));
+      const rawHtml = require("fs").readFileSync(require("path").join(__dirname, "..", "index.html"), "utf8");
+      ok(/hc\.toFixed\(2\)/.test(rawHtml) || /hc\.toFixed\(2\)/.test(rawHtml), "HC is rendered to two decimals");
+      ok(!/id="b-hc"[^>]*step="0\.1"/.test(rawHtml), "the HC input accepts a second decimal");
+    }
+
+    /* The EFW error band must be printed beside the weight, and must widen as
+       the weight leaves the middle of the range. */
+    {
+      const b = w.efwErrorBand;
+      ok(typeof b === "function", "the EFW error band is reachable");
+      if (typeof b === "function") {
+        const small = b(800), mid = b(3000), big = b(4300);
+        ok(mid.low < 3000 && mid.high > 3000, "the band brackets the estimate", mid.low + "-" + mid.high);
+        ok(small.pct > mid.pct, "the band is wider under 1 kg than at term", small.pct + "% vs " + mid.pct + "%");
+        ok(big.pct > mid.pct, "the band widens again above 4 kg", big.pct + "% vs " + mid.pct + "%");
+        ok(mid.text === "12%", "the band is expressed as a percentage of the estimate", mid.text);
+        ok(b(null) === null, "no weight, no band");
+      }
+    }
+
+    /* ACOG 700 does not recommend MSD for dating. The MSD must still be read
+       (the SRU sac criteria need it) but must not assign an EDD. */
+    {
+      const rawHtml = require("fs").readFileSync(require("path").join(__dirname, "..", "index.html"), "utf8");
+      ok(!/preferredDays = msdDays/.test(rawHtml), "the MSD no longer assigns the EDD");
+      ok(/does not recommend mean sac diameter for dating/.test(rawHtml), "the app states why MSD is not used for dating");
+      const refs = d.getElementById("view-refs").textContent;
+      ok(/not recommended for estimating the due date/.test(refs), "the ledger quotes ACOG 700 on MSD");
+    }
+
+    /* The hypothetical mean-case panel: no patient, and a round trip must
+       return the number that was typed. */
+    {
+      w.__showTab("hypo");
+      await sleep(400);
+      ok(!!d.getElementById("view-hypo"), "the hypothetical-case panel exists");
+      const mode = d.getElementById("hy-mode");
+      ok(!!mode, "the panel offers a choice of what is known");
+      const opts = [...(mode ? mode.options : [])].map((o) => o.value);
+      ok(["ga", "edd", "efw", "bpd", "hc", "ac", "fl", "crl"].every((k) => opts.indexOf(k) !== -1),
+        "GA, EDD, weight and each biometry measurement can be the input", opts.join(","));
+      const set = (id, v) => {
+        const el = d.getElementById(id);
+        if (!el) return false;
+        el.value = String(v);
+        el.dispatchEvent(new w.Event(el.tagName === "SELECT" ? "change" : "input", { bubbles: true }));
+        return true;
+      };
+      set("hy-mode", "ga"); set("hy-wk", 20); set("hy-dy", 0);
+      await sleep(250);
+      let t = d.getElementById("hy-card").textContent;
+      ok(/20w0d/.test(t), "GA 20w0d is echoed as the gestational age");
+      ok(/BPD/.test(t) && /4\.\d\d cm/.test(t), "a median BPD is given for 20 weeks", t.slice(0, 80));
+
+      /* Round trip: read the median HC the panel printed, type it back as an
+         HC input, and the GA must come out at 20w0d again. */
+      const m = t.match(/HC([\d.]+) cm/);
+      ok(!!m, "the panel prints a median HC to feed back");
+      if (m) {
+        set("hy-mode", "hc");
+        await sleep(150);
+        set("hy-num", m[1]);
+        await sleep(250);
+        ok(/20w0d/.test(d.getElementById("hy-card").textContent),
+          "a measurement round-trips to the GA it came from", m[1]);
+      }
+      set("hy-mode", "efw");
+      await sleep(150);
+      set("hy-num", 3000);
+      await sleep(250);
+      t = d.getElementById("hy-card").textContent;
+      ok(/3,?000/.test(t), "a mean weight is echoed");
+      ok(/Error band/.test(t), "the mean weight carries the same error band as the real EFW card");
+      ok(/not a dated pregnancy|Hypothetical/.test(t), "the panel says the dates are hypothetical");
+      /* Out of range must refuse, not extrapolate. */
+      set("hy-num", 120);
+      await sleep(250);
+      ok(/Enter a value/.test(d.getElementById("hy-card").textContent), "a weight under the 24-week median is refused rather than extrapolated");
+      w.__showTab("home");
+      await sleep(150);
     }
 
     /* The SRU criteria themselves must be unchanged: 7 mm and 25 mm. */
