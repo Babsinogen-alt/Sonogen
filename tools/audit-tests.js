@@ -28,6 +28,46 @@ function eq(a, b, name) { ok(a === b, name, { got: a, want: b }); }
 (async () => {
   await sleep(600);
 
+  /* ---------- exam catalog integrity (3.41.0) ---------- */
+  {
+    const cat = w.__examCatalog || [];
+    ok(cat.length >= 25, "the exam catalog is exposed to the tools", cat.length);
+    const views = new Set([...d.querySelectorAll(".panel-view")].map((v) => v.id.replace("view-", "")));
+    const ids = new Set(cat.map((e) => e.id));
+    const missingTab = [];
+    const noSteps = [];
+    const badAlias = [];
+    cat.forEach((e) => {
+      if (e.alias) { if (!ids.has(e.alias)) badAlias.push(e.id + "->" + e.alias); return; }
+      if (!e.steps || !e.steps.length) { noSteps.push(e.id); return; }
+      e.steps.forEach((s) => { if (!views.has(s.tab)) missingTab.push(e.id + "->" + s.tab); });
+    });
+    ok(missingTab.length === 0, "every exam step points at a panel that exists", missingTab.slice(0, 3));
+    ok(noSteps.length === 0, "no exam is listed without a workflow", noSteps);
+    ok(badAlias.length === 0, "every exam alias points at a real exam", badAlias);
+
+    /* A step that names an organ section must name one its own panel offers —
+       organ steps against the organ picker, anomaly steps against the anomaly
+       picker. Checking both against one picker would have called the fluid step
+       broken when it is correctly an anomaly-panel step. */
+    w.__showTab("organ");
+    await sleep(150);
+    const organSections = new Set([...d.querySelectorAll("#organ-picker button")].map((b) => b.getAttribute("data-section")));
+    w.__showTab("anomaly");
+    await sleep(150);
+    const anomSections = new Set([...d.querySelectorAll("#anomaly-picker button")].map((b) => b.getAttribute("data-section")));
+    const badOrgan = [];
+    cat.forEach((e) => (e.steps || []).forEach((s) => {
+      if (!s.organ || s.tab === "protocol") return;
+      const pool = s.tab === "anomaly" ? anomSections : organSections;
+      if (!pool.has(s.organ)) badOrgan.push(e.id + "->" + s.tab + "/" + s.organ);
+    }));
+    ok(organSections.size >= 8, "the organ picker exposes its sections", organSections.size);
+    ok(anomSections.has("fluid"), "the anomaly picker offers the fluid section", [...anomSections]);
+    ok(badOrgan.length === 0, "every organ/anomaly step names a section its own panel offers", badOrgan.slice(0, 3));
+    ok(cat.filter((e) => e.group).length === cat.length, "every exam carries a home group");
+  }
+
   /* ---------- cross-bank search (3.38.0) ---------- */
   {
     const idx = w.__bankIndex ? w.__bankIndex() : [];
