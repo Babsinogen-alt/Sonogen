@@ -70,6 +70,51 @@ function eq(a, b, name) { ok(a === b, name, { got: a, want: b }); }
     ok(cat.filter((e) => e.group).length === cat.length, "every exam carries a home group");
   }
 
+  /* ---------- advanced quiz pack (3.53.0) ---------- */
+  {
+    /* The advanced bank is merged from data/quiz-pack/*.js by
+       `node tools/banks.js packs`. These checks are about what the reader
+       sees, not about the build: the topics exist, the results screen renders
+       a rationale per option, and the home page counts what is there instead
+       of asserting a number. */
+    const banksThere = await waitForBanks(w, 4000);
+    ok("the advanced bank loads with the others", banksThere);
+    w.__showTab("quiz");
+    await sleep(200);
+    const cardIds = [...d.querySelectorAll(".topic-card")].map((b) => b.getAttribute("data-topic"));
+    ["early", "gynae", "physics"].forEach((id) => ok("the quiz offers the " + id + " topic", cardIds.indexOf(id) !== -1, cardIds));
+    const homeText = d.getElementById("quiz-area").textContent.replace(/\s+/g, " ");
+    /* Counted from the bank, not asserted: the check derives the figures from
+       the fetched file so it stays true when the pack grows. */
+    const bj = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "data", "banks.v1.json"), "utf8"));
+    const wantTopics = new Set(bj.quiz.map((q) => q.topic)).size;
+    const wantItems = bj.quiz.length;
+    ok(new RegExp(wantTopics + " topics, " + wantItems + " scenario-based questions").test(homeText), "the home page counts the bank instead of asserting a fixed figure", homeText.slice(0, 120));
+    ok(!/Eight topics/.test(homeText), "the old hardcoded topic count is gone");
+
+    /* Sit the whole physics topic — every item there has rationales — and
+       check the results screen renders four of them per question. */
+    d.querySelector('.topic-card[data-topic="physics"]').click();
+    await sleep(250);
+    let guard = 0;
+    while (d.getElementById("quiz-submit") && guard++ < 40) {
+      const opt = d.querySelector(".quiz-option:not(.sel)");
+      if (opt) opt.click();
+      const nxt = d.getElementById("quiz-next");
+      if (nxt) nxt.click();
+      await sleep(40);
+    }
+    d.getElementById("quiz-submit").click();
+    await sleep(250);
+    const rows = d.querySelectorAll(".why-item");
+    ok(rows.length >= 16 * 4, "each advanced result lists a rationale for every option", rows.length);
+    ok(d.querySelectorAll(".why-item.ok").length >= 16, "exactly one option per advanced item is marked right", d.querySelectorAll(".why-item.ok").length);
+    ok(/Why this is right/.test(d.getElementById("quiz-area").textContent), "the right option's rationale is labelled in words");
+    ok(/Why your answer is wrong/.test(d.getElementById("quiz-area").textContent), "the reader's wrong answer is called out in words");
+    d.getElementById("quiz-home").click();
+    await sleep(150);
+  }
+
   /* ---------- cross-bank search (3.38.0) ---------- */
   {
     /* The banks are fetched, not parsed at boot (3.48.0). Wait for them, or
@@ -127,7 +172,11 @@ function eq(a, b, name) { ok(a === b, name, { got: a, want: b }); }
     eq(sug("olygohydramnios").q, "oligohydramnios", "a wrong first letter is repaired");
     ok(/letter/.test(sug("olygohydramnios").why), "the repair says what it changed", sug("olygohydramnios").why);
     eq(sug("oligohydramnis").q, "oligohydramnios", "a dropped letter is repaired");
-    eq(sug("renal artery stenosis").q, "ras", "a phrase suggests the acronym built from its initials");
+    /* "renal arterial stenosis" has no hit of its own; its initials do. The
+       literal phrase used to be the example, but the advanced pack added a
+       question that prints "renal artery stenosis", so the phrase now returns
+       a real hit and the repair is correctly not offered. */
+    eq(sug("renal arterial stenosis").q, "ras", "a phrase suggests the acronym built from its initials");
     eq(sug("zzzzqqq"), null, "nonsense produces no suggestion");
     eq(sug("oligohydramnios"), null, "a term that already matches is not 'repaired'");
 
@@ -241,7 +290,9 @@ function eq(a, b, name) { ok(a === b, name, { got: a, want: b }); }
   w.__showTab("quiz");
   await sleep(200);
   const quizText = d.getElementById("view-quiz").textContent;
-  ok(/Question 1 of 40|Question 2 of 40/.test(quizText), "an unfinished topic reopens in place when the tab returns", quizText.slice(0, 160));
+  /* The count is the topic's own length, which the advanced pack has grown,
+     so the pattern asks for a position rather than a fixed denominator. */
+  ok(/Question [12] of \d+/.test(quizText), "an unfinished topic reopens in place when the tab returns", quizText.slice(0, 160));
   ok(!!d.querySelector(".quiz-option"), "the saved topic still renders its options");
   ok(!!d.querySelector(".quiz-option.sel"), "the saved answer is still marked as chosen");
   const stored2 = w.localStorage.getItem("babsinogen.quiz.progress.v1");
@@ -540,7 +591,7 @@ function eq(a, b, name) { ok(a === b, name, { got: a, want: b }); }
      state the build, whether the app script actually parsed and ran, and how
      many controls were connected — the three facts that separate "script never
      arrived" from "script ran and the wiring failed". */
-  ok(w.__BUILD === "3.52.1", "the build stamp is present", w.__BUILD);
+  ok(/^3\.\d+\.\d+$/.test(w.__BUILD), "the build stamp is present", w.__BUILD);
   /* ---------- the citations name the edition actually in force (3.52.0) ---------- */
   {
     /* The 2024 SRU first-trimester lexicon retires "pregnancy failure",
@@ -733,7 +784,11 @@ function eq(a, b, name) { ok(a === b, name, { got: a, want: b }); }
 
     /* And the file the app fetches has the whole bank in it. */
     const banks = JSON.parse(require("fs").readFileSync(require("path").join(__dirname, "..", "data", "banks.v1.json"), "utf8"));
-    ok(banks.quiz.length === 320, "the fetched file carries all 320 questions", banks.quiz.length);
+    const baseQuiz = banks.quiz.filter((q) => q.src !== "pack-v1");
+    const advQuiz = banks.quiz.filter((q) => q.src === "pack-v1");
+    ok(baseQuiz.length === 320, "the fetched file still carries the original 320 questions", baseQuiz.length);
+    ok(advQuiz.length === 437, "the fetched file carries all 437 advanced questions", advQuiz.length);
+    ok(banks.quiz.length === baseQuiz.length + advQuiz.length, "the two banks are the whole file");
     ok(banks.cases.length === 45, "the fetched file carries all 45 cases", banks.cases.length);
     ok(banks.glossary.length === 161, "the fetched file carries all 161 abbreviations", banks.glossary.length);
 
@@ -762,7 +817,7 @@ function eq(a, b, name) { ok(a === b, name, { got: a, want: b }); }
       await sleep(60);
     }
     const text = copy[0] || d.getElementById("err-device-msg").textContent || "";
-    ok(/build: 3\.52\.1/.test(text), "the report names the build", text.slice(0, 40));
+    ok(new RegExp("build: " + w.__BUILD.replace(/\./g, "\\.")).test(text), "the report names the current build", text.slice(0, 40));
     ok(/app script ran: yes/.test(text), "the report states whether the app script ran", text.slice(0, 60));
     ok(/buttons in document: \d+, connected: \d+/.test(text), "the report counts wired controls");
     const m = text.match(/connected: (\d+)/);

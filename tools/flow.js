@@ -49,12 +49,15 @@ setTimeout(async()=>{
   await new Promise(r=>setTimeout(r,200));
   console.log("timeline:", d.getElementById("exam-timeline").textContent.replace(/\s+/g," ").slice(0,120));
   console.log("storage msg:", d.getElementById("storage-health").textContent.replace(/\s+/g," ").slice(0,120));
-  // quiz
+  // quiz — the home page needs the banks, which are fetched, so wait for them
+  for (let i = 0; i < 40 && !d.querySelector(".topic-card"); i++) await new Promise(r=>setTimeout(r,100));
   w.__showTab("quiz");
   const t=[...d.querySelectorAll(".topic-card")][0]; if(t) t.click();
+  await new Promise(r=>setTimeout(r,60));
   const opt=d.querySelector(".quiz-option"); if(opt) opt.click();
+  await new Promise(r=>setTimeout(r,60));
   const sub=d.getElementById("quiz-submit"); if(sub) sub.click();
-  await new Promise(r=>setTimeout(r,100));
+  await new Promise(r=>setTimeout(r,120));
   console.log("quiz:", d.getElementById("quiz-area").textContent.replace(/\s+/g," ").slice(0,120));
   console.log("ERRORS:", errs.slice(0,8));
   process.exit(0);
