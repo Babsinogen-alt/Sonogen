@@ -738,10 +738,11 @@
 </div>
 <div id="jump-overlay" class="jump-overlay" role="dialog" aria-modal="true" aria-labelledby="jump-label" tabindex="-1" hidden>
   <div class="jump-box">
-    <label class="card-title" id="jump-label" for="jump-q">Jump to a module or calculator</label>
-    <input id="jump-q" type="search" placeholder="e.g. AC 32 cm, CRL 62, cervix 22, MCA 1.6 MoM" autocomplete="off">
+    <label class="card-title" id="jump-label" for="jump-q">Search modules, and the teaching banks</label>
+    <input id="jump-q" type="search" placeholder="e.g. AC 32 cm, CRL 62, cervix 22, oligohydramnios" autocomplete="off" aria-describedby="jump-meta">
+    <p class="note" id="jump-status" aria-live="polite"></p>
     <div id="jump-hits"></div>
-    <p class="note" id="jump-meta">Shortcut: press / when not typing in a field. Star a module to bookmark it on this device.</p>
+    <p class="note" id="jump-meta">Shortcut: press / when not typing in a field. Enter opens the first hit. Star a module to bookmark it on this device.</p>
   </div>
 </div>
 <div id="boot-splash" class="boot-splash" aria-hidden="true">
@@ -1971,6 +1972,7 @@
         <li>No accounts, no cookies for tracking, no analytics, no cloud sync. The same statement is on the public page: <a href="privacy.html">Privacy</a>.</li>
         <li>Calculators run in the browser. Folliculometry folders, quiz/case progress, bookmarks, theme, and text size use localStorage. The optional patient log uses IndexedDB and stays off until per-episode consent is ticked.</li>
         <li>Report-an-error text is copied locally; nothing is uploaded from this app.</li>
+        <li>The search remembers the last six <strong>terms you typed</strong> (not results) so a dead end can offer them back. They are cleared by the Clear button in the search sheet, and by clearing site data. Nothing collected is ever used for anything but offering them back to you.</li>
         <li>Clearing site data for this origin deletes saved names, numbers, and examinations on this device. Export a backup first if you need to keep them.</li>
         <li>This tool is not FDA-cleared or CE-marked as a medical device. It is decision support for qualified professionals.</li>
       </ul>
@@ -2027,6 +2029,7 @@
         <li><strong>3.4.0</strong> (11 Oct 2026) — Worksheet drafts (continue, duplicate, delete, finalize), report revisions that keep the earlier final copy, optional age/sex/referrer/exam date, a local growth-scan checklist, and a region label that changes spelling only. Formulas unchanged.</li>
         <li><strong>3.3.0</strong> (10 Oct 2026) — NICHD 2017 four-parameter biometric age (Skupski Table 2, millimetres) beside Hadlock 1984. The two are not averaged. Neither replaces an established CRL, ART, or typed obstetric age. Formulas already in the dating engine are unchanged.</li>
         <li><strong>3.2.0</strong> (9 Oct 2026) — Interval comparison now includes CPR, MCA-PSV MoM, breast size, liver, spleen, vessels, atrium, and IPP when those values were saved, and prints the change since the last visit (including UA-PI). Doppler and twin wrap-up name the DV a-wave, uterine-artery PI, and that one biometry set is not discordance or TTTS. Formula audit shows cephalic index, FL/AC, and each parameter’s gestational age. Formulas unchanged.</li>
+        <li><strong>3.39.0</strong> (7 Dec 2026) — The search becomes forgiving, and its dead ends stop being dead. A live status line now says how many modules matched and which key opens the first; Enter opens the first hit of whichever list is populated, so a term with no module still lands on its teaching entry instead of doing nothing. When a query finds nothing, the app offers a repair rather than an empty sheet, and it only offers one that finds something: the acronym built from a phrase’s initials (“renal artery stenosis” → RAS), the same word with its first letter wrong (the commonest “it must be here” typo), or a word one character away from a term the app actually prints, checked against a vocabulary built from the banks themselves. The repaired term is shown as a hit with the change named — the box is never edited behind the reader’s back — and a term that already matches is never “repaired”. Dead ends now show the last six searches kept on this device, clickable to run again and clearable in the same place; queries are remembered, results are not. The search field is labelled for what it does and carries a live region, so a screen reader hears the count. Tests assert each repair, that a suggestion is never offered when nothing would be found, that the memory holds queries only and is capped, and that clearing it removes the key. Formulas and thresholds elsewhere unchanged.</li>
         <li><strong>3.38.0</strong> (7 Dec 2026) — The search now searches the teaching material, not just the modules. The app already carried five hand-written banks — 320 quiz questions, 45 cases, 14 protocols, 20 red flags and 161 glossary entries — and none of them could be searched: a term met on the report could be typed correctly and still return “no matching module”. One index is now built from those banks alongside the module index, and a query shows up to one hit per bank under “In the teaching banks”, with the matched phrase highlighted in a short excerpt. A hit opens the thing itself: a red flag switches the protocol panel to red flags and selects it, a case opens that case, an acronym pre-filters the glossary to that term, and a quiz hit starts that topic’s questions — and returns to the quiz home afterwards rather than leaving the reader mid-run on their next visit. Title matches rank above body matches; one-character queries and absent terms return nothing rather than guesses. A test asserts every index entry resolves to a real question, case, checklist or glossary term, and every deep link is exercised end to end. Formulas and thresholds elsewhere unchanged.</li>
         <li><strong>3.37.0</strong> (7 Dec 2026) — The mid-luteal progesterone closes the loop the imaging opens. A value and a unit (nmol/L or ng/mL, converted at 1 ng/mL = 3.18 nmol/L) sit beside the cycle fields, and the interpretation is written from the published bands rather than shown raw: above 30 nmol/L is consistent with ovulation; 16–30 is equivocal; between the ASRM 3 ng/mL (≈9.5 nmol/L) threshold and 16 nmol/L the card reports that NICE and ASRM disagree instead of silently picking one; below both it names sampling timing, anovulation and a mistimed sample as the explanations, because timing matters as much as the number. The card states the correct sampling date for this actual cycle — from a recorded ovulation date when there is one, from cycle length minus luteal length otherwise, and it says which — and repeats that a progesterone rise confirms luteinisation, not follicular rupture. The same line appears in the suggested next step, the copied summary and the print-out. Blank input produces no interpretation, not a default. Formulas and thresholds elsewhere unchanged.</li>
         <li><strong>3.36.0</strong> (7 Dec 2026) — Luteal length is now measured, not assumed. A new “Ovulation date (if known)” field on the tracking cycle takes a recorded ovulation — an LH surge, a documented rupture, a timed insemination — and the ovulatory window, the next-step advice, the series header, the copy summary and the print-out are all read from that date instead of from cycle length minus an assumed 14 days. The field note and the print summary state which of the two is in force, how many days have elapsed since ovulation, and that under 10 days is a short luteal phase; the assumed length is clamped to the plausible 10–16 day range rather than propagated. A stored ovulation date before cycle day 1, or in the future, is shown empty instead of silently moving the window. The expected-ovulation priority is now written once — recorded date, then trigger estimate (hCG ≈ 36–40 h, agonist one day earlier), then calendar — so every card, chart and print line agrees. The OHSS note in the trend narrative now points at the drivers card instead of saying a risk assessment is unavailable. Formulas and thresholds elsewhere unchanged.</li>
@@ -2076,7 +2079,7 @@
   <footer class="footer">
     <p class="disclaimer">MEDICAL DISCLAIMER: Sonogen is decision support for qualified healthcare professionals. It does not replace clinical judgement, institutional protocol, or direct patient evaluation. It is not FDA-cleared or CE-marked as a medical device. Reference ranges come from published literature and may not fit every population. Verify critical measurements before acting. Use at professional risk.</p>
     <p>Sources for every formula and threshold live in the References section. No accounts, no tracking, no cloud — data stay on this device (HIPAA/GDPR-minded: clearing site data deletes them).</p>
-    <p class="note">Sonogen 3.38.0 · Clinical sonography companion. This release makes the search reach the quiz, the cases, the protocols and the glossary — and makes every hit open the exact entry it names. Every obstetric formula, threshold and reference range is unchanged.</p>
+    <p class="note">Sonogen 3.39.0 · Clinical sonography companion. This release makes the search forgiving — it offers the spelling or acronym it thinks you meant, only when that finds something — and turns dead ends into the recent searches you actually made. Every obstetric formula, threshold and reference range is unchanged.</p>
     <button type="button" class="btn-ghost" id="ref-csv" style="width:auto;margin-top:8px;">Download thresholds CSV</button>
     <p class="note" id="ref-csv-msg">The CSV is the same published bands this app already uses — not a new table.</p>
     <p><button type="button" class="btn-ghost" id="err-open" style="width:auto;">Report an error</button></p>
@@ -10622,6 +10625,18 @@
       return '<div class="jump-row"><button type="button" class="jump-hit' + (i === 0 ? " active" : "") + '" data-tab="' + j.tab + '" data-organ="' + (j.organ || "") + '"' + fillAttr + '>' + tag + fEsc(j.name) + "<span>" + fEsc(j.hint) + '</span></button><button type="button" class="jump-star' + (on ? " on" : "") + '" data-k="' + k + '" aria-label="Bookmark">' + (on ? "★" : "☆") + "</button></div>";
     }).join("") || '<p class="empty">No matching module.</p>');
 
+    /* Status: say what was searched and, when nothing matched, what the app
+       suggests instead. It is a live region, so a screen reader hears the count. */
+    var statusEl = document.getElementById("jump-status");
+    if (statusEl) {
+      if (!q) statusEl.textContent = "";
+      else {
+        var nHits = hits.length;
+        if (nHits) statusEl.textContent = nHits + (nHits === 1 ? " module match" : " module matches") + " — Enter opens the first. Teaching-bank matches are listed below.";
+        else statusEl.textContent = "No module matches “" + q + "”. Enter opens the first teaching-bank match if there is one.";
+      }
+    }
+
     /* Teaching banks: the same search answers "where have I seen this term?" */
     var bankRows = q ? bankHitsByKind(q, 1) : [];
     var bankHost = document.getElementById("jump-bank");
@@ -10635,13 +10650,34 @@
     }
     if (bankHost) {
       if (!bankRows.length) {
-        bankHost.innerHTML = "";
-        bankHost.hidden = true;
+        var recent = q ? searchMemoryLoad() : [];
+        if (!q || !recent.length) {
+          bankHost.innerHTML = "";
+          bankHost.hidden = true;
+        } else {
+          bankHost.hidden = false;
+          bankHost.innerHTML = '<p class="jump-group">Nothing matched. Recent searches on this device</p>' +
+            '<div class="chips jump-recent">' + recent.map(function (r) {
+              return '<button type="button" class="f-chip jump-again" data-q="' + fEsc(r) + '">' + fEsc(r) + '</button>';
+            }).join("") + '<button type="button" class="f-chip jump-clear">Clear</button></div>';
+          document.querySelectorAll("#jump-bank .jump-again").forEach(function (b) {
+            b.addEventListener("click", function () {
+              var box = document.getElementById("jump-q");
+              if (box) { box.value = b.getAttribute("data-q"); box.dispatchEvent(new Event("input", { bubbles: true })); box.focus(); }
+            });
+          });
+          var clr = document.querySelector("#jump-bank .jump-clear");
+          if (clr) clr.addEventListener("click", function () {
+            searchMemoryClear();
+            renderJump(document.getElementById("jump-q") ? document.getElementById("jump-q").value : "");
+          });
+        }
       } else {
         bankHost.hidden = false;
-        bankHost.innerHTML = '<p class="jump-group">In the teaching banks</p>' + bankRows.map(function (h) {
+        bankHost.innerHTML = '<p class="jump-group">' + (bankRows[0].suggested ? "Nothing matched — did you mean “" + fEsc(bankRows[0].suggestQ) + "”?" : "In the teaching banks") + '</p>' + bankRows.map(function (h) {
           var meta = BANK_KIND[h.kind] || { label: h.kind };
-          return '<div class="jump-row"><button type="button" class="jump-hit bank-hit" data-kind="' + fEsc(h.kind) + '" data-ref="' + fEsc(h.ref) + '" data-tab="' + fEsc(h.tab) + '"><em>' + fEsc(meta.label).toUpperCase() + '</em> ' + fEsc(h.title) + "<span>" + fEsc(bankSnippet(h, q)) + "</span></button></div>";
+          var sub = h.suggested ? "Found under that spelling (" + fEsc(h.suggestWhy) + "). " + bankSnippet(h, h.suggestQ) : bankSnippet(h, q);
+          return '<div class="jump-row"><button type="button" class="jump-hit bank-hit" data-kind="' + fEsc(h.kind) + '" data-ref="' + fEsc(h.ref) + '" data-tab="' + fEsc(h.tab) + '"><em>' + fEsc(meta.label).toUpperCase() + '</em> ' + fEsc(h.title) + "<span>" + fEsc(sub) + "</span></button></div>";
         }).join("");
         document.querySelectorAll("#jump-bank .bank-hit").forEach(function (b) {
           b.addEventListener("click", function () {
@@ -10659,6 +10695,7 @@
         };
         var organ = b.getAttribute("data-organ");
         jumpTermCache = (document.getElementById("jump-q") || {}).value || "";
+        try { searchMemoryAdd(jumpTermCache); } catch (eMem2) {}
         goJump(b.getAttribute("data-tab"), organ);
         setTimeout(function () {
           applyMeasureFill(fill);
@@ -10713,7 +10750,7 @@
         out.push({
           kind: "quiz", ref: String(i), tab: "quiz",
           title: (meta ? meta.name : q.topic) + " · question " + (i + 1),
-          text: q.q + " " + (q.explain || "") + " " + (q.options || []).join(" ")
+          text: q.q + " " + (q.explain || "") + " " + (q.options || []).join(" ") + " " + (meta ? meta.name : q.topic)
         });
       });
     } catch (eQ) {}
@@ -10753,6 +10790,102 @@
   }
   try { window.__bankIndex = buildBankIndex; } catch (eBI) {}
 
+  /* Search memory (3.39.0): the terms actually used, kept on this device only.
+     It exists so a query that found nothing can meet the glossary's own spelling
+     on the next visit — not to profile anyone. Six short strings, no results. */
+  var SEARCH_STORE = "babsinogen.searchlog";
+  function searchMemoryLoad() {
+    try {
+      var raw = localStorage.getItem(SEARCH_STORE);
+      var arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr.filter(function (x) { return typeof x === "string"; }).slice(0, 6) : [];
+    } catch (eM) { return []; }
+  }
+  function searchMemoryAdd(q) {
+    q = bankNorm(q);
+    if (q.length < 3) return;
+    try {
+      var arr = searchMemoryLoad().filter(function (x) { return x !== q; });
+      arr.unshift(q);
+      localStorage.setItem(SEARCH_STORE, JSON.stringify(arr.slice(0, 6)));
+    } catch (eM2) {}
+  }
+  function searchMemoryClear() {
+    try { localStorage.removeItem(SEARCH_STORE); } catch (eM3) {}
+  }
+  /* "But the glossary says AKI". Three cheap repairs, tried in order and only
+     offered when they actually find something: a phrase whose initials are the
+     acronym typed (renal artery stenosis → RAS); a word whose first letter is
+     wrong (olygohydramnios → oligohydramnios); a word one letter away from a
+     term the app already prints. The box is never edited — the repaired term is
+     shown as a hit, and the fix is always visible. */
+  function searchSuggest(q) {
+    var nq = bankNorm(q);
+    if (!nq || nq.length < 3) return null;
+    /* A term that already finds something is not a mistake to fix. */
+    if (!BANK_HITS_EMPTY(nq)) return null;
+    /* 1. A phrase whose initials are the acronym the reader was typing. */
+    var letters = nq.split(" ").filter(function (word) { return word && !/^(of|the|and|in|to|a|with)$/.test(word); }).map(function (word) { return word.charAt(0); }).join("");
+    if (letters.length >= 2 && letters.length <= 5 && !BANK_HITS_EMPTY(letters)) {
+      return { q: letters, why: "the first letters of each word" };
+    }
+    /* 2. The same word with its first letter wrong. That is the commonest
+       "it must be here" typo, and it is not a legal substitution, so it needs
+       its own attempt. */
+    if (nq.length >= 5) {
+      var stem = nq.slice(1);
+      var cands = bankVocab().filter(function (w) { return w.length >= 5 && w.slice(1) === stem; });
+      if (cands.length) return { q: cands[0], why: "the first letter of the word" };
+    }
+    /* 3. One character away anywhere (a substitution, insertion or deletion),
+       checked against the words the app actually prints rather than only the
+       glossary titles, so a question stem can rescue a term a title never used. */
+    var best = null, bestD = 3;
+    if (nq.length >= 4) {
+      BANK_VOCAB.forEach(function (w) {
+        if (Math.abs(w.length - nq.length) > 1) return;
+        var d = editDist(nq, w);
+        if (d < bestD) { bestD = d; best = w; }
+      });
+    }
+    if (best && bestD <= 1 && !BANK_HITS_EMPTY(best)) {
+      return { q: best, why: nq.length === best.length ? "a one-letter difference" : "a missing or extra letter" };
+    }
+    return null;
+  }
+
+  function BANK_HITS_EMPTY(q) { return bankHits(q, 1).length === 0; }
+  /* Words the banks actually print — built once, bounded to long words so the
+     suggestion loop stays cheap (about 4,000 tokens). */
+  var BANK_VOCAB = null;
+  function bankVocab() {
+    if (BANK_VOCAB) return BANK_VOCAB;
+    if (!BANK_INDEX.length) buildBankIndex();
+    var set = {};
+    BANK_INDEX.forEach(function (h) {
+      (h.blob.match(/[a-z]{4,}/g) || []).forEach(function (w) {
+        if (w.length <= 18 && w.length >= 4) set[w] = (set[w] || 0) + 1;
+      });
+    });
+    BANK_VOCAB = Object.keys(set).filter(function (w) { return set[w] >= 2; }).slice(0, 8000);
+    return BANK_VOCAB;
+  }
+  try { Object.defineProperty(window, "__bankVocab", { get: function () { return bankVocab(); } }); } catch (eV) {}
+  function editDist(a, b) {
+    var m = a.length, n = b.length;
+    if (!m || !n) return Math.max(m, n);
+    var prev = [], cur = [], i, j;
+    for (j = 0; j <= n; j++) prev[j] = j;
+    for (i = 1; i <= m; i++) {
+      cur[0] = i;
+      for (j = 1; j <= n; j++) {
+        cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a.charAt(i - 1) === b.charAt(j - 1) ? 0 : 1));
+      }
+      for (j = 0; j <= n; j++) prev[j] = cur[j];
+    }
+    return prev[n];
+  }
+
   function bankHits(q, limit) {
     q = bankNorm(q);
     if (!q || q.length < 2) return [];
@@ -10780,6 +10913,22 @@
      exists rather than four quiz questions in a row. */
   function bankHitsByKind(q, perKind) {
     var all = bankHits(q, 60), out = [], seen = {};
+    if (!all.length) {
+      /* Nothing found: the status line may offer a repaired term, and that
+         repair shows itself as a clickable hit so the reader sees where it goes. */
+      var sug = searchSuggest(q);
+      if (sug) {
+        var sHits = bankHits(sug.q, 6);
+        if (sHits.length) {
+          var pick = (sHits.filter(function (r) { return r.hit.kind === "gloss"; })[0] || sHits[0]).hit;
+          pick.suggested = true;
+          pick.suggestWhy = sug.why;
+          pick.suggestQ = sug.q;
+          return [pick];
+        }
+      }
+      return [];
+    }
     all.forEach(function (r) {
       var k = r.hit.kind;
       seen[k] = seen[k] || 0;
@@ -10807,6 +10956,7 @@
      the bank remains the only source of what is displayed. */
   function openBankHit(hit) {
     if (!hit) return;
+    try { searchMemoryAdd((document.getElementById("jump-q") || {}).value || ""); } catch (eMem) {}
     try { if (window.__showTab) window.__showTab(hit.tab); } catch (eS) {}
     setTimeout(function () {
       try {
@@ -10852,6 +11002,7 @@
     window.__openBankHit = openBankHit;
     window.__bankHits = bankHits;
     window.__bankHitsByKind = bankHitsByKind;
+    window.__searchSuggest = searchSuggest;
   } catch (eOH) {}
 
   function goJump(tab, organ) {
@@ -11197,7 +11348,9 @@
       }
       // Enter in the search box takes the first result.
       if (e.key === "Enter" && ov && ov.classList.contains("open") && e.target === qel) {
-        var first = document.querySelector("#jump-hits .jump-hit");
+        /* Enter takes the first hit of whichever list is populated: a module
+           first, otherwise the teaching-bank entry (or its suggestion). */
+        var first = document.querySelector("#jump-hits .jump-hit, #jump-bank .bank-hit");
         if (first) { e.preventDefault(); first.click(); }
         return;
       }
@@ -15824,7 +15977,7 @@
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", function () {
     if (window.self !== window.top) return;
-    var reg = function () { navigator.serviceWorker.register("sw.js?v=76").catch(function () {}); };
+    var reg = function () { navigator.serviceWorker.register("sw.js?v=77").catch(function () {}); };
     if ("requestIdleCallback" in window) requestIdleCallback(reg, { timeout: 2500 });
     else setTimeout(reg, 800);
   });
@@ -15836,7 +15989,7 @@ if ("serviceWorker" in navigator) {
      improvement working offline, on the APK, and when sw.js is bypassed. */
   try {
     var fs = document.createElement("script");
-    fs.src = "follicle-folder-fix.js?v=76";
+    fs.src = "follicle-folder-fix.js?v=77";
     fs.async = true;
     fs.onerror = function () {};
     (document.body || document.head).appendChild(fs);
