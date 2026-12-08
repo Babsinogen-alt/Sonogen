@@ -13,6 +13,8 @@
     "follicle": "node tools/follicle2.js",
     "audit": "node tools/audit.js",
     "audit-tests": "node tools/audit-tests.js",
-    "check": "node tools/harness.js && node tools/a11y.js && node tools/flow.js && node tools/follicle2.js && node tools/audit-tests.js"
+    "snapshot": "node tools/snapshot.js",
+    "snapshot:update": "node tools/snapshot.js --update",
+    "check": "node tools/harness.js && node tools/a11y.js && node tools/flow.js && node tools/follicle2.js && node tools/audit-tests.js && node tools/snapshot.js"
   }
 }

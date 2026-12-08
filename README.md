@@ -31,6 +31,13 @@ This repository is a **static GitHub Pages app** (`index.html` plus icons). Open
 
 Teaching series are on the Folliculometry tab: **Load ovulatory example** and **Load irregular / inconclusive**.
 
+## What changed in 3.34.0 (dialogs that behave, and a regression net)
+
+- **One dialog controller.** `openDialog` / `closeDialog` / `topDialog` serve the Measure sheet, More sheet, search and report-an-error overlay. Opening moves focus in; **Tab and Shift+Tab are trapped**; every element behind the dialog gets `inert`; Esc closes the top layer; closing returns focus to the trigger. Previously a sheet declared `aria-modal="true"` while Tab walked into the hidden form behind it, and the background stayed clickable.
+- **Dead code removed, verified first.** Two `querySelectorAll(".bottom-nav …")` loops iterated a set that no longer exists, and 22 CSS rules styled classes nothing uses (an older tab bar, scan cards, segmented controls, `.logo-wrap`, `.aux-stack`-style leftovers). Each was checked against the whole file before deletion.
+- **Structural regression harness** (`tools/snapshot.js`, in `npm run check`). It boots the app, walks all 17 panels with a fixed working set, normalises dates, timestamps, sizes and generated ids, hashes the rendered DOM, and compares against `tools/snaps/*.sha`. It is a **DOM snapshot, not a pixel test** — the sandbox has no browser, and the file says so rather than implying screenshots exist. `npm run snapshot:update` rewrites the baselines deliberately.
+- Tests: `tools/audit-tests.js` **98 assertions** (13 new for the dialog contracts: focus in, inert background released, Tab wrap both ways, Esc, focus return, search using the same controller).
+
 ## What changed in 3.33.0 (organisation: one list, every menu)
 
 - **One module list.** `MODULES` declares each of the 17 panels with a name, a dock, a Home group and a one-line purpose. The Measure and More sheets are **generated** from it at boot, `DOCK_FOR` (dock highlighting) is derived from it, the Home groups read `HOME_GROUPS`, and the new **Modules** table on About renders it. A panel cannot exist without a home, and a menu cannot list something with no panel behind it — both directions are asserted.
