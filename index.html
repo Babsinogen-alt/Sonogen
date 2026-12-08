@@ -1749,6 +1749,7 @@
         <div class="card" id="f-trend-card"></div>
         <div class="card" id="f-next-card"></div>
         <div class="card" id="f-final-card"></div>
+        <div class="card" id="f-luteal-card"></div>
         <div class="card" id="f-reserve-card"></div>
         <div class="card" id="f-ohss-card"></div>
         <div class="card">
@@ -2029,6 +2030,7 @@
         <li><strong>3.4.0</strong> (11 Oct 2026) — Worksheet drafts (continue, duplicate, delete, finalize), report revisions that keep the earlier final copy, optional age/sex/referrer/exam date, a local growth-scan checklist, and a region label that changes spelling only. Formulas unchanged.</li>
         <li><strong>3.3.0</strong> (10 Oct 2026) — NICHD 2017 four-parameter biometric age (Skupski Table 2, millimetres) beside Hadlock 1984. The two are not averaged. Neither replaces an established CRL, ART, or typed obstetric age. Formulas already in the dating engine are unchanged.</li>
         <li><strong>3.2.0</strong> (9 Oct 2026) — Interval comparison now includes CPR, MCA-PSV MoM, breast size, liver, spleen, vessels, atrium, and IPP when those values were saved, and prints the change since the last visit (including UA-PI). Doppler and twin wrap-up name the DV a-wave, uterine-artery PI, and that one biometry set is not discordance or TTTS. Formula audit shows cephalic index, FL/AC, and each parameter’s gestational age. Formulas unchanged.</li>
+        <li><strong>3.42.0</strong> (8 Dec 2026) — Luteal length now has a history, and building it exposed a real bug. Folliculometry records one row per cycle — day 1, the recorded ovulation day, the measured luteal length — and closes a cycle the moment the next day 1 exists, so the answer appears as soon as day 1 is corrected rather than one interaction later. A cycle without a next day 1 is shown as a <em>lower bound</em> (“≥ N days”), never a length, because a luteal phase is only knowable once the next period starts. The table names short cycles (&lt;10 days), reports the median of completed cycles, and says outright that one short cycle is a finding to follow with a repeat rather than a deficiency diagnosis. <strong>The bug it found:</strong> moving day 1 forward past a recorded ovulation date left that date attached to the new cycle, producing a negative cycle day and silently moving the ovulatory window, the next-scan advice and the progesterone date behind it. Day 1 now clears the stale date and explains why; the expected-ovulation engine refuses an ovulation date that predates its own day 1; the table refuses the impossible row. Nine new assertions cover the archive, the lower bound, the short-cycle wording, the immediate close, and the negative-day guard.</li>
         <li><strong>3.41.0</strong> (8 Dec 2026) — The review claim becomes checkable. The app said “last reviewed 26 Sep 2026” and named a quarterly re-check as the plan; that date was overdue by the app’s own standard, and a date on its own proves nothing. About now carries a <strong>review ledger</strong>: thirteen entries, one per citation family, each naming the rule that was re-read and the sentence in this app that depends on it — SRU viability and the PUL refusal, the ACOG 700 redating windows, Hadlock/NICHD/Chitty centiles, ISUOG growth and Doppler, Quintero and Delphi TAPS, follicle size bands, Rotterdam/AE-PCOS/2023 PCOM with every withhold rule, the OHSS driver bands and the no-score contract, AMH conversion and “not a fertility test”, the NICE-versus-ASRM progesterone disagreement, ACR TI-RADS points and size thresholds, BI-RADS with no point score, and IOTA/RMI. It states plainly what the review was — an authored re-read, not external peer review — and what it did not do: it did not re-download every source or check for newer society statements than the ones cited. Also new: the exam catalog is exposed to the test suite, which now asserts that all 28 listed workflows point only at panels that exist, that every step naming an organ or anomaly section names one that panel really offers, that every alias resolves, and that no exam is listed without a workflow. That check found no broken step — the one that looked broken (<code>fluid</code> under the growth scan) is correctly an anomaly-panel section, and the test was wrong, not the app. Formulas and thresholds elsewhere unchanged.</li>
         <li><strong>3.40.0</strong> (7 Dec 2026) — A duplicate-definition sweep, prompted by rating the codebase rather than assuming it was clean. Two helpers had been defined twice: the escaping function and the normal-distribution approximation. JavaScript silently lets the later definition win, so both had been correct by accident — the first <code>esc()</code> was dead code doing nothing, and the first <code>normalCdf()</code> was an older, less precise copy of the same approximation that could never run. Both were removed, and the surviving escaping helper is now the single implementation the whole app points at, with the older <code>fEsc</code> name documented as its alias instead of a second function. No output changes: every test count is unchanged, which is the point — this was dead weight, not a bug. Found by scanning every top-level function name in the file for a second definition.</li>
         <li><strong>3.39.0</strong> (7 Dec 2026) — The search becomes forgiving, and its dead ends stop being dead. A live status line now says how many modules matched and which key opens the first; Enter opens the first hit of whichever list is populated, so a term with no module still lands on its teaching entry instead of doing nothing. When a query finds nothing, the app offers a repair rather than an empty sheet, and it only offers one that finds something: the acronym built from a phrase’s initials (“renal artery stenosis” → RAS), the same word with its first letter wrong (the commonest “it must be here” typo), or a word one character away from a term the app actually prints, checked against a vocabulary built from the banks themselves. The repaired term is shown as a hit with the change named — the box is never edited behind the reader’s back — and a term that already matches is never “repaired”. Dead ends now show the last six searches kept on this device, clickable to run again and clearable in the same place; queries are remembered, results are not. The search field is labelled for what it does and carries a live region, so a screen reader hears the count. Tests assert each repair, that a suggestion is never offered when nothing would be found, that the memory holds queries only and is capped, and that clearing it removes the key. Formulas and thresholds elsewhere unchanged.</li>
@@ -2100,7 +2102,8 @@
   <footer class="footer">
     <p class="disclaimer">MEDICAL DISCLAIMER: Sonogen is decision support for qualified healthcare professionals. It does not replace clinical judgement, institutional protocol, or direct patient evaluation. It is not FDA-cleared or CE-marked as a medical device. Reference ranges come from published literature and may not fit every population. Verify critical measurements before acting. Use at professional risk.</p>
     <p>Sources for every formula and threshold live in the References section. No accounts, no tracking, no cloud — data stay on this device (HIPAA/GDPR-minded: clearing site data deletes them).</p>
-    <p class="note">Sonogen 3.41.0 · Clinical sonography companion. This release makes the review claim checkable — a thirteen-item ledger of what was re-read — and turns the exam catalog into a tested contract. Every obstetric formula, threshold and reference range is unchanged.</p>
+    <p class="note">Sonogen 3.42.0 · Clinical sonography companion. This release gives the luteal length a history instead of a single number, and fixes a stale-date bug that could silently move the ovulatory window. Every obstetric formula, threshold and reference range is unchanged.</p>
+    <p class="note" hidden>Sonogen 3.41.0 · Clinical sonography companion. This release makes the review claim checkable — a thirteen-item ledger of what was re-read — and turns the exam catalog into a tested contract. Every obstetric formula, threshold and reference range is unchanged.</p>
     <p class="note" hidden>Sonogen 3.40.0 · Clinical sonography companion. This release makes the search forgiving — it offers the spelling or acronym it thinks you meant, only when that finds something — and turns dead ends into the recent searches you actually made. Every obstetric formula, threshold and reference range is unchanged.</p>
     <button type="button" class="btn-ghost" id="ref-csv" style="width:auto;margin-top:8px;">Download thresholds CSV</button>
     <p class="note" id="ref-csv-msg">The CSV is the same published bands this app already uses — not a new table.</p>
@@ -7599,9 +7602,92 @@
     rec.note = idn.note;
     if (idn.age != null) rec.age = idn.age; else delete rec.age;
     if (idn.amh != null) rec.amh = idn.amh; else delete rec.amh;
+    /* Archive the measured luteal length when the cycle moves on. A luteal
+       length is only knowable once the next period has started, so a changed
+       day 1 is the moment the previous cycle's answer becomes fixed. Doing it
+       here — in the one place the record is flushed — means it cannot be lost
+       by editing the form and never saving a scan. */
+    try { fArchiveLuteal(rec); } catch (eLut) {}
     rec.updatedAt = new Date().toISOString();
     fSaveState(st);
     return st;
+  }
+  /* ---------------------------------------------------------------------
+     Luteal history (3.42.0)
+     A luteal phase is measured from a recorded ovulation date to the first day
+     of the NEXT period. Until that day exists the answer is "N days so far",
+     so archiving happens when day 1 changes. One record per cycle, keyed by the
+     cycle's own day 1, newest first, capped at 24 — enough for a trend without
+     turning a folder into a log.
+     --------------------------------------------------------------------- */
+  function fArchiveLuteal(rec) {
+    if (!rec) return;
+    var c = rec.cycle || {};
+    if (!c.cd1 || !c.ovDate) return;
+    if (fCycleDay(c.ovDate, c.cd1, null) == null) return;
+    if (fDaysBetween(c.ovDate, c.cd1) > 0) return; /* ovulation before day 1 */
+    var hist = (rec.lutealHistory || []).filter(function (h) { return h && h.cd1 && h.ovDate; });
+    var seen = hist.some(function (h) { return h.cd1 === c.cd1; });
+    if (!seen) hist.unshift({ cd1: c.cd1, ovDate: c.ovDate });
+    hist = hist.sort(function (a, b) { return (b.cd1 || "").localeCompare(a.cd1 || ""); }).slice(0, 24);
+    rec.lutealHistory = hist;
+  }
+  /* The reading, computed from the entries rather than stored. A luteal length
+     is the gap from an ovulation date to the NEXT day 1. If the cycle on the
+     form has moved on, that next day 1 is the form's own cd1 even before it has
+     been archived, so the answer is correct the moment day 1 is corrected —
+     not one interaction later. Until a later day 1 exists, the only honest
+     value is a lower bound ("N days so far"), never a length. */
+  function fLutealSeries(rec, liveCycle) {
+    var hist = ((rec && rec.lutealHistory) || []).filter(function (h) { return h && h.cd1 && h.ovDate; });
+    var live = liveCycle || {};
+    /* Archive the form's cycle in-memory for the reading without writing it,
+       so an entered-then-corrected day 1 is reflected immediately. */
+    /* The live cycle is a real start if its day 1 is not before its own
+       ovulation date — that is what closes the previous cycle. */
+    if (live.cd1 && live.ovDate && !hist.some(function (h) { return h.cd1 === live.cd1; }) && fDaysBetween(live.ovDate, live.cd1) >= 0) {
+      hist = hist.concat([{ cd1: live.cd1, ovDate: live.ovDate }]);
+    }
+    /* A later day 1 closes the previous cycle even when that new cycle has no
+       ovulation date yet: the day 1 is the fact that ends the luteal phase. */
+    var starts = hist.map(function (h) { return h.cd1; });
+    if (live.cd1) starts.push(live.cd1);
+    starts = starts.filter(Boolean).sort();
+    var today = new Date().toISOString().slice(0, 10);
+    return hist.map(function (h) {
+      var ovDay = fCycleDay(h.ovDate, h.cd1, null);
+      if (ovDay == null || ovDay < 1) return null;
+      var next = starts.filter(function (d) { return d > h.cd1; })[0] || null;
+      var span = fDaysBetween(h.ovDate, next || today);
+      var closed = !!next;
+      if (span == null || span < 0) return null;
+      var band = span < 10 ? "short (<10 days)" : span <= 16 ? "within the usual 11–16 day range" : "longer than the usual range";
+      return { cd1: h.cd1, ovDate: h.ovDate, ovDay: ovDay, days: span, closed: closed, lowerBound: !closed, band: band, short: span < 10 };
+    }).filter(Boolean).sort(function (a, b) { return (b.cd1 || "").localeCompare(a.cd1 || ""); });
+  }
+  function fLutealSeriesHtml(rec, liveCycle) {
+    var rows = fLutealSeries(rec, liveCycle);
+    if (!rows.length) {
+      return '<div class="card-title">Luteal length across cycles</div><p class="empty">No cycle recorded yet. Record an ovulation date, then enter the next cycle\'s day 1 and the measured luteal length is kept here — one row per cycle.</p>';
+    }
+    var closed = rows.filter(function (r) { return r.closed; });
+    var shorts = closed.filter(function (r) { return r.short; }).length;
+    var html = '<div class="card-title">Luteal length across cycles <span class="chip">' + rows.length + '</span></div>';
+    html += '<table class="compare-table"><thead><tr><th>Day 1</th><th>Ovulation</th><th>Luteal</th><th>Reading</th></tr></thead><tbody>' +
+      rows.map(function (r) {
+        return '<tr><td>' + fEsc(formatDate(parseLocalDate(r.cd1))) + '</td><td>day ' + r.ovDay + '</td><td>' +
+          (r.lowerBound ? "≥ " + r.days + " d" : r.days + " d") + '</td><td>' +
+          (r.lowerBound ? "lower bound — the next day 1 is not entered yet" : fEsc(r.band)) + '</td></tr>';
+      }).join("") + '</tbody></table>';
+    if (closed.length) {
+      var sorted = closed.map(function (r) { return r.days; }).sort(function (a, b) { return a - b; });
+      var med = sorted.length % 2 ? sorted[(sorted.length - 1) / 2] : (sorted[sorted.length / 2 - 1] + sorted[sorted.length / 2]) / 2;
+      html += '<p class="note">Median of the ' + closed.length + ' completed ' + (closed.length === 1 ? "cycle" : "cycles") + ': <strong>' + med + ' days</strong>. ' +
+        (shorts ? shorts + " of " + closed.length + " " + (shorts === 1 ? "was" : "were") + " short (&lt;10 days). " : "") +
+        (shorts ? "One short cycle is a finding to follow with a repeat, not a luteal-phase deficiency diagnosis: a mistimed ovulation date, a short follicular phase or a delayed period all produce the same number." : "") + '</p>';
+    }
+    html += '<p class="note">Measured from the recorded ovulation date to the first day of the next cycle, so a row stays a lower bound until that day 1 is entered. NICE times the mid-luteal progesterone 7 days before the expected period, so a short luteal phase moves that date earlier.</p>';
+    return html;
   }
   function fSelectPatient(id) {
     var st = fState();
@@ -7749,7 +7835,10 @@
     cycle = cycle || {};
     if (cycle.ovDate) {
       var ovd = fCycleDay(cycle.ovDate, cycle.cd1, null);
-      if (ovd != null) return { day: ovd, source: "observed", label: "ovulation recorded on " + cycle.ovDate };
+      /* An ovulation date that predates its own day 1 belongs to the previous
+         cycle. It must not be read as a negative cycle day — that silently moved
+         every window and the progesterone date behind it. */
+      if (ovd != null && ovd >= 1) return { day: ovd, source: "observed", label: "ovulation recorded on " + cycle.ovDate };
     }
     var tt = cycle.triggerType || "none";
     if (tt !== "none" && cycle.triggerDate) {
@@ -8189,6 +8278,9 @@
     window.__lutealFacts = fLutealFacts;
     window.__progAssess = fProgAssess;
     window.__progText = fProgText;
+    window.__archiveLuteal = fArchiveLuteal;
+    window.__lutealSeries = fLutealSeries;
+    window.__lutealSeriesHtml = fLutealSeriesHtml;
   } catch (eSeamO) {}
 
   function fReserveAssessment(scan, rec) {
@@ -8906,7 +8998,17 @@
   function fPaintLutealNote() {
     var host = document.getElementById("f-luteal-note");
     if (!host) return;
-    var f = fLutealFacts(fReadCycle());
+    /* A date the app itself cleared is explained by the painter for as long as
+       it stays cleared: the message belongs to the new day 1, so any number of
+       repaints show it, and typing an ovulation date removes it naturally. */
+    var cyc = fReadCycle();
+    var cleared = window.__lutealCleared;
+    if (cleared && cleared.cd1 === cyc.cd1 && !cyc.ovDate) {
+      host.textContent = "The ovulation date recorded for the previous cycle was cleared because day 1 moved past it. That cycle is still counted in the luteal table below. Enter this cycle's ovulation date when you have it.";
+      return;
+    }
+    if (cleared) window.__lutealCleared = null;
+    var f = fLutealFacts(cyc);
     if (f.ovDay != null) {
       host.textContent = "Ovulation recorded on day " + f.ovDay + " · " + f.since + " day" + (f.since === 1 ? "" : "s") + " ago. The luteal length is now measured from that date, so the assumed " + f.assumed + " days is not used. A measured luteal phase shorter than 10 days is called short; a normal range is about 11–16 days." +
         (f.since > 16 ? " More than 16 days have elapsed without a recorded new cycle — expect a pregnancy test or a later ovulation date before calling this a long luteal phase." : "");
@@ -9029,6 +9131,7 @@
       set("f-scan-report-card", '<div class="card-title">Cycle interpretation</div><p class="empty">Select a patient first.</p>');
       set("f-trend-card", '<div class="card-title">Trend interpretation</div><p class="empty">Select a patient first.</p>');
       set("f-final-card", '<div class="card-title">End-of-tracking interpretation</div><p class="empty">Select a patient first.</p>');
+      set("f-luteal-card", "");
       set("f-reserve-card", "");
       set("f-ohss-card", "");
       set("f-next-card", '<div class="card-title">Suggested next step</div><p class="empty">Select a patient first.</p>');
@@ -9152,6 +9255,7 @@
       set("f-scan-report-card", sr);
       set("f-trend-card", '<div class="card-title">Trend interpretation</div><p class="note" style="margin-top:0;color:var(--paper);font-size:13.5px;line-height:1.55;">' + fEsc(fTrendNarrative(cycle, scans)) + '</p>');
       var fin = fFinalNarrative(cycle, scans);
+      set("f-luteal-card", fLutealSeriesHtml(rec, cycle));
       set("f-reserve-card", fReserveContextHtml(rec));
       set("f-ohss-card", fOhssHtml(rec, scans[scans.length - 1], cycle));
       set("f-final-card", '<div class="card-title">' + fEsc(fin.title) + '</div><div class="impression ' + (fin.cls === "warn" ? "warn" : "") + '"><h3>Structured impression</h3><p>' + fEsc(fin.text) + '</p></div>');
@@ -9163,6 +9267,7 @@
     } else {
       set("f-scan-report-card", '<div class="card-title">Cycle interpretation</div><p class="empty">Save a scan to see the cycle interpretation.</p>');
       set("f-trend-card", '<div class="card-title">Trend interpretation</div><p class="empty">Needs at least two visits.</p>');
+      set("f-luteal-card", fLutealSeriesHtml(rec, cycle));
       set("f-reserve-card", fReserveContextHtml(rec));
       set("f-ohss-card", fOhssHtml(rec, null, cycle));
       set("f-final-card", '<div class="card-title">End-of-tracking interpretation</div><p class="empty">Complete the series (or tick “last scan”) for an end-of-period impression.</p>');
@@ -9401,9 +9506,27 @@
       var el = document.getElementById(id);
       if (!el) return;
       el.addEventListener("change", function () {
+        /* Moving day 1 forward past a recorded ovulation date means that date
+           belongs to the previous cycle. Carrying it over produced a negative
+           cycle day, and every derived window inherited the error. */
+        var cleared = false;
+        if (el.id === "f-cd1") {
+          var ovEl = document.getElementById("f-ov-date");
+          var ovV = ovEl ? ovEl.value : "";
+          if (ovV && el.value && fDaysBetween(ovV, el.value) > 0) {
+            ovEl.value = "";
+            cleared = true;
+          }
+        }
         fPersistCycle();
         fAutoCycleDay();
         renderFolliculometry();
+        /* The repaint rewrites this note, so the explanation is written after it
+           rather than before. */
+        if (cleared) {
+          window.__lutealCleared = { cd1: el.value };
+          fPaintLutealNote();
+        }
       });
       el.addEventListener("input", fPaintDateLive);
     });
@@ -15997,7 +16120,7 @@
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", function () {
     if (window.self !== window.top) return;
-    var reg = function () { navigator.serviceWorker.register("sw.js?v=78").catch(function () {}); };
+    var reg = function () { navigator.serviceWorker.register("sw.js?v=80").catch(function () {}); };
     if ("requestIdleCallback" in window) requestIdleCallback(reg, { timeout: 2500 });
     else setTimeout(reg, 800);
   });
@@ -16009,7 +16132,7 @@ if ("serviceWorker" in navigator) {
      improvement working offline, on the APK, and when sw.js is bypassed. */
   try {
     var fs = document.createElement("script");
-    fs.src = "follicle-folder-fix.js?v=78";
+    fs.src = "follicle-folder-fix.js?v=80";
     fs.async = true;
     fs.onerror = function () {};
     (document.body || document.head).appendChild(fs);
