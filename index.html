@@ -1538,6 +1538,11 @@
             <div class="field"><label>Trigger date (if used)</label><div class="row"><input id="f-trigger-date" type="date"></div></div>
             <div class="field"><label>Ovulation date (if known)</label><div class="row"><input id="f-ov-date" type="date"></div></div>
           </div>
+          <div class="grid2">
+            <div class="field"><label>Mid-luteal progesterone (if done)</label><div class="row"><input id="f-prog" type="number" inputMode="decimal" step="0.1" min="0" max="400" placeholder="result"></div></div>
+            <div class="field"><label>Progesterone unit</label><div class="row"><select id="f-prog-unit"><option value="nmol">nmol/L (NICE bands)</option><option value="ng">ng/mL (ASRM &gt;3)</option></select></div></div>
+          </div>
+          <p class="note" style="margin-top:0;" id="f-prog-note"></p>
           <p class="note" style="margin-top:0;" id="f-luteal-note">A known ovulation date is used before any assumption: the luteal length is then measured, not assumed. Leave it blank and the window comes from cycle length − assumed luteal length (12–16 days; NICE times the progesterone test 7 days before the next period, not on day 21).</p>
           <div class="field">
             <label>Trigger type</label>
@@ -2019,6 +2024,7 @@
         <li><strong>3.4.0</strong> (11 Oct 2026) — Worksheet drafts (continue, duplicate, delete, finalize), report revisions that keep the earlier final copy, optional age/sex/referrer/exam date, a local growth-scan checklist, and a region label that changes spelling only. Formulas unchanged.</li>
         <li><strong>3.3.0</strong> (10 Oct 2026) — NICHD 2017 four-parameter biometric age (Skupski Table 2, millimetres) beside Hadlock 1984. The two are not averaged. Neither replaces an established CRL, ART, or typed obstetric age. Formulas already in the dating engine are unchanged.</li>
         <li><strong>3.2.0</strong> (9 Oct 2026) — Interval comparison now includes CPR, MCA-PSV MoM, breast size, liver, spleen, vessels, atrium, and IPP when those values were saved, and prints the change since the last visit (including UA-PI). Doppler and twin wrap-up name the DV a-wave, uterine-artery PI, and that one biometry set is not discordance or TTTS. Formula audit shows cephalic index, FL/AC, and each parameter’s gestational age. Formulas unchanged.</li>
+        <li><strong>3.37.0</strong> (7 Dec 2026) — The mid-luteal progesterone closes the loop the imaging opens. A value and a unit (nmol/L or ng/mL, converted at 1 ng/mL = 3.18 nmol/L) sit beside the cycle fields, and the interpretation is written from the published bands rather than shown raw: above 30 nmol/L is consistent with ovulation; 16–30 is equivocal; between the ASRM 3 ng/mL (≈9.5 nmol/L) threshold and 16 nmol/L the card reports that NICE and ASRM disagree instead of silently picking one; below both it names sampling timing, anovulation and a mistimed sample as the explanations, because timing matters as much as the number. The card states the correct sampling date for this actual cycle — from a recorded ovulation date when there is one, from cycle length minus luteal length otherwise, and it says which — and repeats that a progesterone rise confirms luteinisation, not follicular rupture. The same line appears in the suggested next step, the copied summary and the print-out. Blank input produces no interpretation, not a default. Formulas and thresholds elsewhere unchanged.</li>
         <li><strong>3.36.0</strong> (7 Dec 2026) — Luteal length is now measured, not assumed. A new “Ovulation date (if known)” field on the tracking cycle takes a recorded ovulation — an LH surge, a documented rupture, a timed insemination — and the ovulatory window, the next-step advice, the series header, the copy summary and the print-out are all read from that date instead of from cycle length minus an assumed 14 days. The field note and the print summary state which of the two is in force, how many days have elapsed since ovulation, and that under 10 days is a short luteal phase; the assumed length is clamped to the plausible 10–16 day range rather than propagated. A stored ovulation date before cycle day 1, or in the future, is shown empty instead of silently moving the window. The expected-ovulation priority is now written once — recorded date, then trigger estimate (hCG ≈ 36–40 h, agonist one day earlier), then calendar — so every card, chart and print line agrees. The OHSS note in the trend narrative now points at the drivers card instead of saying a risk assessment is unavailable. Formulas and thresholds elsewhere unchanged.</li>
         <li><strong>3.35.0</strong> (7 Dec 2026) — Two deferred clinical-context items, both built as driver lists rather than invented scores. <strong>OHSS drivers:</strong> a new card in Folliculometry lists the published drivers for a stimulated cycle — age under 30, AMH above 3.4 ng/mL, the largest number of ≥11 mm follicles recorded in the series read against the 17–19 preventive-measure band, and a recorded trigger — each with its source and the caveat that guideline bodies refuse fixed cut-offs. There is no total, no percentage and no recommendation to dose or trigger. A natural or irregular cycle downgrades the same facts to context, because OHSS is read in stimulated cycles. <strong>AMH:</strong> a new field on the patient folder (ng/mL, 1 ng/mL = 7.14 pmol/L), validated so a pmol/L value pasted into an ng/mL box is dropped rather than misread, shown in a reserve card beside the antral count, and fed into the OHSS drivers. The card states that reference bands are assay- and laboratory-specific, that a low value is not a fertility test, and that a high value is not a PCOS diagnosis. Both are cited in the Folliculometry references block (ESHRE 2019/2025, British Fertility Society 2024, ASRM/F&amp;S 2024). Formulas and thresholds elsewhere unchanged.</li>
         <li><strong>3.34.0</strong> (7 Dec 2026) — Dialog and regression layer. Every overlay (Measure, More, search, report-an-error) now uses one controller: it takes focus when it opens, traps Tab and Shift+Tab inside itself, marks the rest of the page inert so nothing behind it can be reached by keyboard or screen reader, closes on Esc, and returns focus to the control that opened it. Before this, a sheet claimed to be a modal while Tab walked straight into the form behind it. Two queries that iterated an element set the app no longer renders were removed, along with 22 CSS rules for classes that nothing uses (an older tab bar, scan cards, segmented controls) — verified dead before deletion, not after. A structural regression harness now hashes the rendered DOM of all seventeen panels against committed baselines, with dates, timestamps, sizes and generated ids normalised out, so an unintended change in what a panel renders fails the build. It is a DOM snapshot, not a pixel test: it says so in the file. Formulas and thresholds unchanged.</li>
@@ -2066,7 +2072,7 @@
   <footer class="footer">
     <p class="disclaimer">MEDICAL DISCLAIMER: Sonogen is decision support for qualified healthcare professionals. It does not replace clinical judgement, institutional protocol, or direct patient evaluation. It is not FDA-cleared or CE-marked as a medical device. Reference ranges come from published literature and may not fit every population. Verify critical measurements before acting. Use at professional risk.</p>
     <p>Sources for every formula and threshold live in the References section. No accounts, no tracking, no cloud — data stay on this device (HIPAA/GDPR-minded: clearing site data deletes them).</p>
-    <p class="note">Sonogen 3.36.0 · Clinical sonography companion. This release measures the luteal phase from a recorded ovulation date instead of assuming it, and reads the ovulatory window from one priority order everywhere. Every obstetric formula, threshold and reference range is unchanged.</p>
+    <p class="note">Sonogen 3.37.0 · Clinical sonography companion. This release reads a mid-luteal progesterone against both published band systems in one place, dates the correct sampling window for the cycle in view, and says plainly what ovulation a rise does and does not prove. Every obstetric formula, threshold and reference range is unchanged.</p>
     <button type="button" class="btn-ghost" id="ref-csv" style="width:auto;margin-top:8px;">Download thresholds CSV</button>
     <p class="note" id="ref-csv-msg">The CSV is the same published bands this app already uses — not a new table.</p>
     <p><button type="button" class="btn-ghost" id="err-open" style="width:auto;">Report an error</button></p>
@@ -8149,6 +8155,8 @@
     window.__readIdentity = fReadIdentity;
     window.__expectedOv = fExpectedOv;
     window.__lutealFacts = fLutealFacts;
+    window.__progAssess = fProgAssess;
+    window.__progText = fProgText;
   } catch (eSeamO) {}
 
   function fReserveAssessment(scan, rec) {
@@ -8267,6 +8275,70 @@
     if (!d) return null;
     var cd = eo.day + 7;
     return { day: cd, iso: addDays(d, cd - 1).toISOString().slice(0, 10) };
+  }
+  /* Mid-luteal progesterone, read against the two published band systems —
+     NICE in nmol/L (>30 consistent with ovulation; 16–28 equivocal below it)
+     and ASRM in ng/mL (>3 on correctly timed sampling shows that ovulation
+     occurred). 1 ng/mL = 3.18 nmol/L. Both bands only show that ovulation
+     happened; neither dates it, grades the luteal phase, or proves rupture. */
+  function fProgAssess(cycle) {
+    cycle = cycle || {};
+    var raw = num(cycle.prog);
+    if (raw == null || raw <= 0) return null;
+    var unit = cycle.progUnit === "ng" ? "ng" : "nmol";
+    var nmol = unit === "ng" ? raw * 3.18 : raw;
+    var ng = nmol / 3.18;
+    var band, cls, text;
+    if (nmol > 30) {
+      band = "consistent with ovulation"; cls = "ok";
+      text = "Above the NICE >30 nmol/L band and above the ASRM >3 ng/mL threshold, so it is evidence that ovulation occurred.";
+    } else if (nmol >= 16) {
+      band = "equivocal (16–30 nmol/L)"; cls = "warn";
+      text = "In the equivocal range: a single value here neither confirms nor excludes ovulation. Repeat at the correct time, or correlate with the imaging.";
+    } else if (nmol >= 9.5) {
+      /* 30 nmol/L is NICE's threshold; ASRM accepts >3 ng/mL (≈9.5 nmol/L) as
+         evidence that ovulation occurred, provided the sample was timed. The
+         app reports the disagreement instead of silently picking one. */
+      band = "ovulatory by the ASRM threshold but below NICE's (>30 nmol/L)"; cls = "warn";
+      text = "Above the ASRM 3 ng/mL (≈9.5 nmol/L) threshold, which it accepts as evidence that ovulation occurred on correctly timed sampling, but below the NICE >30 nmol/L band. Report the threshold you are applying rather than calling this a pass or a failure.";
+    } else {
+      band = "below both published thresholds"; cls = "warn";
+      text = "Below both the NICE >30 nmol/L band and the ASRM 3 ng/mL (≈9.5 nmol/L) threshold. That is consistent with sampling before ovulation, an anovulatory cycle, or a mistimed sample — the timing matters as much as the number.";
+    }
+    var ml = fMidLuteal(cycle);
+    var timing = "";
+    if (ml) {
+      timing = " The correct window for this cycle was around " + formatDate(parseLocalDate(ml.iso)) + " (day " + ml.day + "), seven days before the expected period.";
+    }
+    var eo = fExpectedOv(cycle);
+    var assumed = eo.source === "cycle";
+    if (assumed) timing += " That window assumes a " + clamp(num(cycle.luteal) || 14, 10, 16) + "-day luteal phase — record the ovulation date if you know it, and the window moves with it.";
+    return {
+      value: raw, unit: unit, nmol: Math.round(nmol * 10) / 10, ng: Math.round(ng * 100) / 100,
+      band: band, cls: cls, text: text + timing, window: ml ? ml.iso : null, windowDay: ml ? ml.day : null
+    };
+  }
+  function fProgText(cycle) {
+    var p = fProgAssess(cycle);
+    if (!p) return "";
+    return "Mid-luteal progesterone " + p.value + " " + (p.unit === "ng" ? "ng/mL" : "nmol/L") +
+      (p.unit === "ng" ? " (≈ " + p.nmol + " nmol/L)" : " (≈ " + p.ng + " ng/mL)") + " — " + p.band + ". " + p.text +
+      " A progesterone rise confirms luteinisation, not follicular rupture.";
+  }
+  function fPaintProgNote() {
+    var host = document.getElementById("f-prog-note");
+    if (!host) return;
+    var cycle = fReadCycle();
+    var p = fProgAssess(cycle);
+    if (!p) {
+      var ml = fMidLuteal(cycle);
+      host.textContent = "Optional. NICE: sample about 7 days before the expected period" +
+        (ml ? " (around " + formatDate(parseLocalDate(ml.iso)) + " for this cycle)" : "") +
+        ", not on a fixed day 21. Enter >30 nmol/L or >3 ng/mL and the interpretation is written for you.";
+      return;
+    }
+    host.textContent = p.value + " " + (p.unit === "ng" ? "ng/mL" : "nmol/L") + " — " + p.band + ". " + p.text +
+      " A progesterone rise confirms luteinisation, not follicular rupture.";
   }
   function fMidLutealText(cycle) {
     var ml = fMidLuteal(cycle);
@@ -8750,7 +8822,9 @@
       luteal: val("f-luteal") || "14",
       triggerDate: val("f-trigger-date"),
       triggerType: val("f-trigger-type") || "none",
-      ovDate: val("f-ov-date")
+      ovDate: val("f-ov-date"),
+      prog: val("f-prog"),
+      progUnit: val("f-prog-unit") || "nmol"
     };
   }
   function fWriteCycle(c) {
@@ -8771,7 +8845,12 @@
       ovEl.value = ovv;
     }
     document.getElementById("f-trigger-type").value = c.triggerType || "none";
+    var pEl = document.getElementById("f-prog");
+    if (pEl) pEl.value = c.prog == null ? "" : String(c.prog);
+    var puEl = document.getElementById("f-prog-unit");
+    if (puEl) puEl.value = c.progUnit || "nmol";
     fPaintLutealNote();
+    fPaintProgNote();
   }
   /* Luteal length, measured when ovulation was recorded, assumed otherwise.
      Written once so the field note, the next-step card and the print summary
@@ -9046,6 +9125,7 @@
       set("f-final-card", '<div class="card-title">' + fEsc(fin.title) + '</div><div class="impression ' + (fin.cls === "warn" ? "warn" : "") + '"><h3>Structured impression</h3><p>' + fEsc(fin.text) + '</p></div>');
       set("f-next-card", '<div class="card-title">Suggested next step</div><p class="note" style="margin-top:0;color:var(--paper);font-size:13.5px;line-height:1.55;">' +
         fEsc(fNextScanAdvice(cycle, scans)) + '</p>' +
+        (fProgText(cycle) ? '<p class="note" id="f-prog-line">' + fEsc(fProgText(cycle)) + '</p>' : '') +
         (fTriggerWindowText(cycle) ? '<p class="note" id="f-trigger-window">' + fEsc(fTriggerWindowText(cycle)) + '</p>' : '') +
         '<p class="note">Timing bands used here: natural-cycle growth about 1.0–2.0 mm/day to a mature 18–25 mm; stimulated cycles faster and protocol-driven; hCG trigger to oocyte maturation about 36–40 hours. This tool suggests an interval, it does not schedule a procedure.</p>');
     } else {
@@ -9054,7 +9134,8 @@
       set("f-reserve-card", fReserveContextHtml(rec));
       set("f-ohss-card", fOhssHtml(rec, null, cycle));
       set("f-final-card", '<div class="card-title">End-of-tracking interpretation</div><p class="empty">Complete the series (or tick “last scan”) for an end-of-period impression.</p>');
-      set("f-next-card", '<div class="card-title">Suggested next step</div><p class="note" style="margin-top:0;">' + fEsc(fNextScanAdvice(cycle, scans)) + '</p>');
+      set("f-next-card", '<div class="card-title">Suggested next step</div><p class="note" style="margin-top:0;">' + fEsc(fNextScanAdvice(cycle, scans)) + '</p>' +
+        (fProgText(cycle) ? '<p class="note" id="f-prog-line">' + fEsc(fProgText(cycle)) + '</p>' : ''));
     }
 
     var printBtn = document.getElementById("f-print-series");
@@ -9302,6 +9383,13 @@
       el.addEventListener("change", function () { fFlushActive(); renderFolliculometry(); });
       el.addEventListener("blur", function () { fFlushActive(); fRenderPatientList(); });
     });
+    ["f-prog", "f-prog-unit"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener("change", function () { fFlushActive(); fPaintProgNote(); renderFolliculometry(); });
+      el.addEventListener("input", function () { fPaintProgNote(); });
+      el.addEventListener("blur", function () { fFlushActive(); fPaintProgNote(); });
+    });
     ["f-ov-date", "f-luteal", "f-cd1"].forEach(function (id) {
       var el = document.getElementById(id);
       if (!el) return;
@@ -9524,6 +9612,7 @@
     lines.push(fin.title + ": " + fin.text);
     lines.push("Suggested next step: " + fNextScanAdvice(cycle, scans));
     if (fTriggerWindowText(cycle)) lines.push("Trigger: " + fTriggerWindowText(cycle));
+    if (fProgText(cycle)) lines.push("Luteal progesterone: " + fProgText(cycle));
     return lines.join("\n");
   }
   /* Print just the series: a temporary print stylesheet hides the rest of the
@@ -14908,6 +14997,7 @@
     { t: "ICSI", g: "Fertility", m: "Intracytoplasmic sperm injection — a variant of IVF; for dating it behaves exactly like ART (embryo age plus transfer date).", u: "ART dating" },
     { t: "IUI", g: "Fertility", m: "Intrauterine insemination — usually timed 24–42 hours after trigger, often 36–42. The app gives the window and does not schedule the procedure.", u: "Ovulation timing" },
     { t: "OHSS", g: "Fertility", m: "Ovarian hyperstimulation syndrome — a stimulated-cycle complication driven by the granulosa-cell response to hCG. Its published drivers (age, AMH, PCOS, previous OHSS, the ≥11 mm follicle count at trigger, oestradiol, oocyte yield) are listed as counts; this app deliberately does not compute a risk score.", u: "Stimulated cycles" },
+    { t: "Mid-luteal progesterone", g: "Fertility", m: "A blood test about 7 days before the expected period (day 21 only if the cycle is 28 days). NICE: >30 nmol/L is consistent with ovulation, 16–30 is equivocal. ASRM: >3 ng/mL (≈9.5 nmol/L) on correctly timed sampling shows ovulation occurred. It confirms luteinisation, not follicular rupture, and 1 ng/mL = 3.18 nmol/L.", u: "Stimulated and natural cycles" },
     { t: "AMH", g: "Fertility", m: "Anti-Müllerian hormone — a serum marker of the growing follicle pool, in ng/mL (1 ng/mL = 7.14 pmol/L). Shown as reserve and OHSS context beside the antral count; not an ultrasound measurement, not a fertility test, and not a PCOS diagnosis here.", u: "Reserve and OHSS context" },
     { t: "NSAID", g: "Fertility", m: "Non-steroidal anti-inflammatory drug — including COX-2 inhibitors, associated with luteinised unruptured follicle (LUFS) in observational series (35.6% vs 3.4%).", u: "LUFS context" },
     { t: "COX-2", g: "Fertility", m: "Cyclo-oxygenase-2 selective inhibitor — a class of NSAID linked to LUFS; named so the caution is traceable to its source.", u: "LUFS context" },
@@ -15482,7 +15572,7 @@
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", function () {
     if (window.self !== window.top) return;
-    var reg = function () { navigator.serviceWorker.register("sw.js?v=74").catch(function () {}); };
+    var reg = function () { navigator.serviceWorker.register("sw.js?v=75").catch(function () {}); };
     if ("requestIdleCallback" in window) requestIdleCallback(reg, { timeout: 2500 });
     else setTimeout(reg, 800);
   });
@@ -15494,7 +15584,7 @@ if ("serviceWorker" in navigator) {
      improvement working offline, on the APK, and when sw.js is bypassed. */
   try {
     var fs = document.createElement("script");
-    fs.src = "follicle-folder-fix.js?v=74";
+    fs.src = "follicle-folder-fix.js?v=75";
     fs.async = true;
     fs.onerror = function () {};
     (document.body || document.head).appendChild(fs);
