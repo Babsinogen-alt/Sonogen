@@ -1971,7 +1971,7 @@
       <div class="card ref-block">
         <h2>Gynaecology & organ size</h2>
         <ul>
-          <li><strong>IOTA Simple Rules.</strong> Timmerman et al., <em>BMJ</em> 2008. Malignant = M-feature(s) and no B-feature; both or neither = inconclusive. ADNEX is not implemented.</li>
+          <li><strong>IOTA two-step strategy.</strong> Timmerman et al., <em>Ultrasound Obstet Gynecol</em> 2026;67:702–724 (consensus) and Van Calster et al., <em>BMJ</em> 2014;349:g5920 (ADNEX). Step 1: the four benign descriptors (BD1 ground-glass endometrioma, BD2 mixed/shadowing dermoid — both premenopausal and under 10 cm; BD3 anechoic with regular wall under 10 cm; BD4 any other regular-walled unilocular cyst under 10 cm) put a mass in O-RADS 2 with a risk estimated under 1%. Step 2: ADNEX — age, CA-125, centre type, lesion diameter, largest solid diameter, more than 10 locules, papillary projections, shadows, ascites — gives a risk of malignancy read against O-RADS bands (&lt;1%, 1–&lt;10%, 10–&lt;50%, ≥50%). Simple Rules (Timmerman, <em>BMJ</em> 2008: M-feature and no B-feature = malignant, both or neither = inconclusive) is still displayed but is no longer the recommended path. ADNEX is a published equation reproduced here and checked against the worked examples in both source papers; it is not the certified IOTA/Gynaia calculator.</li>
           <li><strong>PCOM.</strong> Rotterdam ESHRE/ASRM 2003: \u226512 follicles 2–9 mm in either ovary and/or ovarian volume >10 mL. AE-PCOS 2014 (Dewailly et al.): with modern TV transducers, FNPO \u226520 is preferred; volume >10 mL remains an alternative. International evidence-based PCOS guideline 2018/2023: FNPO \u226520 and/or volume \u226510 mL (8 MHz+ TV). Exclude a dominant follicle >10 mm or corpus luteum. PCOM is not a PCOS diagnosis.</li>
           <li><strong>Cyst follow-up.</strong> Levine et al., SRU consensus. Ovarian volume: Raffone/SIGO-SIE 2022. No single postmenopausal cutoff is asserted.</li>
           <li><strong>Endometrium.</strong> Postmenopausal bleeding often ≤5 mm reassuring; asymptomatic postmenopausal often ~≤11 mm; premenopausal by cycle phase.</li>
@@ -2095,6 +2095,7 @@
         <li><strong>3.4.0</strong> (11 Oct 2026) — Worksheet drafts (continue, duplicate, delete, finalize), report revisions that keep the earlier final copy, optional age/sex/referrer/exam date, a local growth-scan checklist, and a region label that changes spelling only. Formulas unchanged.</li>
         <li><strong>3.3.0</strong> (10 Oct 2026) — NICHD 2017 four-parameter biometric age (Skupski Table 2, millimetres) beside Hadlock 1984. The two are not averaged. Neither replaces an established CRL, ART, or typed obstetric age. Formulas already in the dating engine are unchanged.</li>
         <li><strong>3.2.0</strong> (9 Oct 2026) — Interval comparison now includes CPR, MCA-PSV MoM, breast size, liver, spleen, vessels, atrium, and IPP when those values were saved, and prints the change since the last visit (including UA-PI). Doppler and twin wrap-up name the DV a-wave, uterine-artery PI, and that one biometry set is not discordance or TTTS. Formula audit shows cephalic index, FL/AC, and each parameter’s gestational age. Formulas unchanged.</li>
+        <li><strong>3.54.0</strong> (8 Dec 2026) — The app’s own ovarian and breast outputs now speak the current consensus, instead of describing it in a footnote while producing something older. <em>Ovarian masses.</em> The IOTA Group’s April 2026 consensus replaced the Simple Rules verdict with a two-step strategy, and both steps are now real. <strong>Step 1</strong> tests the four benign descriptors — BD1 ground-glass cyst in a premenopausal woman (endometrioma), BD2 mixed-echogenicity cyst with shadowing (dermoid), BD3 anechoic regular-walled cyst, BD4 any other regular-walled unilocular cyst, all under 10 cm — and reports <strong>O-RADS 2</strong> with the consensus’s sub-1% estimate when one applies. <strong>Step 2</strong> runs <strong>ADNEX</strong> with the coefficients from Van Calster et al., <em>BMJ</em> 2014 supplementary appendix D, or the separately fitted no-CA-125 model from <em>BMJ</em> 2020 when the marker is blank. It reports the risk of malignancy, the four malignant subtypes, the benign probability, the proportion of solid tissue, and the O-RADS band the 2026 consensus maps it to (&lt;1%, 1–&lt;10%, 10–&lt;50%, ≥50%), then carries all of that into the structured impression. The panel gained the fields the model actually needs — cyst fluid echogenicity, the &gt;10-locule threshold, and the examination centre — and the papillary count went from three buckets to 0, 1, 2, 3, ≥4 because ADNEX needs the number. A stored value from the old 1–3 bucket is refused rather than read as 3. <em>One guard worth naming.</em> A benign descriptor must never calm a suspicious mass, and the first build proved how easy that is to get wrong: a unilocular cyst with a 59 mm solid nodule and ascites was being labelled BD3, because the descriptor only asked about the cyst fluid. Solid tissue of 3 mm or more, a papillary projection, an irregular wall, or ascites now take the mass out of step 1 whatever the fluid looks like, and the panel says which of those stopped it. Simple Rules is still shown, labelled as the 2008 path. <em>Breast.</em> The BI-RADS® panel was still describing masses in 2013 wording while the ledger said so. It now uses <strong>BI-RADS v2025</strong>: <strong>lobulated</strong> as a fourth shape, <strong>non-parallel</strong> and <strong>non-circumscribed</strong>, <strong>mixed solid and cystic</strong> for what used to be complex cystic and solid, <strong>shadowing</strong> with the <em>combined</em> pattern retired, <strong>avascular</strong> and <strong>peripheral vascularity</strong>, and a whole <strong>non-mass lesion</strong> finding type with distribution, echo pattern, and posterior features. Old terms no longer reach the lexicon line, the impression, or the report. <em>The part that matters most.</em> A copied equation is worth nothing unless it is checked, so the four worked examples printed in the source papers (BMJ 2014 with and without CA-125, and Van Calster 2015 cases 1 and 2) are asserted against the engine on every build: the four cases must land within half of the published rounding unit, all four currently reproduce to the printed 0.1 percentage point, and a coefficient typo now fails the suite instead of shipping. The band boundaries are asserted too — 0.99%, 1.00%, 9.99%, 10.00%, 49.99% and 50.00% each fall on the stated side. ADNEX is a published model, not the certified IOTA/Gynaia calculator, and it is not a diagnosis or an operative decision. 347 checks. Every pre-existing threshold is unchanged.</li>
         <li><strong>3.53.0</strong> (8 Dec 2026) — Two hundred harder questions, an explanation for every wrong option, and four topics that did not exist. <em>The quiz grows.</em> The bank had 320 items in eight topics, each testing a single fact. It now carries <strong>757 in twelve</strong>, and the 437 new ones are clinical vignettes in USMLE shape: a patient, a number, a decision. They live in <code>data/quiz-pack/</code>, one module per topic, and <code>node tools/banks.js packs</code> merges them into <code>data/banks.v1.json</code> — so the file the app fetches is still the file it uses, and re-running the merge cannot duplicate an item. Coverage was the point: dating 83, biometry 83, Doppler 83, anomaly 85, follicle 74, organ 74, gynaecology 59, lexicon 66, impression 45, and four topics added outright — <strong>early pregnancy &amp; OB emergency</strong>, <strong>gynaecology deep dive</strong>, <strong>physics, artefacts &amp; safety</strong> and the <strong>biophysical profile</strong>. <em>Every option is explained.</em> Each new item carries a rationale for all four choices. The results screen renders them index-aligned with the options: the correct one is labelled <em>why this is right</em>, the one you picked <em>why your answer is wrong</em>, and the others <em>why this is wrong</em>. Colour never carries that meaning alone — the labels are words. <em>The shortcuts are closed.</em> The packs are written with the answer first, so the merge rotates each option list and its four rationales together into a position that keeps the key spread (15/126/126/125 across A–D) and prefers a slot that is not the longest option. A verify step now asserts, per item, that exactly one rationale is marked correct, that it sits on the answer key, that every rationale is substantive, and that no two stems or options duplicate. <em>Four real bugs, found by the tests rather than guessed.</em> Submitting a topic with nothing answered graded every item wrong and offered a 0% result and a certificate; an empty attempt is now refused with a sentence saying why. The quiz home page claimed &ldquo;eight topics, 40 questions each&rdquo;, which had been false since the first extra topic landed — it now counts the bank. A quiz topic that resolved to no questions crashed the render; it now says so and offers the way back. And the typo repair in search kept only the 8,000 commonest words in the bank, which was fine at 320 questions and silently stopped repairing genuine clinical words once the advanced pack pushed them past the cut; the cap is gone. <em>Loading.</em> Opening the quiz while the banks were still on the wire showed &ldquo;0 scenarios&rdquo; on every card — a false statement, not just a slow screen — so the quiz home now requests the banks and re-renders when they land. <em>Appearance.</em> The topic cards carry a soft wash of the brand, cyan and amber palettes with an arrow, and the page wash has a third warm pool. <em>Evidence:</em> ten new browser assertions sit the whole physics topic and check four rationale rows per item and both word labels; the build checks counts, rationales, the answer key and duplicates. 279 checks. Every formula, threshold and reference range is unchanged.</li>
         <li><strong>3.52.0</strong> (8 Dec 2026) — The quarterly re-check, done and written down. <em>Two lexicons were revised.</em> The IOTA Group published a new consensus statement in April 2026 (<em>Ultrasound Obstet Gynecol</em> 2026;67:702&ndash;724): the ten B- and M-features behind Simple Rules are unchanged, but the statement retires several descriptive terms, defines a solid component as at least 3&nbsp;mm in one diameter, and now recommends a <strong>two-step strategy</strong> &mdash; benign descriptors, then the ADNEX model, with the risk read against O-RADS bands. The ACR published <strong>BI-RADS&reg; v2025</strong>: <em>complex cystic and solid</em> becomes <strong>mixed solid and cystic</strong>, <em>not parallel</em> and <em>not circumscribed</em> become <strong>non-parallel</strong> and <strong>non-circumscribed</strong>, the <em>combined</em> posterior pattern gives way to <strong>shadowing</strong>, <strong>lobulated</strong> returns as a mass shape, and a whole <strong>non-mass lesion</strong> category appears. This app still classifies with the 2008 Simple Rules and computes no ADNEX percentage, and still describes masses in 2013 breast wording. Rather than pretend otherwise, the ovarian panel and the review ledger now say exactly that, name the editions, and list the descriptors a report should carry whichever path the department uses. ACR TI-RADS was checked too: still 2017, because no revision has been published. <em>One word had to go.</em> A scan with cardiac activity present was reported as &ldquo;consistent with a <strong>viable</strong> intrauterine pregnancy&rdquo;. The 2024 SRU first-trimester lexicon discourages <em>viable</em> and <em>nonviable</em> &mdash; at an early scan they predict a future outcome the image cannot show, and at any gestation viability is a counselling judgement about delivery. It now reads &ldquo;consistent with an intrauterine pregnancy with cardiac activity present&rdquo;, which is what the images support. The MSD note on Dating follows the same lexicon: &ldquo;early pregnancy loss&rdquo;, not &ldquo;early pregnancy failure&rdquo;. <em>Evidence:</em> seventeen new assertions check that no retired term appears as a finding, that no scan is called viable, that the ledger cites the 2026 IOTA volume and pages and the v2025 breast edition, and that the app states it has <em>not</em> adopted the newer breast wording. The snapshot's percent normaliser collapsed the four O-RADS boundary figures, which is why the About panel records 1,592 characters added for 1,583 of real markup. 267 checks. Every threshold and criterion is unchanged.</li>
         <li><strong>3.51.0</strong> (8 Dec 2026) — The gynae organ view stops guessing the cycle phase, and stops issuing orders. <em>The defect:</em> the endometrial context selector offered three options — postmenopausal with bleeding, postmenopausal asymptomatic, and &ldquo;premenopausal&rdquo; — and the premenopausal branch applied the <strong>late follicular</strong> thresholds to every value it was given, labelling the result &ldquo;Thin for the late follicular phase&rdquo;. A 4&nbsp;mm lining on day 3, which is normal while the cavity is shedding, was therefore flagged as thin against a phase the reader had never claimed. The shared engine already knew the menstrual phase was different; the panel simply never asked. <em>The fix:</em> the selector now asks <em>where in the cycle</em> — during or just after a period, early follicular, late follicular / peri-ovulatory, secretory, or not stated — and the reference range and wording for that phase are quoted, from the same engine Folliculometry uses. With no phase stated the panel shows the phase-dependent ranges and makes no thin/thick call at all. During shedding no green verdict is printed, because the engine&rsquo;s own sentence says thickness there is not a lining-quality assessment. <em>And the postmenopausal cards:</em> &ldquo;Above threshold — biopsy indicated&rdquo; became the threshold plus what the guideline does with it, because the app reports thresholds and does not order procedures; &ldquo;Reassuring, low risk&rdquo; was removed entirely, since postmenopausal bleeding is investigated whatever the thickness and a thin lining does not exclude every cause. <em>Evidence:</em> 33 new assertions drive the real selector and the rendered card through all five contexts, including that an unstated phase is never read as late follicular, that 4&nbsp;mm during a period is not called thin, that 4&nbsp;mm in the late follicular phase still is, and that neither postmenopausal branch issues an order or a risk verdict. 250 checks. Every formula, threshold and reference range is unchanged.</li>
@@ -2152,8 +2153,8 @@
           <li><strong>AMH (ASRM; laboratory reference ranges).</strong> 1 ng/mL = 7.14 pmol/L, assay dependence, and “reserve markers are not a fertility test” are unchanged.</li>
           <li><strong>Luteal progesterone (NICE; ASRM).</strong> &gt;30 nmol/L consistent with ovulation, 16–30 equivocal, &gt;3 ng/mL (≈9.5 nmol/L) on correctly timed sampling as ASRM evidence — and the statement that NICE and ASRM disagree in between — are unchanged.</li>
           <li><strong>Thyroid (ACR TI-RADS 2017).</strong> The five categories, the point weights, and the size thresholds for FNA versus follow-up are unchanged; the app still calls FNA a recommendation, not an order.</li>
-          <li><strong>Breast (ACR BI-RADS® v2025, published 2026).</strong> The lexicon was revised, and this entry now says which edition the app actually uses rather than implying it is current. v2025 renames <em>complex cystic and solid</em> to <strong>mixed solid and cystic</strong>, replaces <em>not parallel</em> and <em>not circumscribed</em> with <strong>non-parallel</strong> and <strong>non-circumscribed</strong>, drops the <em>combined</em> posterior pattern in favour of <strong>shadowing</strong>, reintroduces <strong>lobulated</strong> as a mass shape, renames vascularity <em>absent</em> as <strong>avascular</strong>, and adds a whole <strong>non-mass lesion</strong> category plus the echogenic pseudocapsule and echogenic rind. Those terms are <em>not</em> adopted here yet, so this app describes masses in 2013 wording and says so instead of presenting old wording as current. No point score is implied and the category stays reader-assigned either way. If your department has moved to v2025, write the report in v2025 terms and use this app for the size and feature checks.</li>
-          <li><strong>Adnexal masses (IOTA Simple Rules, Timmerman 2008; RMI, Jacobs 1990; IOTA 2026 consensus).</strong> The 10 features, the “both or neither = inconclusive” rule and RMI = U × M × CA-125 with the 200 referral cut-off are unchanged. The IOTA Group published a revised consensus statement in April 2026 (Timmerman et al., <em>Ultrasound Obstet Gynecol</em> 2026;67:702–724). The ten B- and M-features survive it unchanged, but it retires several descriptive terms, defines a solid component as at least 3 mm in one diameter, and now recommends a two-step strategy — benign descriptors, then the ADNEX model, with the risk read against O-RADS bands (&lt;1%, 1–&lt;10%, 10–&lt;50%, ≥50%). This app still classifies with Simple Rules and computes no ADNEX percentage, and the ovarian panel now says so and lists the descriptors a report should carry either way.</li>
+          <li><strong>Breast (ACR BI-RADS® v2025).</strong> <em>Adopted.</em> The breast panel now offers the v2025 descriptor set: <strong>lobulated</strong> as a fourth mass shape, <strong>non-parallel</strong> orientation, <strong>non-circumscribed</strong> margins (indistinct, angular, microlobulated, spiculated), <strong>mixed solid and cystic</strong> replacing <em>complex cystic and solid</em>, <strong>shadowing</strong> with the <em>combined</em> pattern retired, <strong>avascular</strong> and <strong>peripheral vascularity</strong>, and a separate <strong>non-mass lesion</strong> finding type with distribution (focal, linear, segmental, regional, multiple), echo pattern, and posterior features — shape and margin do not apply to it. The retired terms no longer appear anywhere in the app's output. What is <em>not</em> adopted: the glandular tissue component (GTC) qualifier and the expanded lymph-node section, which would need fields this helper does not collect. No point score is implied and the category stays reader-assigned.</li>
+          <li><strong>Adnexal masses (IOTA Simple Rules, Timmerman 2008; RMI, Jacobs 1990; IOTA 2026 consensus).</strong> The 10 features, the “both or neither = inconclusive” rule and RMI = U × M × CA-125 with the 200 referral cut-off are unchanged. The IOTA Group published a revised consensus statement in April 2026 (Timmerman et al., <em>Ultrasound Obstet Gynecol</em> 2026;67:702–724). The ten B- and M-features survive it unchanged, but it retires several descriptive terms, defines a solid component as at least 3 mm in one diameter, and replaces the rule-based verdict with a two-step strategy — benign descriptors, then the ADNEX model, with the risk read against O-RADS bands (&lt;1%, 1–&lt;10%, 10–&lt;50%, ≥50%). <em>Adopted.</em> The ovarian panel now tests the four benign descriptors (BD1–BD4), reports O-RADS 2 when one applies, and computes the ADNEX risk of malignancy with the published coefficients — the BMJ 2014 model with CA-125, or the separately fitted BMJ 2020 model when CA-125 is blank — showing the four malignant subtypes, the benign probability, the proportion of solid tissue, and the O-RADS band. Simple Rules is still shown, labelled as the 2008 path. The ADNEX engine reproduces all four worked examples printed in the source papers to the printed 0.1 percentage point, and the automated suite re-runs those four cases on every build. ADNEX is a published equation, not the certified IOTA/Gynaia calculator, and it is a risk estimate rather than a diagnosis.</li>
         </ul>
         <p class="note">What this review did <em>not</em> do: it did not re-download every source, and it did not check whether a society has issued a newer statement than the one cited. Where a newer edition exists that this app has not adopted, the app cites the version it actually uses. If you are relying on one of these thresholds for a management decision, read the cited paper or guideline yourself — that is the point of citing it.</p>
       </details>
@@ -2219,7 +2220,7 @@
   /* If the device report says the script did not run, this line is what makes
      that provable: it is reached once the whole 1.1 MB body has parsed. */
   window.__sonogenScriptRan = true;
-  window.__BUILD = "3.53.0";
+  window.__BUILD = "3.54.0";
   /* "Icons not responding" is, mechanically, "this control has no listener".
      Record which nodes ever received one, so the device report can say how
      many controls were actually connected on the machine that is failing
@@ -4883,8 +4884,11 @@
   /* IOTA Simple Rules (Timmerman et al., BMJ 2008). Verified against the IOTA Group's
      2026 consensus update (Ultrasound Obstet Gynecol 2026;67:702-724): the ten B/M
      features are unchanged there; what changed is terminology and the recommendation
-     to move to benign descriptors + ADNEX. This app deliberately keeps the 2008
-     rule-based classification and computes no ADNEX risk. Original note:
+     to move to benign descriptors + ADNEX. Since 3.54.0 the app runs the full
+     two-step strategy: benign descriptors first (see the ovary result branch),
+     then adnexRisk() below, which reproduces the published ADNEX equations.
+     The 2008 rule-based classification is still computed and still displayed,
+     labelled as the older path. Original note:
      feature definitions cross-verified against
      Nunes et al. meta-analysis (UOG 2014), Xie et al. (J Ovarian Res 2022), and the IOTA group's own
      AJUM key-findings summary — all identical on the 10 feature definitions and the decision algorithm.
@@ -4923,6 +4927,115 @@
 
     return { b: b, m: m, bHit: bHit, mHit: mHit, verdict: verdict };
   }
+
+  /* ADNEX (Van Calster et al., BMJ 2014;349:g5920), the multivariate arm of the
+     IOTA 2026 two-step strategy. Multinomial logistic regression with four
+     linear predictors (borderline, stage I, stage II-IV, secondary metastatic,
+     each versus benign); P(benign) = 1 / (1 + sum exp(z)), and the total risk
+     of malignancy is 1 - P(benign).
+
+     Coefficients: BMJ 2014 supplementary appendix D for the model with CA-125;
+     the separately fitted model without CA-125 (Van Calster et al., BMJ
+     2020;370:m2614, appendix 4) is used when CA-125 is blank. It is NOT the
+     CA-125 model with that term set to zero, which is why it has its own rows.
+
+     Predictors, in the order the coefficient rows are written:
+     age (y), log2 CA-125 (U/mL), log2 maximum lesion diameter (mm),
+     proportion solid tissue (= largest solid diameter / lesion diameter) and
+     its square, >10 cyst locules, number of papillary projections (0-3, 4 =
+     more than three), acoustic shadows, ascites, oncology-centre type.
+
+     Verified against every worked example printed in the two source papers
+     (see adnexSelfTest below): BMJ 2014 with and without CA-125, and the two
+     Van Calster 2015 teaching cases, all to the printed 0.1 percentage point.
+
+     This is a copy of a published equation, not the certified IOTA/Gynaia
+     application, and it is a risk figure, not a diagnosis or a treatment plan. */
+  var ADNEX_COEF = {
+    withCA125: [
+      [-7.577663, 0.004506, 0.111642, 0.372046, 6.967853, -5.65588, 1.375079, 0.604238, -2.04157, 0.971061, 0.953043],
+      [-12.276041, 0.017260, 0.197249, 0.873530, 9.583053, -5.83319, 0.791873, 0.400369, -1.87763, 0.452731, 0.452484],
+      [-14.915830, 0.051239, 0.765456, 0.430477, 10.37696, -5.70975, 0.273692, 0.389874, -2.35516, 1.348408, 0.459021],
+      [-11.909267, 0.033601, 0.276166, 0.449025, 6.644939, -2.30330, 0.899980, 0.215645, -2.49845, 1.636407, 0.808887]
+    ],
+    withoutCA125: [
+      [-7.412534, 0.003489, 0, 0.430701, 7.117925, -5.74135, 1.343699, 0.607211, -2.11885, 1.167767, 0.983227],
+      [-12.201607, 0.017607, 0, 0.98728, 10.07145, -6.17742, 0.763081, 0.410449, -1.98073, 0.77054, 0.543677],
+      [-12.826207, 0.045172, 0, 0.759002, 11.83296, -6.64336, 0.316444, 0.390959, -2.94082, 2.691276, 0.929483],
+      [-11.424379, 0.033407, 0, 0.560396, 7.264105, -2.77392, 0.983394, 0.199164, -2.63702, 2.185574, 0.906249]
+    ]
+  };
+
+  /* O-RADS bands as the IOTA 2026 consensus maps them onto ADNEX risk. The
+     upper bound of each band is exclusive except the last. */
+  var ORADS_BANDS = [
+    { max: 0.01, id: 2, label: "O-RADS 2", band: "<1%", text: "almost certainly benign \u2014 conservative management is possible if there are no symptoms" },
+    { max: 0.10, id: 3, label: "O-RADS 3", band: "1 to <10%", text: "low risk \u2014 manageable by a local gynaecologist" },
+    { max: 0.50, id: 4, label: "O-RADS 4", band: "10 to <50%", text: "intermediate risk \u2014 refer to a gynaecological oncologist" },
+    { max: Infinity, id: 5, label: "O-RADS 5", band: "\u226550%", text: "high risk \u2014 gynaecological oncology" }
+  ];
+  function oradsBand(p) {
+    for (var i = 0; i < ORADS_BANDS.length; i++) if (p < ORADS_BANDS[i].max) return ORADS_BANDS[i];
+    return ORADS_BANDS[ORADS_BANDS.length - 1];
+  }
+
+  function adnexRisk(input) {
+    var age = input.age, lesion = input.lesionDiameter, solid = input.solidDiameter;
+    if (age == null || lesion == null || lesion <= 0) return null;
+    if (solid == null) solid = 0;
+    if (solid > lesion) solid = lesion;            /* proportion cannot exceed 1 */
+    var ca = (input.ca125 != null && input.ca125 > 0) ? input.ca125 : null;
+    var pst = solid / lesion;
+    var paps = Math.max(0, Math.min(4, input.papillary == null ? 0 : input.papillary));
+    var x = [
+      1,
+      age,
+      ca != null ? Math.log(ca) / Math.LN2 : 0,
+      Math.log(lesion) / Math.LN2,
+      pst,
+      pst * pst,
+      input.locules10 ? 1 : 0,
+      paps,
+      input.shadows ? 1 : 0,
+      input.ascites ? 1 : 0,
+      input.oncologyCentre ? 1 : 0
+    ];
+    var rows = ca != null ? ADNEX_COEF.withCA125 : ADNEX_COEF.withoutCA125;
+    var z = rows.map(function (row) {
+      var s = 0;
+      for (var i = 0; i < row.length; i++) s += row[i] * x[i];
+      return s;
+    });
+    var ex = z.map(Math.exp);
+    var den = 1 + ex.reduce(function (a, b) { return a + b; }, 0);
+    var p = [1 / den].concat(ex.map(function (e) { return e / den; }));
+    var risk = 1 - p[0];
+    return {
+      usedCA125: ca != null,
+      benign: p[0], borderline: p[1], stageI: p[2], stageIIIV: p[3], metastatic: p[4],
+      risk: risk, proportionSolid: pst, band: oradsBand(risk)
+    };
+  }
+
+  /* The four worked examples the source papers print. Used by the About
+     self-test and by the automated suite, so a coefficient typo cannot ship. */
+  function adnexSelfTest() {
+    var cases = [
+      { name: "BMJ 2014, with CA-125", input: { age: 55, ca125: 42, lesionDiameter: 120, solidDiameter: 20, locules10: true, papillary: 0, shadows: false, ascites: true, oncologyCentre: true }, expect: [37.4, 10.8, 8.4, 11.0, 67.6] },
+      { name: "BMJ 2014, without CA-125", input: { age: 55, ca125: null, lesionDiameter: 120, solidDiameter: 20, locules10: true, papillary: 0, shadows: false, ascites: true, oncologyCentre: true }, expect: [25.2, 8.3, 35.8, 11.5, 80.9] },
+      { name: "Van Calster 2015, case 1", input: { age: 59, ca125: 153, lesionDiameter: 59, solidDiameter: 59, locules10: false, papillary: 0, shadows: false, ascites: true, oncologyCentre: true }, expect: [1.6, 4.6, 67.9, 21.2, 95.3] },
+      { name: "Van Calster 2015, case 2", input: { age: 48, ca125: 22, lesionDiameter: 66, solidDiameter: 27, locules10: false, papillary: 1, shadows: false, ascites: false, oncologyCentre: true }, expect: [18.7, 13.3, 5.9, 3.0, 40.9] }
+    ];
+    var out = [];
+    cases.forEach(function (c) {
+      var r = adnexRisk(c.input);
+      var got = [r.borderline, r.stageI, r.stageIIIV, r.metastatic, r.risk].map(function (v) { return Math.round(v * 1000) / 10; });
+      var okc = got.every(function (v, i) { return Math.abs(v - c.expect[i]) <= 0.05 + 1e-9; });
+      out.push({ name: c.name, ok: okc, got: got, expect: c.expect });
+    });
+    return out;
+  }
+  try { window.__adnex = adnexRisk; window.__adnexSelfTest = adnexSelfTest; window.__oradsBand = oradsBand; } catch (eAdnex) {}
 
   function ageMonthsFrom(id, unitId) {
     var age = num(val(id)), unit = val(unitId);
@@ -5085,8 +5198,8 @@
         '<div class="field"><label>Morphology</label><div class="row"><select id="ov-morph"><option value="simple">Simple (unilocular, anechoic, thin wall)</option><option value="complex">Complex (septations, solid component, or mixed echogenicity)</option></select></div></div>' +
         '</div>' +
         '<div class="hairline">' +
-        '<p class="subhead">IOTA Simple Rules (Timmerman et al., BMJ 2008) &mdash; full 10-feature classification</p>' +
-        '<p class="note" style="margin-top:0;">The 10 features below are unchanged in the IOTA Group’s 2026 consensus update (Timmerman et al., <em>Ultrasound Obstet Gynecol</em> 2026;67:702–724). That update revised the <strong>terminology</strong> and now recommends a two-step strategy instead: the IOTA benign descriptors first, then the ADNEX model, with the resulting risk read against O-RADS categories. This app still classifies with Simple Rules and computes no ADNEX percentage, so a result here is a rule-based classification, not a risk figure. Describing the mass in the revised terms — solid component diameter, number of papillary projections, locule count, shadows, ascites — keeps a report valid whichever path the department uses.</p>' +
+        '<p class="subhead">IOTA 2026 two-step strategy &mdash; benign descriptors, then ADNEX</p>' +
+        '<p class="note" style="margin-top:0;">The IOTA Group’s 2026 consensus (Timmerman et al., <em>Ultrasound Obstet Gynecol</em> 2026;67:702–724) keeps the ten Simple Rules features unchanged but replaces the rule-based verdict with a two-step strategy. <strong>Step 1</strong> asks whether a benign descriptor applies; if one does, the mass is O-RADS 2 and the risk of malignancy is estimated below 1%. <strong>Step 2</strong>, for every mass with no benign descriptor, runs <strong>ADNEX</strong> and reads the resulting risk against the O-RADS bands. All three appear below: the descriptors, the Simple Rules you may still see used, and the ADNEX figure. ADNEX is a published equation reproduced here and checked against the worked examples in the source papers — it is a risk estimate, not a diagnosis.</p>' +
         '<div class="field"><label>Structure</label><div class="row"><select id="ov-structure">' +
         '<option value="unilocular">Unilocular (purely cystic)</option>' +
         '<option value="multilocular">Multilocular, no solid part</option>' +
@@ -5094,14 +5207,21 @@
         '<option value="multi-solid">Multilocular with a solid component</option>' +
         '<option value="solid">Solid (entirely or almost entirely)</option>' +
         '</select></div></div>' +
+        '<div class="field"><label>Cyst fluid echogenicity</label><div class="row"><select id="ov-fluid">' +
+        '<option value="anechoic">Anechoic (black)</option>' +
+        '<option value="groundglass">Ground-glass / homogeneous low-level echoes</option>' +
+        '<option value="mixed">Mixed echogenicity</option>' +
+        '<option value="other">Other (haemorrhagic, fluid-fluid level, not assessed)</option>' +
+        '</select></div></div>' +
         '<label class="check-row"><input type="checkbox" id="ov-irregular"> Irregular wall / internal surface</label>' +
         '<div class="grid2">' +
         '<div class="field"><label>Largest diameter, whole mass</label><div class="row"><input id="ov-diam" type="number" inputMode="decimal" step="1" placeholder="\u2014"><span class="suffix">mm</span></div></div>' +
         '<div class="field"><label>Largest solid component</label><div class="row"><input id="ov-soliddiam" type="number" inputMode="decimal" step="1" placeholder="\u2014"><span class="suffix">mm</span></div></div>' +
         '</div>' +
+        '<label class="check-row"><input type="checkbox" id="ov-locules10"> More than 10 cyst locules (count them \u2014 ADNEX needs the threshold, not the word &ldquo;multilocular&rdquo;)</label>' +
         '<label class="check-row"><input type="checkbox" id="ov-shadows"> Acoustic shadows present</label>' +
         '<label class="check-row"><input type="checkbox" id="ov-ascites"> Ascites present</label>' +
-        '<div class="field"><label>Papillary projections</label><div class="row"><select id="ov-papillary"><option value="none">None seen</option><option value="1to3">1\u20133</option><option value="4plus">\u2265 4</option></select></div></div>' +
+        '<div class="field"><label>Papillary projections (height \u2265 3 mm)</label><div class="row"><select id="ov-papillary"><option value="none">None seen</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4plus">\u2265 4</option></select></div></div>' +
         '<div class="field"><label>Colour Doppler score</label><div class="row"><select id="ov-colorscore"><option value="1">1 \u2014 no flow</option><option value="2">2 \u2014 minimal flow</option><option value="3">3 \u2014 moderate flow</option><option value="4">4 \u2014 very strong flow</option></select></div></div>' +
         '</div>' +
         '<div class="hairline">' +
@@ -5114,9 +5234,17 @@
         '<label class="check-row"><input type="checkbox" id="rmi-ascites"> Ascites</label>' +
         '<label class="check-row"><input type="checkbox" id="rmi-mets"> Evidence of metastases</label>' +
         '<p class="note">RCOG Green-top Guideline 34 commonly uses RMI \u2265200 for gynae-oncology referral. RMI does not replace IOTA in an inconclusive mass.</p>' +
+        '</div>' +
+        '<div class="hairline">' +
+        '<p class="subhead">ADNEX \u2014 examination centre</p>' +
+        '<div class="field"><label>Where was the scan done?</label><div class="row"><select id="ov-centre">' +
+        '<option value="other">Other hospital / clinic</option>' +
+        '<option value="oncology">Gynaecological oncology referral centre</option>' +
+        '</select></div></div>' +
+        '<p class="note">ADNEX weights the centre, because the prior odds of malignancy differ between a general clinic and an oncology referral centre. Answer for the centre where this scan was performed, not where the patient will be referred.</p>' +
         '</div>';
       set("organ-inputs", html);
-      wireOrganInputs(["ov-stage", "ov-age", "ov-l", "ov-w", "ov-h", "ov-fnpo", "ov-fnpo2", "ov-pcom-excl", "ov-cyst", "ov-morph", "ov-structure", "ov-irregular", "ov-diam", "ov-soliddiam", "ov-shadows", "ov-ascites", "ov-papillary", "ov-colorscore", "ov-meno", "ov-ca125", "rmi-multi", "rmi-solid", "rmi-bilat", "rmi-ascites", "rmi-mets"]);
+      wireOrganInputs(["ov-stage", "ov-age", "ov-l", "ov-w", "ov-h", "ov-fnpo", "ov-fnpo2", "ov-pcom-excl", "ov-cyst", "ov-morph", "ov-structure", "ov-fluid", "ov-locules10", "ov-centre", "ov-irregular", "ov-diam", "ov-soliddiam", "ov-shadows", "ov-ascites", "ov-papillary", "ov-colorscore", "ov-meno", "ov-ca125", "rmi-multi", "rmi-solid", "rmi-bilat", "rmi-ascites", "rmi-mets"]);
     } else if (organSection === "vessels") {
       html = '<div class="card-title">Abdominal Vessels</div>' +
         '<div class="grid2">' +
@@ -5233,16 +5361,21 @@
       set("organ-inputs", html);
       wireOrganInputs(["ca-psv","ca-edv","ca-ratio","ca-plaque","ca-near","ca-occl"]);
     } else if (organSection === "birads") {
-      html = '<div class="card-title">BI-RADS ultrasound lexicon (ACR Atlas 5th ed.)</div>' +
+      html = '<div class="card-title">BI-RADS\u00ae ultrasound lexicon (ACR v2025)</div>' +
         '<p class="subhead">This is a reporting helper, not a point score. You assign the assessment category. The engine only flags when descriptors and category are discordant.</p>' +
-        '<div class="field"><label>Shape</label><div class="row"><select id="br-shape"><option value="oval">Oval</option><option value="round">Round</option><option value="irregular">Irregular</option></select></div></div>' +
-        '<div class="field"><label>Orientation</label><div class="row"><select id="br-orient"><option value="parallel">Parallel (wider-than-tall)</option><option value="notparallel">Not parallel (taller-than-wide)</option></select></div></div>' +
+        '<div class="field"><label>Finding type</label><div class="row"><select id="br-type">' +
+        '<option value="mass">Mass</option>' +
+        '<option value="nonmass">Non-mass lesion</option>' +
+        '</select></div></div>' +
+        '<div id="br-mass-block">' +
+        '<div class="field"><label>Shape</label><div class="row"><select id="br-shape"><option value="oval">Oval</option><option value="lobulated">Lobulated</option><option value="round">Round</option><option value="irregular">Irregular</option></select></div></div>' +
+        '<div class="field"><label>Orientation</label><div class="row"><select id="br-orient"><option value="parallel">Parallel (wider-than-tall)</option><option value="notparallel">Non-parallel (taller-than-wide)</option></select></div></div>' +
         '<div class="field"><label>Margin</label><div class="row"><select id="br-margin">' +
         '<option value="circ">Circumscribed</option>' +
-        '<option value="indistinct">Not circumscribed \u2014 indistinct</option>' +
-        '<option value="angular">Not circumscribed \u2014 angular</option>' +
-        '<option value="microlob">Not circumscribed \u2014 microlobulated</option>' +
-        '<option value="spiculated">Not circumscribed \u2014 spiculated</option>' +
+        '<option value="indistinct">Non-circumscribed \u2014 indistinct</option>' +
+        '<option value="angular">Non-circumscribed \u2014 angular</option>' +
+        '<option value="microlob">Non-circumscribed \u2014 microlobulated</option>' +
+        '<option value="spiculated">Non-circumscribed \u2014 spiculated</option>' +
         '</select></div></div>' +
         '<div class="field"><label>Echo pattern</label><div class="row"><select id="br-echo">' +
         '<option value="anechoic">Anechoic</option>' +
@@ -5250,19 +5383,39 @@
         '<option value="iso">Isoechoic</option>' +
         '<option value="hypo" selected>Hypoechoic</option>' +
         '<option value="hetero">Heterogeneous</option>' +
-        '<option value="complex">Complex cystic and solid</option>' +
+        '<option value="complex">Mixed solid and cystic</option>' +
         '</select></div></div>' +
         '<div class="field"><label>Posterior features</label><div class="row"><select id="br-post">' +
         '<option value="none">No posterior features</option>' +
         '<option value="enhance">Enhancement</option>' +
         '<option value="shadow">Shadowing</option>' +
-        '<option value="combined">Combined pattern</option>' +
         '</select></div></div>' +
+        '</div>' +
+        '<div id="br-nonmass-block" hidden>' +
+        '<div class="field"><label>Distribution</label><div class="row"><select id="br-nm-dist">' +
+        '<option value="focal">Focal</option>' +
+        '<option value="linear">Linear</option>' +
+        '<option value="segmental">Segmental</option>' +
+        '<option value="regional">Regional</option>' +
+        '<option value="multiple">Multiple regions</option>' +
+        '</select></div></div>' +
+        '<div class="field"><label>Echo pattern</label><div class="row"><select id="br-nm-echo">' +
+        '<option value="hypo">Hypoechoic</option>' +
+        '<option value="hyper">Hyperechoic</option>' +
+        '<option value="hetero">Heterogeneous</option>' +
+        '</select></div></div>' +
+        '<div class="field"><label>Posterior features</label><div class="row"><select id="br-nm-post">' +
+        '<option value="none">No posterior features</option>' +
+        '<option value="enhance">Enhancement</option>' +
+        '<option value="shadow">Shadowing</option>' +
+        '</select></div></div>' +
+        '<p class="note">Shape and margin do not apply to non-mass lesions; distribution, echo pattern, and posterior features do.</p>' +
+        '</div>' +
         '<div class="field"><label>Vascularity</label><div class="row"><select id="br-vasc">' +
         '<option value="na">Not assessed</option>' +
-        '<option value="absent">Absent</option>' +
+        '<option value="absent">Avascular</option>' +
         '<option value="internal">Internal vascularity</option>' +
-        '<option value="rim">Vessels in rim</option>' +
+        '<option value="rim">Peripheral vascularity</option>' +
         '</select></div></div>' +
         '<div class="field"><label>Special case</label><div class="row"><select id="br-special">' +
         '<option value="none">None / not a special case</option>' +
@@ -5286,7 +5439,16 @@
         '<option value="6">6 Known biopsy-proven malignancy</option>' +
         '</select></div></div>';
       set("organ-inputs", html);
-      wireOrganInputs(["br-shape","br-orient","br-margin","br-echo","br-post","br-vasc","br-special","br-side","br-size","br-cat"]);
+      wireOrganInputs(["br-type","br-shape","br-orient","br-margin","br-echo","br-post","br-vasc","br-special","br-side","br-size","br-cat","br-nm-dist","br-nm-echo","br-nm-post"]);
+      var brTypeSel = document.getElementById("br-type");
+      function syncBrType() {
+        var nm = brTypeSel && brTypeSel.value === "nonmass";
+        var mb = document.getElementById("br-mass-block"), nb = document.getElementById("br-nonmass-block");
+        if (mb) mb.hidden = !!nm;
+        if (nb) nb.hidden = !nm;
+      }
+      if (brTypeSel) brTypeSel.addEventListener("change", syncBrType);
+      syncBrType();
     }
     renderOrganResult();
   }
@@ -5577,7 +5739,55 @@
           papillary: val("ov-papillary"),
           colorScore: num(val("ov-colorscore"))
         });
-        html += '<div class="hairline"></div><div class="card-title" style="margin-top:0">IOTA Simple Rules</div>';
+        html += '<div class="hairline"></div><div class="card-title" style="margin-top:0">Step 1 \u2014 IOTA benign descriptors (2026)</div>';
+        /* The four benign descriptors of the 2026 consensus. Each needs a
+           unilocular cyst with a regular wall under 10 cm; only the fluid and
+           the shadows differ between them. BD1 and BD2 additionally require a
+           premenopausal patient. */
+        var bdDiam = num(val("ov-diam"));
+        var bdFluid = val("ov-fluid");
+        var bdMeno = val("ov-meno");
+        var bdPremeno = bdMeno !== "post";
+        /* A benign descriptor never covers a mass with solid tissue. The 2026
+           consensus defines a solid component as tissue at least 3 mm in one
+           diameter, so anything below that is not solid tissue - but a solid
+           component of 3 mm or more, a papillary projection of 3 mm or more,
+           or ascites takes the mass out of step 1 whatever the fluid looks
+           like. Without this a unilocular cyst with a 59 mm solid nodule and
+           ascites was being called BD3, which is exactly the "do not calm a
+           suspicious mass with a benign label" failure the statement warns
+           about. */
+        var bdSolidDiam = num(val("ov-soliddiam"));
+        var bdPap = val("ov-papillary");
+        var bdSolidTissue = (bdSolidDiam != null && bdSolidDiam >= 3) || ovStructure !== "unilocular" ||
+          (bdPap != null && bdPap !== "none");
+        var bdAscites = checked("ov-ascites");
+        var bdBase = ovStructure === "unilocular" && !checked("ov-irregular") && bdDiam != null && bdDiam < 100 && !bdSolidTissue && !bdAscites;
+        var bdSolidAny = ovStructure !== "unilocular" || checked("ov-irregular") || bdSolidTissue || bdAscites;
+        var bdHits = [], bdMiss = "";
+        if (bdBase && bdFluid === "groundglass" && bdPremeno) bdHits.push(["BD1", "Unilocular cyst with ground-glass echogenicity and largest diameter <10 cm in a premenopausal woman \u2014 presumed endometrioma"]);
+        if (bdBase && bdFluid === "mixed" && checked("ov-shadows") && bdPremeno) bdHits.push(["BD2", "Unilocular cyst with mixed echogenicity and shadowing and largest diameter <10 cm in a premenopausal woman \u2014 presumed dermoid cyst"]);
+        if (bdBase && bdFluid === "anechoic") bdHits.push(["BD3", "Unilocular cyst with regular walls, anechoic cyst fluid and largest diameter <10 cm \u2014 presumed simple cyst or cystadenoma"]);
+        if (bdBase) bdHits.push(["BD4", "All other unilocular cysts with regular walls and largest diameter <10 cm \u2014 classified as benign"]);
+        if (bdHits.length) {
+          var bdTop = bdHits[0];
+          html += '<div class="impression ok"><h3>O-RADS 2</h3><p>' + bdTop[0] + ' applies \u2014 ' + bdTop[1] + '. The IOTA consensus puts the risk of malignancy below 1% here, so conservative management with clinical and ultrasound follow-up is possible when there are no symptoms.</p></div>';
+          if (bdHits.length > 1) html += '<div class="note">BD4 is the catch-all and is satisfied alongside ' + bdTop[0] + '; name the specific descriptor in the report.</div>';
+          if (bdTop[0] === "BD1" || bdTop[0] === "BD2") html += '<div class="note">BD1 and BD2 are premenopausal descriptors. If she is postmenopausal, set that in the menopausal-status field below and the descriptor no longer applies.</div>';
+          html += '<div class="note">A benign descriptor applies only to a typical picture. A papillary projection, a solid component \u2265 3 mm, ascites, or strong vascularity takes the mass out of step 1 \u2014 describe those and read the ADNEX block below instead.</div>';
+        } else {
+          if (bdAscites) bdMiss = "ascites is recorded \u2014 a benign descriptor never applies with ascites, whatever the cyst looks like";
+          else if (bdSolidTissue) bdMiss = "a solid component of 3 mm or more, or a papillary projection, is recorded \u2014 the descriptors cover unilocular cysts without solid tissue only (IOTA defines a solid component as \u2265 3 mm in one diameter)";
+          else if (ovStructure !== "unilocular") bdMiss = "the descriptors cover unilocular cysts with a regular wall only, so a septation, a multilocular architecture, or a solid structure takes this mass to step 2";
+          else if (checked("ov-irregular")) bdMiss = "an irregular wall takes the mass out of the descriptors, which require a regular wall";
+          else if (bdDiam != null && bdDiam >= 100) bdMiss = "the descriptors stop at 10 cm, and this mass is " + bdDiam.toFixed(0) + " mm";
+          else if (bdBase) bdMiss = "a unilocular cyst under 10 cm with a regular wall would qualify \u2014 say which fluid pattern was seen";
+          else bdMiss = "enter the structure, wall, fluid, and largest diameter to test the descriptors";
+          html += '<div class="badge warn">No IOTA benign descriptor applies \u2014 go to step 2 (ADNEX)</div>';
+          html += '<div class="note">' + bdMiss + '.</div>';
+        }
+
+        html += '<div class="hairline"></div><div class="card-title" style="margin-top:0">IOTA Simple Rules (2008) \u2014 still shown, no longer the recommended path</div>';
         if (iotaResult.verdict === "malignant") {
           html += '<div class="badge danger">Malignant pattern \u2014 M-feature(s) present, no B-feature</div>';
         } else if (iotaResult.verdict === "benign") {
@@ -5588,7 +5798,51 @@
         if (iotaResult.bHit.length) html += '<div class="note">B-features: ' + iotaResult.bHit.map(function (k) { return k + " (" + iotaLabels[k] + ")"; }).join(", ") + '</div>';
         if (iotaResult.mHit.length) html += '<div class="note">M-features: ' + iotaResult.mHit.map(function (k) { return k + " (" + iotaLabels[k] + ")"; }).join(", ") + '</div>';
         if (!iotaResult.bHit.length && !iotaResult.mHit.length) html += '<div class="note">No B- or M-feature triggered by the inputs above.</div>';
-        html += '<div class="note">Simple Rules classify a pattern, not a patient \u2014 this doesn\u2019t replace histopathology, and an inconclusive result is a normal, expected outcome, not a failure of the assessment.</div>';
+        html += '<div class="note">Simple Rules classify a pattern, not a patient \u2014 this doesn\u2019t replace histopathology, and an inconclusive result is a normal, expected outcome, not a failure of the assessment. The 2026 consensus keeps the ten features but routes classification through the benign descriptors and ADNEX above.</div>';
+      }
+
+      /* Step 2: ADNEX, run on the same fields the IOTA block used. It needs
+         age and lesion diameter in millimetres; CA-125 and the centre are
+         optional in the sense that the model has a version without CA-125,
+         not that the output is equally good without it. */
+      var adxAge = num(val("ov-age"));
+      var adxLesion = num(val("ov-diam"));
+      var adxPapRaw = val("ov-papillary");
+      if (adxPapRaw === "1to3") {
+        html += '<div class="hairline"></div><div class="card-title" style="margin-top:0">Step 2 \u2014 ADNEX risk</div>';
+        html += '<p class="empty">This mass still carries the old \u201c1\u20133\u201d papillary bucket from a previous version. ADNEX needs the actual count (0, 1, 2, 3, or \u2265 4) \u2014 please re-state it. Restating is not the same as guessing 3.</p>';
+      } else if (adxAge != null && adxLesion != null && adxLesion > 0) {
+        var adx = adnexRisk({
+          age: adxAge,
+          ca125: num(val("ov-ca125")),
+          lesionDiameter: adxLesion,
+          solidDiameter: num(val("ov-soliddiam")),
+          locules10: checked("ov-locules10"),
+          papillary: adxPapRaw === "4plus" ? 4 : (function () {
+            var n = parseInt(adxPapRaw, 10);
+            return isNaN(n) ? 0 : n;
+          })(),
+          shadows: checked("ov-shadows"),
+          ascites: checked("ov-ascites"),
+          oncologyCentre: val("ov-centre") === "oncology"
+        });
+        if (adx) {
+          var pct = Math.round(adx.risk * 1000) / 10;
+          html += '<div class="hairline"></div><div class="card-title" style="margin-top:0">Step 2 \u2014 ADNEX risk</div>';
+          html += '<div class="result-num">' + pct.toFixed(1) + '%</div><span class="result-unit">risk of malignancy \u2192 ' + adx.band.label + ' (' + adx.band.band + ')</span>';
+          html += '<div class="impression ' + (adx.band.id >= 4 ? "danger" : (adx.band.id === 3 ? "warn" : "ok")) + '"><h3>' + adx.band.label + '</h3><p>' + adx.band.text.charAt(0).toUpperCase() + adx.band.text.slice(1) + '.</p></div>';
+          html += organRow("Borderline", (adx.borderline * 100).toFixed(1) + "%", null);
+          html += organRow("Stage I invasive", (adx.stageI * 100).toFixed(1) + "%", null);
+          html += organRow("Stage II\u2013IV invasive", (adx.stageIIIV * 100).toFixed(1) + "%", null);
+          html += organRow("Secondary metastatic", (adx.metastatic * 100).toFixed(1) + "%", null);
+          html += organRow("Benign", (adx.benign * 100).toFixed(1) + "%", "the five figures sum to 100%");
+          html += organRow("Proportion solid tissue", (adx.proportionSolid * 100).toFixed(0) + "%", "largest solid diameter \u00f7 lesion diameter");
+          html += '<div class="note">Model: ADNEX ' + (adx.usedCA125 ? "with" : "without") + ' CA-125' + (adx.usedCA125 ? "" : " \u2014 the separately fitted model from Van Calster 2020, not the CA-125 model with that term dropped. Discrimination between benign and malignant is almost unchanged without CA-125, but the split between malignant subtypes is worse.") + '.</div>';
+          html += '<div class="note">Van Calster B et al., <em>BMJ</em> 2014;349:g5920 (supplementary appendix D for the coefficients). Bands as mapped onto O-RADS by the IOTA 2026 consensus: &lt;1%, 1 to &lt;10%, 10 to &lt;50%, \u226550%. The model was developed in women who had surgery within 120 days of the scan and is not validated in pregnancy. It estimates risk; it does not diagnose, and it does not decide the operation.</div>';
+        }
+      } else if (ovStructure) {
+        html += '<div class="hairline"></div><div class="card-title" style="margin-top:0">Step 2 \u2014 ADNEX risk</div>';
+        html += '<p class="empty">ADNEX needs the patient\u2019s age and the largest diameter of the lesion in mm. Enter both above (age is at the top of this panel).</p>';
       }
       var ca125 = num(val("ov-ca125"));
       var rmiFeats = [checked("rmi-multi"), checked("rmi-solid"), checked("rmi-bilat"), checked("rmi-ascites"), checked("rmi-mets")].filter(Boolean).length;
@@ -5676,20 +5930,55 @@
         html += '<div class="note">Bosniak 2019 (Silverman et al., Radiology). Class is assigned by wall/septum/nodule enhancement \u2014 do not upgrade on size alone.</div>';
       }
     } else if (organSection === "birads") {
+      var brType = val("br-type") || "mass";
+      var nm = brType === "nonmass";
       var shape = val("br-shape"), orient = val("br-orient"), margin = val("br-margin");
       var echo = val("br-echo"), post = val("br-post"), spec = val("br-special"), cat = val("br-cat");
       var size = num(val("br-size"));
-      var suspicious = (shape === "irregular") || (orient === "notparallel") || (margin === "angular" || margin === "microlob" || margin === "spiculated") || echo === "complex" || post === "shadow";
-      var classicBenign = spec === "simple" || (echo === "anechoic" && margin === "circ" && post === "enhance" && (shape === "oval" || shape === "round") && orient === "parallel");
-      var probablyBenignMorph = spec === "complicated" || spec === "clustered" || spec === "intramammary" || (shape === "oval" && orient === "parallel" && margin === "circ" && echo !== "complex" && echo !== "anechoic");
-      html += '<div class="card-title" style="margin-top:0">Lexicon line</div>';
-      html += '<p>' + [shape, orient === "notparallel" ? "not parallel" : "parallel", margin === "circ" ? "circumscribed" : margin, echo, post === "none" ? "no posterior features" : post].join(", ") + (spec !== "none" ? "; special case: " + spec : "") + ".</p>";
+      /* v2025 descriptor sets. Masses: shape, orientation, margin, echo
+         pattern, posterior features. Non-mass lesions: distribution, echo
+         pattern, posterior features only - shape and margin do not apply. */
+      var BR = {
+        shape: { oval: "oval", lobulated: "lobulated", round: "round", irregular: "irregular" },
+        orient: { parallel: "parallel", notparallel: "non-parallel" },
+        margin: { circ: "circumscribed", indistinct: "non-circumscribed, indistinct", angular: "non-circumscribed, angular", microlob: "non-circumscribed, microlobulated", spiculated: "non-circumscribed, spiculated" },
+        echo: { anechoic: "anechoic", hyper: "hyperechoic", iso: "isoechoic", hypo: "hypoechoic", hetero: "heterogeneous", complex: "mixed solid and cystic" },
+        post: { none: "no posterior features", enhance: "enhancement", shadow: "shadowing" },
+        nmDist: { focal: "focal", linear: "linear", segmental: "segmental", regional: "regional", multiple: "in multiple regions" },
+        nmEcho: { hypo: "hypoechoic", hyper: "hyperechoic", hetero: "heterogeneous" },
+        spec: { none: "", simple: "simple cyst", complicated: "complicated cyst", clustered: "clustered microcysts", intramammary: "intramammary lymph node" }
+      };
+      var nmDist = val("br-nm-dist"), nmEcho = val("br-nm-echo"), nmPost = val("br-nm-post");
+      var suspicious, classicBenign, probablyBenignMorph, lexiconLine;
+      if (nm) {
+        /* Segmental or linear distribution with shadowing is the pattern most
+           associated with malignancy in this category; focal hypoechoic
+           without shadowing is the least specific and is where the category
+           is most often argued. Everything here is a prompt, not a score. */
+        var nmSuspicious = nmDist === "segmental" || nmDist === "linear" || nmPost === "shadow";
+        suspicious = nmSuspicious;
+        classicBenign = false;
+        probablyBenignMorph = false;
+        lexiconLine = ["non-mass lesion", BR.nmDist[nmDist] || "distribution not stated", BR.nmEcho[nmEcho] || "echo pattern not stated", BR.post[nmPost] || "posterior features not stated"].join(", ");
+      } else {
+        suspicious = (shape === "irregular") || (orient === "notparallel") || (margin === "angular" || margin === "microlob" || margin === "spiculated") || echo === "complex" || post === "shadow";
+        classicBenign = spec === "simple" || (echo === "anechoic" && margin === "circ" && (post === "enhance" || post === "none") && (shape === "oval" || shape === "round") && orient === "parallel");
+        /* lobulated shape is compatible with a probably-benign mass: v2025
+           moved the gently undulating contour out of "oval", it did not make
+           it suspicious. */
+        probablyBenignMorph = spec === "complicated" || spec === "clustered" || spec === "intramammary" || ((shape === "oval" || shape === "lobulated") && orient === "parallel" && margin === "circ" && echo !== "complex" && echo !== "anechoic");
+        lexiconLine = [BR.shape[shape] || "shape not stated", BR.orient[orient] || "orientation not stated", BR.margin[margin] || "margin not stated", BR.echo[echo] || "echo pattern not stated", BR.post[post] || "posterior features not stated"].join(", ");
+        if (spec && spec !== "none") lexiconLine += "; special case: " + BR.spec[spec];
+      }
+      html += '<div class="card-title" style="margin-top:0">Lexicon line (v2025)</div>';
+      html += '<p>' + lexiconLine + '.</p>';
       if (size != null) html += organRow("Maximum diameter", size.toFixed(1) + " cm", "size is recorded; BI-RADS category is not a size score");
       if (!cat) {
         html += '<p class="empty">Assign an assessment category. The lexicon does not compute one.</p>';
         if (classicBenign) html += '<div class="note">Descriptors match a simple cyst pattern \u2014 ACR typically codes this BI-RADS 2 if imaging is complete.</div>';
-        else if (suspicious) html += '<div class="note">Suspicious descriptors (irregular, not parallel, angular/microlobulated/spiculated, complex cystic-solid, or shadowing) usually belong in 4 or 5, not 2 or 3.</div>';
-        else if (probablyBenignMorph) html += '<div class="note">Oval + parallel + circumscribed solid masses are the usual BI-RADS 3 morphology when the full criteria for a probably-benign mass are met. This is not automatic.</div>';
+        else if (suspicious && nm) html += '<div class="note">Segmental or linear distribution, or shadowing, is the group in which a non-mass lesion most often turns out malignant. Those descriptors usually belong in 4 or 5, not 2 or 3 \u2014 but the distribution and the clinical context decide, and this is not a point score.</div>';
+        else if (suspicious) html += '<div class="note">Suspicious descriptors (irregular shape, non-parallel orientation, angular/microlobulated/spiculated margin, mixed solid and cystic, or shadowing) usually belong in 4 or 5, not 2 or 3.</div>';
+        else if (probablyBenignMorph) html += '<div class="note">Oval or lobulated + parallel + circumscribed solid masses are the usual BI-RADS 3 morphology when the full criteria for a probably-benign mass are met. This is not automatic.</div>';
       } else {
         var mgmt = {
           "0": "Additional imaging or prior comparison before a final assessment.",
@@ -5708,7 +5997,7 @@
         if (classicBenign && !(cat === "2" || cat === "0")) flags.push("Simple-cyst descriptors with a category other than 2 (or 0 if incomplete) are discordant.");
         if (suspicious && (cat === "2" || cat === "3")) flags.push("Suspicious morphology coded as 2 or 3 is discordant \u2014 reconsider 4 or 5, or explain why the finding is still probably benign.");
         if (cat === "5" && !suspicious && spec !== "none") flags.push("Category 5 is reserved for classic malignant morphology; special-case benign entities should not be coded 5.");
-        if (cat === "1" && (shape || echo)) flags.push("Category 1 means no finding. If you described a mass, the assessment is not 1.");
+        if (cat === "1" && (nm || shape || echo)) flags.push("Category 1 means no finding. If you described a mass or a non-mass lesion, the assessment is not 1.");
         if (cat === "3" && margin === "spiculated") flags.push("Spiculated margin is not a BI-RADS 3 feature.");
         if (flags.length) {
           flags.forEach(function (f) { html += '<div class="badge warn">' + f + "</div>"; });
@@ -5716,7 +6005,7 @@
           html += '<div class="badge ok">No lexicon\u2013category discordance flagged on the fields entered.</div>';
         }
       }
-      html += '<div class="note">ACR BI-RADS Atlas 5th Edition (2013), ultrasound chapter. There is no TI-RADS-style point total. Do not use this helper as a biopsy order.</div>';
+      html += '<div class="note">ACR BI-RADS\u00ae v2025, ultrasound lexicon. v2025 renames <em>complex cystic and solid</em> to <strong>mixed solid and cystic</strong>, <em>not parallel</em> and <em>not circumscribed</em> to <strong>non-parallel</strong> and <strong>non-circumscribed</strong>, drops the <em>combined</em> posterior pattern in favour of <strong>shadowing</strong>, restores <strong>lobulated</strong> as a shape, and adds the <strong>non-mass lesion</strong> category with avascular / peripheral vascularity. There is no TI-RADS-style point total. Do not use this helper as a biopsy order.</div>';
     } else if (organSection === "scrotal") {
       function scVol(l, w, h) { return (l != null && w != null && h != null) ? l * w * h * 0.71 : null; }
       var r = scVol(num(val("sc-rl")), num(val("sc-rw")), num(val("sc-rh")));
@@ -12233,9 +12522,9 @@
     "dp-uapi","dp-mcapi","dp-mcapsv","dp-wk","dp-d","dp-aedf","dp-redf","dp-dvpi","dp-dvaw","dp-utpi","dp-notch","dp-q-ua","dp-q-mca","dp-q-wave","dp-q-alara",
     "bpp-breath","bpp-move","bpp-tone","bpp-af","bpp-nst",
     "tr-comp","tr-echo","tr-shape","tr-margin","tr-foci","tr-size","tr-lobe","tr-nodes","ti-age","ti-rw","ti-rap","ti-lw","ti-lap","ti-td",
-    "br-shape","br-orient","br-margin","br-echo","br-post","br-vasc","br-special","br-side","br-size","br-cat",
+    "br-type","br-shape","br-orient","br-margin","br-echo","br-post","br-vasc","br-special","br-side","br-size","br-cat","br-nm-dist","br-nm-echo","br-nm-post",
     "ut-stage","ut-len","ut-context","ut-endo",
-    "ov-structure","ov-diam","ov-soliddiam","ov-shadows","ov-ascites","ov-papillary","ov-colorscore","ov-irregular","ov-ca125","ov-meno","ov-l","ov-w","ov-h","ov-cyst","ov-morph",
+    "ov-structure","ov-diam","ov-soliddiam","ov-shadows","ov-ascites","ov-papillary","ov-colorscore","ov-irregular","ov-ca125","ov-meno","ov-l","ov-w","ov-h","ov-cyst","ov-morph","ov-fluid","ov-locules10","ov-centre",
     "kd-len","kd-len-l","kd-cortex","lv-liver","lv-gbwall","lv-cbd","lv-gbfast","lv-postchole","o-spleen","pr-l","pr-w","pr-h","pr-psa","pr-ipp",
     "sc-rl","sc-rw","sc-rh","sc-ll","sc-lw","sc-lh","sc-flow","sc-pain",
     "ca-psv","ca-edv","ca-ratio","ca-plaque","ca-near","ca-occl",
@@ -12904,10 +13193,16 @@
       })(),
       caEdv: num(val("ca-edv")),
       caRatio: num(val("ca-ratio")),
+      brType: val("br-type") || "",
       brShape: val("br-shape") || "",
       brOrient: val("br-orient") || "",
       brMargin: val("br-margin") || "",
       brEcho: val("br-echo") || "",
+      brPost: val("br-post") || "",
+      brNmDist: val("br-nm-dist") || "",
+      brNmEcho: val("br-nm-echo") || "",
+      brNmPost: val("br-nm-post") || "",
+      adnex: (function () { try { return adnexFromFields(); } catch (eAx) { return null; } })(),
       brSide: val("br-side") || "",
       rmi: (function () { try { return rmiFromFields(); } catch (e) { return null; } })(),
       scR: (function () { try { return lambertVol(num(val("sc-rl")), num(val("sc-rw")), num(val("sc-rh"))); } catch (e) { return null; } })(),
@@ -12951,6 +13246,46 @@
       papillary: val("ov-papillary"),
       colorScore: parseInt(val("ov-colorscore") || "1", 10),
       irregular: checked("ov-irregular")
+    });
+  }
+  /* The stored value is a short slug; the report has to say the v2025 words,
+     not "notparallel" or "complex". One map, used by every prose surface. */
+  var BR_PROSE = {
+    oval: "oval", lobulated: "lobulated", round: "round", irregular: "irregular",
+    parallel: "parallel", notparallel: "non-parallel",
+    circ: "circumscribed", indistinct: "non-circumscribed, indistinct",
+    angular: "non-circumscribed, angular", microlob: "non-circumscribed, microlobulated",
+    spiculated: "non-circumscribed, spiculated",
+    anechoic: "anechoic", hyper: "hyperechoic", iso: "isoechoic", hypo: "hypoechoic",
+    hetero: "heterogeneous", complex: "mixed solid and cystic",
+    none: "no posterior features", enhance: "enhancement", shadow: "shadowing",
+    focal: "focal", linear: "linear", segmental: "segmental", regional: "regional",
+    multiple: "multiple regions",
+    absent: "avascular", internal: "internal vascularity", rim: "peripheral vascularity",
+    simple: "simple cyst", complicated: "complicated cyst", clustered: "clustered microcysts",
+    intramammary: "intramammary lymph node"
+  };
+  function brLexProse(list) {
+    return list.filter(function (v) { return v && v !== "none"; })
+      .map(function (v) { return BR_PROSE[v] || v; }).join(", ");
+  }
+
+  function adnexFromFields() {
+    if (!document.getElementById("ov-diam")) return null;
+    var age = num(val("ov-age")), lesion = num(val("ov-diam"));
+    if (age == null || lesion == null || lesion <= 0) return null;
+    var papRaw = val("ov-papillary");
+    if (papRaw === "1to3") return null;      /* stale bucket: refuse rather than guess */
+    return adnexRisk({
+      age: age,
+      ca125: num(val("ov-ca125")),
+      lesionDiameter: lesion,
+      solidDiameter: num(val("ov-soliddiam")),
+      locules10: checked("ov-locules10"),
+      papillary: papRaw === "4plus" ? 4 : (parseInt(papRaw, 10) || 0),
+      shadows: checked("ov-shadows"),
+      ascites: checked("ov-ascites"),
+      oncologyCentre: val("ov-centre") === "oncology"
     });
   }
   function rmiFromFields() {
@@ -13130,6 +13465,9 @@
       add("recommended", "Posterior features", !!val("br-post"), { tab: "organ", organ: "birads", field: "br-post" });
       add("recommended", "Laterality", !!val("br-side"), { tab: "organ", organ: "birads", field: "br-side" });
       add("recommended", "Maximum diameter", num(val("br-size")) != null, { tab: "organ", organ: "birads", field: "br-size" });
+      add("recommended", "Finding type (mass vs non-mass lesion)",
+        (val("br-type") === "nonmass") ? !!val("br-nm-dist") : !!val("br-shape"),
+        { tab: "organ", organ: "birads", field: "br-type" });
       add("recommended", "Vascularity assessed", val("br-vasc") && val("br-vasc") !== "na", { tab: "organ", organ: "birads", field: "br-vasc" });
     } else if (id === "adnexal") {
       add("required", "IOTA structure entered (open Ovary step)", !!val("ov-structure"), J.ovary);
@@ -13139,7 +13477,15 @@
         add("recommended", "Papillary projections stated (IOTA)", !!val("ov-papillary"), J.ovary);
         add("recommended", "Colour score (IOTA 1\u20134)", !!val("ov-colorscore"), J.ovary);
       }
-      add("recommended", "CA-125 if RMI-I is being used", num(val("ov-ca125")) != null, J.ovary);
+      add("recommended", "ADNEX inputs: age and whole-mass diameter",
+        num(val("ov-age")) != null && num(val("ov-diam")) != null,
+        { tab: "organ", organ: "ovary", field: "ov-diam" });
+      var stLoc = val("ov-structure") || "";
+      if (stLoc === "multilocular" || stLoc === "multi-solid") {
+        add("recommended", "More-than-10-locule threshold answered for ADNEX",
+          !!document.getElementById("ov-locules10"), { tab: "organ", organ: "ovary", field: "ov-locules10" });
+      }
+      add("recommended", "CA-125 if RMI-I or the ADNEX with-CA-125 model is being used", num(val("ov-ca125")) != null, J.ovary);
       add("recommended", "Menopausal status if RMI-I is being used", !!val("ov-meno"), J.ovary);
     } else if (id === "pelvic") {
       add("required", "Endometrial thickness", num(val("ut-endo")) != null, J.uterus);
@@ -13293,12 +13639,14 @@
       bits.push("Breast ultrasound. ACR BI-RADS ultrasound is a lexicon plus a reader-assigned assessment, not a point score.");
       if (snap.brCat) bits.push("Assessment category BI-RADS " + String(snap.brCat).toUpperCase() + " assigned by the reader.");
       else bits.push("No assessment category assigned yet.");
-      var lex = [snap.brShape, snap.brOrient, snap.brMargin, snap.brEcho].filter(Boolean);
-      if (lex.length) bits.push("Lexicon: " + lex.join(", ") + ".");
+      var lex = (snap.brType === "nonmass")
+        ? ["non-mass lesion", snap.brNmDist, snap.brNmEcho, snap.brNmPost].filter(Boolean)
+        : [snap.brShape, snap.brOrient, snap.brMargin, snap.brEcho, snap.brPost === "none" ? "" : snap.brPost].filter(Boolean);
+      if (lex.length) bits.push("BI-RADS v2025 lexicon: " + brLexProse(lex) + ".");
       if (snap.brSide) bits.push("Laterality: " + snap.brSide + ".");
       if (snap.brSize != null) bits.push("Maximum diameter " + snap.brSize.toFixed(1) + " cm (size is recorded; category is not a size score).");
-      if (snap.brVasc && snap.brVasc !== "na") bits.push("Vascularity: " + snap.brVasc + ".");
-      if (snap.brSpecial && snap.brSpecial !== "none") bits.push("Special case: " + snap.brSpecial.replace(/-/g, " ") + ".");
+      if (snap.brVasc && snap.brVasc !== "na") bits.push("Vascularity: " + brLexProse([snap.brVasc]) + ".");
+      if (snap.brSpecial && snap.brSpecial !== "none") bits.push("Special case: " + brLexProse([snap.brSpecial]) + ".");
       bits.push("This is not a biopsy order.");
       return close();
     }
@@ -13309,6 +13657,11 @@
             (snap.endoCtx === "pm-asymptomatic" ? "asymptomatic postmenopausal context (\u226411 mm band used here)" : "premenopausal / cycle-phase context");
           bits.push("Endometrial thickness " + snap.endo.toFixed(1) + " mm, " + ctx + ".");
         } else bits.push("Pelvic ultrasound. Endometrial thickness not entered.");
+      }
+      if (snap.adnex) {
+        var adxp = Math.round(snap.adnex.risk * 1000) / 10;
+        bits.push("ADNEX risk of malignancy " + adxp.toFixed(1) + "% \u2192 " + snap.adnex.band.label + " (" + snap.adnex.band.band + "). " + snap.adnex.band.text.charAt(0).toUpperCase() + snap.adnex.band.text.slice(1) + ".");
+        bits.push("ADNEX " + (snap.adnex.usedCA125 ? "with" : "without") + " CA-125. It is a published model estimate, not a diagnosis.");
       }
       if (snap.iota && snap.iota.verdict) {
         bits.push("IOTA Simple Rules: " + snap.iota.verdict + " pattern" + (snap.iota.verdict === "inconclusive" ? " (about 1 in 4 masses; expert ultrasound is the preferred next step)." : "."));
@@ -13536,13 +13889,17 @@
     }
     if (id === "breast") {
       html += snap.brCat ? ('<div class="badge warn">BI-RADS ' + fEsc(String(snap.brCat).toUpperCase()) + " (reader-assigned)</div>") : '<p class="empty">Assign a BI-RADS assessment on Organ \u2192 Breast. The lexicon does not compute a score.</p>';
-      if (snap.brShape || snap.brOrient || snap.brMargin) html += '<p class="note">Lexicon: ' + fEsc([snap.brShape, snap.brOrient, snap.brMargin, snap.brEcho].filter(Boolean).join(", ")) + ".</p>";
+      var lexR = (snap.brType === "nonmass")
+        ? ["non-mass lesion", snap.brNmDist, snap.brNmEcho, snap.brNmPost].filter(Boolean)
+        : [snap.brShape, snap.brOrient, snap.brMargin, snap.brEcho, snap.brPost === "none" ? "" : snap.brPost].filter(Boolean);
+      if (lexR.length) html += '<p class="note">BI-RADS v2025 lexicon: ' + fEsc(brLexProse(lexR)) + ".</p>";
       html += '<p class="note">There is no TI-RADS-style point total. Category 3 is <2% likelihood of malignancy in the ACR definition; 5 is \u226595%.</p>';
       return html;
     }
     if (id === "adnexal" || id === "pelvic" || id === "endometrium") {
       if (snap.endo != null) html += organRow("Endometrium", snap.endo.toFixed(1) + " mm", snap.endoCtx || "see Organ for the matching cutoff");
       if (snap.iota && snap.iota.verdict) html += '<div class="badge ' + (snap.iota.verdict === "malignant" ? "danger" : (snap.iota.verdict === "benign" ? "ok" : "warn")) + '">IOTA ' + fEsc(snap.iota.verdict) + "</div>";
+      if (snap.adnex) html += organRow("ADNEX risk", (Math.round(snap.adnex.risk * 1000) / 10).toFixed(1) + " %", "\u2192 " + snap.adnex.band.label + " (" + snap.adnex.band.band + "); IOTA 2026 two-step strategy");
       if (snap.rmi) html += organRow("RMI-I", String(Math.round(snap.rmi.value)), "U\u00d7M\u00d7CA-125; 200 is the common RCOG cut-off");
       if (snap.endo == null && !(snap.iota && snap.iota.verdict)) html += '<p class="empty">Enter endometrium and/or IOTA fields on Organ.</p>';
       html += '<p class="note">IOTA inconclusive is a valid result (~1 in 4). RMI is a different tool, not a tie-breaker average. Ultrasound alone is not a PCOS diagnosis.</p>';
@@ -16631,7 +16988,7 @@
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", function () {
     if (window.self !== window.top) return;
-    var reg = function () { navigator.serviceWorker.register("sw.js?v=92").catch(function () {}); };
+    var reg = function () { navigator.serviceWorker.register("sw.js?v=93").catch(function () {}); };
     if ("requestIdleCallback" in window) requestIdleCallback(reg, { timeout: 2500 });
     else setTimeout(reg, 800);
   });
@@ -16643,7 +17000,7 @@ if ("serviceWorker" in navigator) {
      improvement working offline, on the APK, and when sw.js is bypassed. */
   try {
     var fs = document.createElement("script");
-    fs.src = "follicle-folder-fix.js?v=92";
+    fs.src = "follicle-folder-fix.js?v=93";
     fs.async = true;
     fs.onerror = function () {};
     (document.body || document.head).appendChild(fs);
