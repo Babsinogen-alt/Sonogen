@@ -31,6 +31,14 @@ This repository is a **static GitHub Pages app** (`index.html` plus icons). Open
 
 Teaching series are on the Folliculometry tab: **Load ovulatory example** and **Load irregular / inconclusive**.
 
+## What changed in 3.40.0 (two duplicate helpers removed, and a flaky baseline fixed)
+
+Prompted by rating the codebase rather than assuming it was clean.
+
+- **Duplicate definitions found by scanning every top-level function name:** `esc()` and `normalCdf()` each existed twice. JavaScript lets the later definition win, so both *happened* to be correct — the first `esc()` was dead code, and the first `normalCdf()` was an older, less precise copy of the same approximation that could never run. Both removed; the surviving escaping helper is now the single implementation, with the older `fEsc` name documented as its alias.
+- **No behaviour change**, which is the point: every test count is identical (256 / 136 / 30).
+- **`tools/snapshot.js` was flaky, not drifting.** The `log` panel renders in two passes, and a fixed 260 ms sleep occasionally caught it between them — the hash alternated between two 6,229-character states across runs. It now waits for the *rendered text to stop changing* (settled twice) instead of guessing a delay; three consecutive runs give identical hashes and identical character counts.
+
 ## What changed in 3.39.0 (search that forgives a typo, and dead ends that aren't)
 
 - **A live status line** says how many modules matched and that Enter opens the first. **Enter now opens the first hit of whichever list is populated** — a term with no module lands on its teaching entry instead of doing nothing.
