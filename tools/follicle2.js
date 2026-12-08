@@ -336,7 +336,52 @@ function near(a, b, tol, name) { ok(a != null && Math.abs(a - b) <= tol, name, {
   // day 1 was set above, so the field must carry the derived day exactly
   eq(d.getElementById("f-cd").value, "11", "the cycle-day field auto-fills from day 1 + scan date");
 
-  /* ================= 3.30.0 additions ================= */
+    /* ================= OHSS drivers and AMH context (3.35.0) ================= */
+  /* The contract: a driver LIST with published bands, never a risk score. */
+  {
+    const stimCycle = { type: "art", triggerType: "hcg", cd1: "2026-11-20", cycleLen: "28", luteal: "14" };
+    const scanMany = { cycleDay: 9, approach: "tv", follicles: Array.from({ length: 19 }, () => ({ d1: 13, d2: 12 })) };
+    const high = w.__ohssDrivers({ age: 27, amh: 5.2, scans: [scanMany] }, scanMany, stimCycle);
+    ok("stimulated response is marked", high.stimulated === true, String(high.stimulated));
+    ok("AMH above 3.4 is a driver as ASRM lists it", high.drivers.some((d) => d.band === "driver" && /AMH 5\.20/.test(d.label)), JSON.stringify(high.drivers.map((d) => d.label)));
+    ok("19 follicles ≥11 mm reaches the 17–19 preventive band", high.drivers.some((d) => d.band === "driver" && /^19 follicles/.test(d.label)), JSON.stringify(high.drivers.map((d) => d.label)));
+    ok("the driver count is a count, not a score", high.driverCount === 2, String(high.driverCount));
+
+    const low = w.__ohssDrivers({ age: 38, amh: 0.8, scans: [] }, null, stimCycle);
+    ok("a low AMH is context, not a driver", low.drivers.some((d) => /AMH 0\.80/.test(d.label) && d.band === "context"), JSON.stringify(low.drivers));
+    ok("an empty stimulated record still says a trigger scan is missing", low.drivers.some((d) => /No ≥11 mm follicle count saved/.test(d.label)), JSON.stringify(low.drivers.map((d) => d.label)));
+    ok("no driver is fabricated from nothing", low.driverCount === 0, String(low.driverCount));
+
+    const natural = w.__ohssDrivers({ age: 26, amh: 6.0, scans: [] }, null, { type: "natural" });
+    ok("a natural cycle downgrades every item to context", natural.drivers.every((d) => d.band === "context"), JSON.stringify(natural.drivers));
+    ok("a natural cycle never claims OHSS drivers", natural.driverCount === 0);
+
+    const htmlMany = w.__ohssHtml({ age: 27, amh: 5.2, scans: [scanMany] }, scanMany, stimCycle);
+    ok("the card says it is not a score", /not a risk score/i.test(htmlMany), htmlMany.slice(0, 120));
+    ok("the card carries the decision-support line", /Decision support only/i.test(htmlMany));
+    ok("the card names the sources", /ESHRE 2025/.test(htmlMany) && /ASRM 2024/.test(htmlMany) && /BFS 2024/.test(htmlMany));
+    ok("no invented total is printed", !/risk (of|score)[: ]?\d+%/i.test(htmlMany) && !/\bscore\b[: ]*\d/i.test(htmlMany), htmlMany.slice(0, 200));
+    ok("the empty state invites data rather than guessing", /Record age, or AMH/.test(w.__ohssHtml({}, null, {})), w.__ohssHtml({}, null, {}).slice(0, 120));
+
+    /* AMH reserve context */
+    ok("no AMH, no card", w.__reserveContextHtml({}) === "", w.__reserveContextHtml({}));
+    const rcHigh = w.__reserveContextHtml({ amh: 6.1, age: 24 });
+    ok("a high AMH is framed as reserve, never as a PCOS diagnosis", /PCOS diagnosis by itself/.test(rcHigh), rcHigh.slice(0, 200));
+    ok("the reserve card names assay dependence", /assay and laboratory/.test(rcHigh) && /7\.14 pmol\/L/.test(rcHigh));
+    ok("the reserve card says it is not a fertility test", /not the ability to conceive/.test(rcHigh));
+    const rcLow = w.__reserveContextHtml({ amh: 0.2, age: 33 });
+    ok("a very low AMH flags premature ovarian insufficiency as a consideration", /premature ovarian insufficiency/i.test(rcLow), rcLow.slice(0, 220));
+    ok("a low AMH is not read as infertility", /does not predict spontaneous conception/.test(w.__reserveContextHtml({ amh: 0.7 })));
+    ok("an implausible AMH is dropped at the form, not guessed", (function () {
+      const el = d.getElementById("f-amh");
+      if (!el) return false;
+      el.value = "35"; // pmol/L pasted into an ng/mL box
+      const idn = w.__readIdentity();
+      return idn.amh === null;
+    })(), "out-of-range AMH must be dropped");
+  }
+
+/* ================= 3.30.0 additions ================= */
 
   /* ---------- paste parsing ---------- */
   const pR = F.parseFollicleText("R 18x17, L 9x8");
