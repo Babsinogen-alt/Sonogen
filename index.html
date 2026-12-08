@@ -2062,6 +2062,7 @@
         <li><strong>3.4.0</strong> (11 Oct 2026) — Worksheet drafts (continue, duplicate, delete, finalize), report revisions that keep the earlier final copy, optional age/sex/referrer/exam date, a local growth-scan checklist, and a region label that changes spelling only. Formulas unchanged.</li>
         <li><strong>3.3.0</strong> (10 Oct 2026) — NICHD 2017 four-parameter biometric age (Skupski Table 2, millimetres) beside Hadlock 1984. The two are not averaged. Neither replaces an established CRL, ART, or typed obstetric age. Formulas already in the dating engine are unchanged.</li>
         <li><strong>3.2.0</strong> (9 Oct 2026) — Interval comparison now includes CPR, MCA-PSV MoM, breast size, liver, spleen, vessels, atrium, and IPP when those values were saved, and prints the change since the last visit (including UA-PI). Doppler and twin wrap-up name the DV a-wave, uterine-artery PI, and that one biometry set is not discordance or TTTS. Formula audit shows cephalic index, FL/AC, and each parameter’s gestational age. Formulas unchanged.</li>
+        <li><strong>3.51.0</strong> (8 Dec 2026) — The gynae organ view stops guessing the cycle phase, and stops issuing orders. <em>The defect:</em> the endometrial context selector offered three options — postmenopausal with bleeding, postmenopausal asymptomatic, and &ldquo;premenopausal&rdquo; — and the premenopausal branch applied the <strong>late follicular</strong> thresholds to every value it was given, labelling the result &ldquo;Thin for the late follicular phase&rdquo;. A 4&nbsp;mm lining on day 3, which is normal while the cavity is shedding, was therefore flagged as thin against a phase the reader had never claimed. The shared engine already knew the menstrual phase was different; the panel simply never asked. <em>The fix:</em> the selector now asks <em>where in the cycle</em> — during or just after a period, early follicular, late follicular / peri-ovulatory, secretory, or not stated — and the reference range and wording for that phase are quoted, from the same engine Folliculometry uses. With no phase stated the panel shows the phase-dependent ranges and makes no thin/thick call at all. During shedding no green verdict is printed, because the engine&rsquo;s own sentence says thickness there is not a lining-quality assessment. <em>And the postmenopausal cards:</em> &ldquo;Above threshold — biopsy indicated&rdquo; became the threshold plus what the guideline does with it, because the app reports thresholds and does not order procedures; &ldquo;Reassuring, low risk&rdquo; was removed entirely, since postmenopausal bleeding is investigated whatever the thickness and a thin lining does not exclude every cause. <em>Evidence:</em> 33 new assertions drive the real selector and the rendered card through all five contexts, including that an unstated phase is never read as late follicular, that 4&nbsp;mm during a period is not called thin, that 4&nbsp;mm in the late follicular phase still is, and that neither postmenopausal branch issues an order or a risk verdict. 250 checks. Every formula, threshold and reference range is unchanged.</li>
         <li><strong>3.50.0</strong> (8 Dec 2026) — A number the app should never have produced. <em>The defect:</em> expected ovulation is modelled as cycle length minus luteal length, and the two inputs were clamped independently to 21–90 and 10–16 days. Clamping each field on its own manufactures cycles that cannot exist: 21 days with a 16-day luteal phase returned &ldquo;ovulation on day 5&rdquo;, a five-day follicular phase, and a typed cycle length of 7 or 14 was silently promoted to 21 and answered anyway. Because the mid-luteal progesterone window is derived from that day, the error did not stay in a label — it moved the date on which the app told a clinician to sample. <em>The fix:</em> the cycle is now checked for internal consistency first. The admitted ranges are unchanged (21–90 days, 10–16 days, and at least 6 days before ovulation), but a combination that cannot be true returns <em>no</em> ovulation day rather than a wrong one, and the panel, the trend narrative, the copied series text and the progesterone card all say which two numbers conflict and which field to correct. A recorded ovulation date and a documented trigger still outrank the calendar, so a measured window is never suppressed by an inconsistent cycle length. <em>Evidence:</em> twenty new assertions in the folliculometry suite cover every refusal, both outranking sources, the four boundary cases that must still be accepted, and the two things that must not happen — the day-5 window and the invented sample date — checked through the rendered panel, not just the engine. 309 checks. Every formula, threshold and reference range is unchanged.</li>
         <li><strong>3.49.0</strong> (8 Dec 2026) — The bug from 3.45.0, fixed at the root instead of guarded. <em>What actually happened:</em> Measure and More were dead on arrival because both dialogs were nested <strong>inside</strong> the container the app dims. Making the page behind a dialog unreachable marked every element outside the dialog inert, and the dialog is mounted inside <code>#app</code>, so <code>#app</code> was marked too. 3.46.0 added a guard that refuses to inert an ancestor; that guard is still in place and still needed, but a guard is a promise about every future edit. The nesting was the trap. Both dialogs now live at document level, beside <code>#app</code>, so the shape that caused the failure cannot recur. <em>Evidence:</em> the audit suite now asserts the nesting (the dialogs are not inside <code>#app</code>, they are mounted on the body, they declare themselves modal), that opening one leaves it out of the inert set while the content behind it is inert, and that closing restores that content — 217 checks. The real-browser suite still taps all 14 sheet items with a real mouse and reports 71 checks with no page errors. Every formula, threshold and reference range is unchanged.</li>
         <li><strong>3.48.0</strong> (8 Dec 2026) — Same app, a third less to download before it answers. <em>Cold start:</em> the quiz (320 questions), the case bank (45 cases with their figures) and the glossary (161 abbreviations) were JavaScript literals inside <code>index.html</code>, so every launch parsed ~165&nbsp;KB of teaching content — about a third of the gzipped script — for three screens most visits never open. They now live in <code>data/banks.v1.json</code> (56&nbsp;KB gzipped) and are fetched after the first useful paint, then cached by the service worker like the app itself. The script that must be parsed before anything can be tapped drops from 366&nbsp;KB to 314&nbsp;KB gzipped. Nothing was cut: the self-test still counts 320 questions across 8 topics, 45 cases and 161 terms, and a new <code>npm run check</code> step asserts those counts so a future edit cannot quietly shrink the bank. <em>Honest loading:</em> a search typed in the first second — before the banks arrive — used to be able to answer &ldquo;no match&rdquo; for an acronym that does exist. It now says it is still searching the banks and re-runs the same query when they land. A failed fetch says so in plain words instead of showing an empty quiz. <em>Answer key:</em> 277 of 320 questions answered &ldquo;B&rdquo;, so the quiz could be beaten without reading it. The correct option keeps its wording and its explanation and moves to a balanced 80&ndash;80&ndash;80&ndash;80 spread across the four positions. <em>Evidence:</em> the browser suite now serves the app over HTTP rather than <code>file://</code> — the way it is actually used — and adds checks that the banks arrive, that the glossary fills, and that search reaches them (71 checks). A new <code>tools/banks-boot.js</code> holds the fetch open deliberately and asserts the app is usable without it (23 checks). Every formula, threshold and reference range is unchanged.</li>
@@ -2142,7 +2143,7 @@
   <footer class="footer">
     <p class="disclaimer">MEDICAL DISCLAIMER: Sonogen is decision support for qualified healthcare professionals. It does not replace clinical judgement, institutional protocol, or direct patient evaluation. It is not FDA-cleared or CE-marked as a medical device. Reference ranges come from published literature and may not fit every population. Verify critical measurements before acting. Use at professional risk.</p>
     <p>Sources for every formula and threshold live in the References section. No accounts, no tracking, no cloud — data stay on this device (HIPAA/GDPR-minded: clearing site data deletes them).</p>
-    <p class="note">Sonogen 3.50.0 · Clinical sonography companion. This release removes a wrong number: a cycle whose two entered lengths could not both be true (for example 21 days with a 16-day luteal phase, which left a five-day follicular phase) used to be answered with a confident &ldquo;ovulation on day 5&rdquo; and a progesterone sampling date derived from it. The app now refuses the prediction, names the two numbers that conflict, and derives no date — while still honouring a recorded ovulation date or a trigger, which outrank the calendar. Every obstetric formula, threshold and reference range is unchanged.</p>
+    <p class="note">Sonogen 3.51.0 · Clinical sonography companion. The gynae organ view read every premenopausal endometrium against the late follicular phase, so a normal 4&nbsp;mm lining on day 3 was flagged as thin. It now asks where in the cycle the scan was taken and quotes the range for that phase &mdash; and declines to call a number thin or thick when the phase is not stated. The postmenopausal cards state the threshold and what the guideline does with it, instead of ordering a biopsy or calling a thin lining low risk. Every obstetric formula, threshold and reference range is unchanged.</p>
     <p class="note" hidden>Sonogen 3.42.0 · Clinical sonography companion. This release gives the luteal length a history instead of a single number, and fixes a stale-date bug that could silently move the ovulatory window. Every obstetric formula, threshold and reference range is unchanged.</p>
     <p class="note" hidden>Sonogen 3.41.0 · Clinical sonography companion. This release makes the review claim checkable — a thirteen-item ledger of what was re-read — and turns the exam catalog into a tested contract. Every obstetric formula, threshold and reference range is unchanged.</p>
     <p class="note" hidden>Sonogen 3.40.0 · Clinical sonography companion. This release makes the search forgiving — it offers the spelling or acronym it thinks you meant, only when that finds something — and turns dead ends into the recent searches you actually made. Every obstetric formula, threshold and reference range is unchanged.</p>
@@ -2183,7 +2184,7 @@
   /* If the device report says the script did not run, this line is what makes
      that provable: it is reached once the whole 1.1 MB body has parsed. */
   window.__sonogenScriptRan = true;
-  window.__BUILD = "3.50.0";
+  window.__BUILD = "3.51.0";
   /* "Icons not responding" is, mechanically, "this control has no listener".
      Record which nodes ever received one, so the device report can say how
      many controls were actually connected on the machine that is failing
@@ -5014,7 +5015,7 @@
         '<div class="field"><label>Life stage</label><div class="row"><select id="ut-stage"><option value="prepubertal">Prepubertal</option><option value="nulliparous" selected>Nulliparous (reproductive)</option><option value="multiparous">Multiparous</option><option value="postmenopausal">Postmenopausal</option></select></div></div>' +
         '<div class="field"><label>Measured length (optional)</label><div class="row"><input id="ut-len" type="number" inputMode="decimal" step="0.1" placeholder="\u2014"><span class="suffix">cm</span></div></div>' +
         '<div class="hairline">' +
-        '<div class="field"><label>Endometrial context</label><div class="row"><select id="ut-context"><option value="pm-bleeding">Postmenopausal, with bleeding</option><option value="pm-asymptomatic">Postmenopausal, asymptomatic</option><option value="premenopausal">Premenopausal</option></select></div></div>' +
+        '<div class="field"><label>Endometrial context</label><div class="row"><select id="ut-context"><option value="pm-bleeding">Postmenopausal, with bleeding</option><option value="pm-asymptomatic">Postmenopausal, asymptomatic</option><option value="premenopausal" selected>Premenopausal</option><option value="pre-menstrual">Premenopausal, during or just after a period</option><option value="pre-follicular">Premenopausal, early follicular (before ~day 8)</option><option value="pre-latefollicular">Premenopausal, late follicular / peri-ovulatory</option><option value="pre-secretory">Premenopausal, secretory (after ovulation)</option></select></div></div>' +
         '<div class="field"><label>Endometrial thickness (double-layer)</label><div class="row"><input id="ut-endo" type="number" inputMode="decimal" step="0.1" placeholder="\u2014"><span class="suffix">mm</span></div></div>' +
         '</div>';
       set("organ-inputs", html);
@@ -5389,17 +5390,61 @@
         var endoRef, endoBadge;
         if (ctx === "pm-bleeding") {
           endoRef = "\u2264 5 mm (some use 4 mm)";
-          endoBadge = endo > 5 ? '<div class="badge warn">Above threshold \u2014 biopsy indicated</div>' : '<div class="badge ok">Reassuring, low risk</div>';
+          /* Say what the threshold is and what the guideline does with it. The
+             app does not order a biopsy, and "low risk" is a claim no single
+             thickness can support: postmenopausal bleeding needs a tissue
+             diagnosis whatever the number, and a thin lining does not exclude
+             pathology. */
+          endoBadge = endo > 5
+            ? '<div class="badge warn">Above the \u2264 5 mm threshold \u2014 tissue diagnosis needed</div><div class="note">Above the threshold used for a postmenopausal bleeding pathway, so the endometrium must be sampled or otherwise definitively assessed. This app reports the threshold; the decision and the route are the clinician\u2019s.</div>'
+            : '<div class="badge ok">At or below the \u2264 5 mm threshold</div><div class="note">Below the threshold, which is reassuring for endometrial cancer in this pathway \u2014 but postmenopausal bleeding is investigated whatever the thickness, and a thin lining does not exclude every cause. Clinical assessment decides.</div>';
         } else if (ctx === "pm-asymptomatic") {
           endoRef = "\u2264 11 mm";
-          endoBadge = endo > 11 ? '<div class="badge warn">Above threshold \u2014 consider biopsy</div>' : '<div class="badge ok">Within reference</div>';
+          endoBadge = endo > 11
+            ? '<div class="badge warn">Above the \u2264 11 mm threshold</div><div class="note">Above the thickness used as a prompt for further assessment in an asymptomatic postmenopausal woman. Thickness alone does not determine what that assessment should be.</div>'
+            : '<div class="badge ok">At or below the \u2264 11 mm threshold</div><div class="note">Within the thickness threshold used for the asymptomatic postmenopausal endometrium. Report the appearances alongside it.</div>';
         } else {
-          endoRef = "varies with cycle: \u2248 4 mm post-menstrual, 7\u201316 mm secretory";
-          /* Same wording and thresholds as Folliculometry — one engine. */
-          var preE = endoPremenopausal(endo, "follicular");
-          endoBadge = preE.cls === "warn"
-            ? '<div class="badge warn">Thin for the late follicular phase</div><div class="note">' + preE.text + '</div>'
-            : '<div class="note">' + (preE.text ? preE.text.charAt(0).toUpperCase() + preE.text.slice(1) : "Interpret against the expected cycle phase, not a single cutoff.") + '</div>';
+          /* Premenopausal thickness is phase-dependent, so the phase is asked
+             for rather than assumed. This branch used to apply the late
+             follicular thresholds to every premenopausal value and label the
+             badge "Thin for the late follicular phase" — so a normal 4 mm
+             lining on day 3 was flagged as thin against a phase the reader had
+             not claimed. Same engine as Folliculometry; the phase is now the
+             reader's. */
+          var PHASE_OF = {
+            "pre-menstrual": "menstrual",
+            "pre-follicular": "follicular",
+            "pre-latefollicular": "periovulatory",
+            "pre-secretory": "secretory",
+            "premenopausal": ""
+          };
+          var PHASE_LABEL = {
+            menstrual: "during or just after a period",
+            follicular: "in the early follicular phase",
+            periovulatory: "in the late follicular / peri-ovulatory phase",
+            secretory: "in the secretory phase"
+          };
+          var phaseKey = PHASE_OF[ctx] != null ? PHASE_OF[ctx] : "";
+          if (!phaseKey) {
+            /* Phase not stated: give the ranges and refuse to judge. */
+            endoRef = "phase-dependent: \u2248 4 mm post-menstrual, 6\u201310 mm late follicular, 7\u201316 mm secretory";
+            endoBadge = '<div class="badge">Phase not stated \u2014 no thin/thick call made</div>' +
+              '<div class="note">Premenopausal thickness is read against the cycle phase, so this app does not call a number thin or thick without one. Say where in the cycle this scan was taken and the reference for that phase, with its wording, appears here.</div>';
+          } else {
+            endoRef = "varies with cycle: \u2248 4 mm post-menstrual, 6\u201310 mm late follicular, 7\u201316 mm secretory";
+            var preE = endoPremenopausal(endo, phaseKey);
+            if (preE.cls === "warn") {
+              endoBadge = '<div class="badge warn">Thin ' + PHASE_LABEL[phaseKey] + '</div><div class="note">' + preE.text + '</div>';
+            } else if (phaseKey === "menstrual") {
+              /* No verdict during shedding: the engine says thickness here is
+                 not a lining-quality assessment, so a green "within range"
+                 badge would contradict the sentence under it. */
+              endoBadge = '<div class="note">' + preE.text.charAt(0).toUpperCase() + preE.text.slice(1) + '</div>';
+            } else {
+              endoBadge = '<div class="badge ok">Within the range for this phase</div>' +
+                '<div class="note">' + (preE.text ? preE.text.charAt(0).toUpperCase() + preE.text.slice(1) : "Interpret against the expected cycle phase, not a single cutoff.") + '</div>';
+            }
+          }
         }
         html += organRow("Endometrium", endo.toFixed(1) + " mm", endoRef) + endoBadge;
         html += '<div class="note">Measure each layer and exclude any endometrial fluid.</div>';
@@ -16467,7 +16512,7 @@
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", function () {
     if (window.self !== window.top) return;
-    var reg = function () { navigator.serviceWorker.register("sw.js?v=88").catch(function () {}); };
+    var reg = function () { navigator.serviceWorker.register("sw.js?v=89").catch(function () {}); };
     if ("requestIdleCallback" in window) requestIdleCallback(reg, { timeout: 2500 });
     else setTimeout(reg, 800);
   });
@@ -16479,7 +16524,7 @@ if ("serviceWorker" in navigator) {
      improvement working offline, on the APK, and when sw.js is bypassed. */
   try {
     var fs = document.createElement("script");
-    fs.src = "follicle-folder-fix.js?v=88";
+    fs.src = "follicle-folder-fix.js?v=89";
     fs.async = true;
     fs.onerror = function () {};
     (document.body || document.head).appendChild(fs);

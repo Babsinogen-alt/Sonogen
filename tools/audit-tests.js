@@ -540,7 +540,93 @@ function eq(a, b, name) { ok(a === b, name, { got: a, want: b }); }
      state the build, whether the app script actually parsed and ran, and how
      many controls were connected — the three facts that separate "script never
      arrived" from "script ran and the wiring failed". */
-  ok(w.__BUILD === "3.50.0", "the build stamp is present", w.__BUILD);
+  ok(w.__BUILD === "3.51.0", "the build stamp is present", w.__BUILD);
+  /* ---------- a premenopausal endometrium is read against a stated phase (3.51.0) ---------- */
+  {
+    /* This used to apply the late-follicular thresholds to every premenopausal
+       value, so a normal 4 mm lining on day 3 was labelled "Thin for the late
+       follicular phase" against a phase the reader had never claimed. */
+    const pick = (id) => [...d.querySelectorAll("#organ-picker button")].find((b) => b.getAttribute("data-section") === id);
+    ok(!!pick("uterus"), "the uterus organ section exists");
+    pick("uterus").click();
+    await sleep(400);
+    /* Inputs recompute on `input` (what a keystroke fires) and the pass is
+       coalesced to one frame, so this dispatches `input` and waits; a `change`
+       event on a number field is what a test would invent, not what a user does. */
+    const setv = (id, v) => {
+      const el = d.getElementById(id);
+      ok(!!el, "the " + id + " field exists");
+      if (!el) return;
+      el.value = v;
+      el.dispatchEvent(new w.Event(el.tagName === "SELECT" ? "change" : "input", { bubbles: true }));
+    };
+    const out = () => (d.getElementById("organ-result").textContent || "").replace(/\s+/g, " ");
+
+    /* The selector must offer the phases, not just "premenopausal". */
+    const ctx = d.getElementById("ut-context");
+    const opts = [...ctx.querySelectorAll("option")].map((o) => o.value);
+    ok(opts.indexOf("pre-menstrual") !== -1, "the context selector offers the menstrual phase", opts.join(","));
+    ok(opts.indexOf("pre-latefollicular") !== -1, "the context selector offers the late follicular phase", opts.join(","));
+    ok(opts.indexOf("pre-secretory") !== -1, "the context selector offers the secretory phase", opts.join(","));
+
+    /* Phase not stated: ranges shown, no thin/thick verdict. */
+    const endoEl = d.getElementById("ut-endo");
+    setv("ut-context", "premenopausal");
+    setv("ut-endo", "9");
+    await sleep(400);
+    /* Re-dispatch the input event and capture any throw the app swallows. */
+    await sleep(300);
+    ok(/Phase not stated/i.test(out()), "an unstated phase makes no thin or thick call", out().slice(0, 160));
+    ok(!/late follicular phase/i.test(out()), "an unstated phase is not silently read as late follicular", out().slice(0, 200));
+
+    /* Menstrual: 4 mm is expected, and no green "within range" badge is
+       printed next to a sentence saying thickness is not assessed here. */
+    setv("ut-context", "pre-menstrual");
+    setv("ut-endo", "4");
+    await sleep(400);
+    ok(/shedding/i.test(out()) && /not a lining-quality assessment/i.test(out()),
+      "a 4 mm lining during a period is explained, not flagged", out().slice(0, 220));
+    ok(!/Thin during or just after a period/i.test(out()), "a 4 mm lining during shedding is not called thin", out().slice(0, 220));
+
+    /* Late follicular keeps the original, correct warning. */
+    setv("ut-context", "pre-latefollicular");
+    setv("ut-endo", "4");
+    await sleep(400);
+    ok(/Thin in the late follicular/i.test(out()), "4 mm in the late follicular phase is still called thin", out().slice(0, 200));
+
+    /* Secretory: thick is expected, thin is flagged. */
+    setv("ut-context", "pre-secretory");
+    setv("ut-endo", "11");
+    await sleep(400);
+    ok(/secretory thickening is expected/i.test(out()), "an 11 mm secretory lining reads as expected", out().slice(0, 200));
+    setv("ut-endo", "4.5");
+    await sleep(400);
+    ok(/Thin in the secretory/i.test(out()), "a thin secretory lining is flagged against the secretory range", out().slice(0, 200));
+
+    /* Postmenopausal bleeding: the threshold, not an order and not a risk verdict. */
+    setv("ut-context", "pm-bleeding");
+    setv("ut-endo", "12");
+    await sleep(400);
+    ok(/tissue diagnosis needed/i.test(out()), "a thick PMB lining names the need for a tissue diagnosis", out().slice(0, 220));
+    ok(!/biopsy indicated/i.test(out()), "the app no longer issues a biopsy order", out().slice(0, 220));
+    setv("ut-endo", "3");
+    await sleep(400);
+    ok(!/Reassuring, low risk/i.test(out()), "a thin PMB lining is not called low risk", out().slice(0, 220));
+    ok(/whatever the thickness/i.test(out()), "a thin PMB lining still says bleeding is investigated", out().slice(0, 260));
+
+    /* Asymptomatic postmenopausal: threshold stated, no verdict on what to do. */
+    setv("ut-context", "pm-asymptomatic");
+    setv("ut-endo", "14");
+    await sleep(400);
+    ok(/\u2264 11 mm threshold|11 mm threshold/i.test(out()), "the asymptomatic threshold is stated", out().slice(0, 200));
+    ok(!/consider biopsy/i.test(out()), "the asymptomatic branch does not order a biopsy either", out().slice(0, 200));
+
+    /* Leave the panel on its default section so later tests see a clean state. */
+    setv("ut-endo", "");
+    setv("ut-context", "premenopausal");
+    await sleep(250);
+  }
+
   /* ---------- dialogs live outside the container they dim (3.49.0) ---------- */
   {
     /* 3.45.0 shipped Measure and More dead because both dialogs sat inside
@@ -616,7 +702,7 @@ function eq(a, b, name) { ok(a === b, name, { got: a, want: b }); }
       await sleep(60);
     }
     const text = copy[0] || d.getElementById("err-device-msg").textContent || "";
-    ok(/build: 3\.50\.0/.test(text), "the report names the build", text.slice(0, 40));
+    ok(/build: 3\.51\.0/.test(text), "the report names the build", text.slice(0, 40));
     ok(/app script ran: yes/.test(text), "the report states whether the app script ran", text.slice(0, 60));
     ok(/buttons in document: \d+, connected: \d+/.test(text), "the report counts wired controls");
     const m = text.match(/connected: (\d+)/);
