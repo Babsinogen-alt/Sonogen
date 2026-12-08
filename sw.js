@@ -1,7 +1,7 @@
 /* Sonogen service worker — offline-first, always-fresh HTML.
    Bump CACHE_NAME on every release; the page shows an "Update ready" chip
    when a new worker is waiting, and posts SKIP_WAITING to activate it. */
-const CACHE_NAME = "babsinogen-v85";
+const CACHE_NAME = "babsinogen-v86";
 const ASSETS = [
   "./",
   "./index.html",
@@ -12,7 +12,8 @@ const ASSETS = [
   "./logo-mark.png",
   "./favicon.svg",
   "./apple-touch.png",
-  "./follicle-folder-fix.js"
+  "./follicle-folder-fix.js",
+  "./data/banks.v1.json"
 ];
 
 self.addEventListener("install", (event) => {

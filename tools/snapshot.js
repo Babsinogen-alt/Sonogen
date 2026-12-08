@@ -7,6 +7,7 @@
 // Usage: node tools/snapshot.js [--update]
 const fs = require("fs"), path = require("path"), crypto = require("crypto");
 const { JSDOM, VirtualConsole } = require("jsdom");
+const { installBanksReader } = require("./banks-helper");
 const ROOT = path.join(__dirname, "..");
 const SNAP_DIR = path.join(__dirname, "snaps");
 const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
@@ -51,6 +52,7 @@ function normalise(s) {
   const dom = new JSDOM(html, {
     runScripts: "dangerously", url: "http://localhost/index.html", pretendToBeVisual: true, virtualConsole: vc,
     beforeParse(w) {
+    installBanksReader(w);
       w.matchMedia = (q) => ({ matches: false, media: q, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {} });
       w.requestAnimationFrame = (cb) => w.setTimeout(() => cb(Date.now()), 0);
       w.scrollTo = () => {}; w.confirm = () => true; w.alert = () => {}; w.prompt = () => "AB";

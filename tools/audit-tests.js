@@ -2,6 +2,7 @@
 // gynae PCOM guards, quiz resume, theme repaint, skip link, exam cap).
 // Usage: node tools/audit-tests.js
 const fs = require("fs"), path = require("path"), { JSDOM, VirtualConsole } = require("jsdom");
+const { installBanksReader, waitForBanks } = require("./banks-helper");
 const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
 const errs = [];
 const vc = new VirtualConsole();
@@ -10,6 +11,7 @@ vc.on("error", (...a) => errs.push("console.error: " + a.map(String).join(" ")))
 const dom = new JSDOM(html, {
   runScripts: "dangerously", url: "http://localhost/index.html", pretendToBeVisual: true, virtualConsole: vc, resources: undefined,
   beforeParse(w) {
+    installBanksReader(w);
     w.matchMedia = (q) => ({ matches: false, media: q, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {} });
     w.requestAnimationFrame = (cb) => w.setTimeout(() => cb(Date.now()), 0);
     w.confirm = () => true; w.print = () => {}; w.scrollTo = () => {};
@@ -70,6 +72,10 @@ function eq(a, b, name) { ok(a === b, name, { got: a, want: b }); }
 
   /* ---------- cross-bank search (3.38.0) ---------- */
   {
+    /* The banks are fetched, not parsed at boot (3.48.0). Wait for them, or
+       the index is legitimately empty and every hit test below is vacuous. */
+    const banksThere = await waitForBanks(w, 4000);
+    ok("the teaching banks load in the test harness", banksThere);
     const idx = w.__bankIndex ? w.__bankIndex() : [];
     ok(idx.length > 500, "the search index is built from all five banks", idx.length);
     const kinds = new Set(idx.map((h) => h.kind));
@@ -534,7 +540,36 @@ function eq(a, b, name) { ok(a === b, name, { got: a, want: b }); }
      state the build, whether the app script actually parsed and ran, and how
      many controls were connected — the three facts that separate "script never
      arrived" from "script ran and the wiring failed". */
-  ok(w.__BUILD === "3.47.0", "the build stamp is present", w.__BUILD);
+  ok(w.__BUILD === "3.48.0", "the build stamp is present", w.__BUILD);
+  /* ---------- the teaching banks are no longer on the boot path (3.48.0) ---------- */
+  {
+    const raw = require("fs").readFileSync(require("path").join(__dirname, "..", "index.html"), "utf8");
+    /* The heavy literals must be gone from the shipped file. These are the
+       exact shapes a future paste-in would reintroduce. */
+    ok(raw.indexOf('var QUIZ_BANK = [{"topic"') === -1, "the question bank is not inlined in index.html");
+    ok(raw.indexOf('var CASE_BANK = [{"id"') === -1, "the case bank is not inlined in index.html");
+    ok(raw.indexOf("var GLOSSARY = [\n    /* ---") === -1, "the glossary is not inlined in index.html");
+    ok(raw.indexOf("CASE_BANK = CASE_BANK.concat([") === -1, "no case extensions are appended at boot");
+    ok(raw.indexOf('data/banks.v1.json') !== -1, "index.html points at the banks file");
+
+    /* And the file the app fetches has the whole bank in it. */
+    const banks = JSON.parse(require("fs").readFileSync(require("path").join(__dirname, "..", "data", "banks.v1.json"), "utf8"));
+    ok(banks.quiz.length === 320, "the fetched file carries all 320 questions", banks.quiz.length);
+    ok(banks.cases.length === 45, "the fetched file carries all 45 cases", banks.cases.length);
+    ok(banks.glossary.length === 161, "the fetched file carries all 161 abbreviations", banks.glossary.length);
+
+    /* The answer key must not be pickable. */
+    const letters = [0, 0, 0, 0];
+    banks.quiz.forEach((q) => { letters[q.correct]++; });
+    const spread = Math.max(...letters) / banks.quiz.length;
+    ok(spread < 0.3, "no single answer letter dominates the quiz", letters.join("/"));
+
+    /* The service worker must cache the file, or the first offline launch
+       after a quiz visit loses the bank. */
+    const sw = require("fs").readFileSync(require("path").join(__dirname, "..", "sw.js"), "utf8");
+    ok(sw.indexOf("data/banks.v1.json") !== -1, "the service worker caches the teaching banks");
+  }
+
   ok(w.__sonogenScriptRan === true, "the script reports that it parsed and ran");
   ok(w.__bootRan === true, "the boot entry point reports that it completed");
   {
@@ -548,7 +583,7 @@ function eq(a, b, name) { ok(a === b, name, { got: a, want: b }); }
       await sleep(60);
     }
     const text = copy[0] || d.getElementById("err-device-msg").textContent || "";
-    ok(/build: 3\.47\.0/.test(text), "the report names the build", text.slice(0, 40));
+    ok(/build: 3\.48\.0/.test(text), "the report names the build", text.slice(0, 40));
     ok(/app script ran: yes/.test(text), "the report states whether the app script ran", text.slice(0, 60));
     ok(/buttons in document: \d+, connected: \d+/.test(text), "the report counts wired controls");
     const m = text.match(/connected: (\d+)/);

@@ -1,9 +1,11 @@
 const fs=require("fs"),path=require("path"),{JSDOM,VirtualConsole}=require("jsdom");
+const { installBanksReader } = require("./banks-helper");
 const html=fs.readFileSync(path.join(__dirname,"..","index.html"),"utf8");
 const vc=new VirtualConsole(); const errs=[];
 vc.on("jsdomError",e=>errs.push("jsdom: "+e.message)); vc.on("error",(...a)=>errs.push("console: "+a.join(" ")));
 const dom=new JSDOM(html,{runScripts:"dangerously",url:"http://localhost/index.html",pretendToBeVisual:true,virtualConsole:vc,
-beforeParse(w){w.matchMedia=q=>({matches:false,media:q,addListener(){},removeListener(){},addEventListener(){},removeEventListener(){}});w.requestAnimationFrame=cb=>w.setTimeout(()=>cb(Date.now()),0);w.confirm=()=>true;w.print=()=>{w.__printed=(w.__printed||0)+1};w.HTMLElement.prototype.scrollIntoView=function(){};w.scrollTo=()=>{};
+beforeParse(w){
+    installBanksReader(w);w.matchMedia=q=>({matches:false,media:q,addListener(){},removeListener(){},addEventListener(){},removeEventListener(){}});w.requestAnimationFrame=cb=>w.setTimeout(()=>cb(Date.now()),0);w.confirm=()=>true;w.print=()=>{w.__printed=(w.__printed||0)+1};w.HTMLElement.prototype.scrollIntoView=function(){};w.scrollTo=()=>{};
  w.navigator.clipboard={writeText:t=>{w.__clip=t;return Promise.resolve();}};}});
 const w=dom.window,d=w.document;
 const set=(id,v)=>{const el=d.getElementById(id); if(!el) return console.log("MISSING",id); el.value=v; el.dispatchEvent(new w.Event("input",{bubbles:true})); el.dispatchEvent(new w.Event("change",{bubbles:true}));};

@@ -1,6 +1,7 @@
 // Folliculometry unit tests: every clinical rule in the #view-follicle engine.
 // Usage: node tools/follicle2.js
 const fs = require("fs"), path = require("path"), { JSDOM, VirtualConsole } = require("jsdom");
+const { installBanksReader } = require("./banks-helper");
 const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
 const errs = [];
 const vc = new VirtualConsole();
@@ -9,6 +10,7 @@ vc.on("error", (...a) => errs.push("console.error: " + a.join(" ")));
 const dom = new JSDOM(html, {
   runScripts: "dangerously", url: "http://localhost/index.html", pretendToBeVisual: true, virtualConsole: vc, resources: undefined,
   beforeParse(w) {
+    installBanksReader(w);
     w.matchMedia = (q) => ({ matches: false, media: q, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {} });
     w.requestAnimationFrame = (cb) => w.setTimeout(() => cb(Date.now()), 0);
     w.confirm = () => true; w.print = () => {}; w.scrollTo = () => {};
