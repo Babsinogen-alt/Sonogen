@@ -273,6 +273,13 @@
     transition: border-color var(--motion-fast) var(--ease), color var(--motion-fast) var(--ease);
   }
   .f-chip:hover, .f-chip:focus-visible { border-color: var(--accent); color: var(--accent); }
+  html[data-theme="dark"] .f-chip { background: var(--panel2); color: var(--paper); border-color: var(--line); }
+  html[data-theme="dark"] .f-tag { border-color: var(--line); color: var(--muted); }
+  html[data-theme="dark"] .f-tag.ok { color: var(--ok); border-color: var(--ok); }
+  html[data-theme="dark"] .f-tag.warn { color: var(--signal); border-color: var(--signal); }
+  html[data-theme="dark"] .glance-row > div { background: var(--panel2); }
+  html[data-theme="dark"] .foll-table input, html[data-theme="dark"] .foll-table select { background: var(--bg); color: var(--paper); }
+  html[data-theme="dark"] .f-chart svg { background: transparent; }
   .f-chart svg { display: block; border-radius: 12px; }
   #f-print-area { display: none; }
   @media print {
@@ -838,7 +845,8 @@
   <section class="panel-view active" id="view-home">
     <button type="button" class="btn-primary" id="new-exam">New examination</button>
     <div class="btn-row" id="home-utility">
-      <a class="btn-ghost" id="install-android" href="sonogen.apk" download="Sonogen.apk" style="display:inline-flex;align-items:center;text-decoration:none">Install on this phone</a>
+      <a class="btn-ghost" id="install-android" href="sonogen.apk" download="Sonogen.apk" hidden aria-describedby="apk-note" style="display:none;align-items:center;text-decoration:none">Install on this phone</a>
+      <p class="note" id="apk-note" style="margin:8px 0 0;">To install on Android, open this page in Chrome and use <strong>Add to Home screen</strong> — you get the current version and it updates itself. The downloadable APK on this site is an older build, so it is no longer offered here.</p>
       <button type="button" class="btn-ghost" id="home-backup">Export backup</button>
       <button type="button" class="btn-ghost" id="home-search">Search</button>
     </div>
@@ -1621,7 +1629,7 @@
 
           <div class="hairline">
             <div class="card-title" style="margin-bottom:8px;">Follicles (mean diameter)</div>
-            <p class="note" style="margin-top:0;">Measure <strong>two orthogonal diameters</strong> in the same plane and enter both. The mean is (d1 + d2) ÷ 2. A third diameter is optional and is most useful for follicles ≥15 mm (mean of three). One diameter alone is recorded honestly as a single diameter — it is not a mean. Track follicles ≥10 mm closely; smaller cohort follicles can be summarised.</p>
+            <p class="note" style="margin-top:0;">Measure <strong>two orthogonal diameters</strong> in the same plane and enter both. You can paste a whole set into any diameter box (for example <span class="kbd">R 18x17, L 9x8</span>), and Enter moves to the next row. The mean is (d1 + d2) ÷ 2. A third diameter is optional and is most useful for follicles ≥15 mm (mean of three). One diameter alone is recorded honestly as a single diameter — it is not a mean. Track follicles ≥10 mm closely; smaller cohort follicles can be summarised.</p>
             <table class="foll-table" id="f-foll-table">
               <thead>
                 <tr><th>Ovary</th><th>d1</th><th>d2</th><th>d3 <span class="th-opt">≥15 mm</span></th><th><span class="sr-only">Remove</span></th></tr>
@@ -1659,6 +1667,9 @@
               </tbody>
             </table>
             <p class="note" id="f-ov-live" aria-live="polite"></p>
+            <div class="btn-row">
+              <button type="button" class="btn-ghost" id="f-ov-normal">Fill typical dimensions</button>
+            </div>
           </div>
 
           <div class="hairline">
@@ -2039,6 +2050,7 @@
         <li><strong>3.4.0</strong> (11 Oct 2026) — Worksheet drafts (continue, duplicate, delete, finalize), report revisions that keep the earlier final copy, optional age/sex/referrer/exam date, a local growth-scan checklist, and a region label that changes spelling only. Formulas unchanged.</li>
         <li><strong>3.3.0</strong> (10 Oct 2026) — NICHD 2017 four-parameter biometric age (Skupski Table 2, millimetres) beside Hadlock 1984. The two are not averaged. Neither replaces an established CRL, ART, or typed obstetric age. Formulas already in the dating engine are unchanged.</li>
         <li><strong>3.2.0</strong> (9 Oct 2026) — Interval comparison now includes CPR, MCA-PSV MoM, breast size, liver, spleen, vessels, atrium, and IPP when those values were saved, and prints the change since the last visit (including UA-PI). Doppler and twin wrap-up name the DV a-wave, uterine-artery PI, and that one biometry set is not discordance or TTTS. Formula audit shows cephalic index, FL/AC, and each parameter’s gestational age. Formulas unchanged.</li>
+        <li><strong>3.30.0</strong> (7 Dec 2026) — Data-integrity and usability release. A folliculometry save can no longer fail silently: a full or blocked device now says so instead of showing “Scan saved”. One scan per folder per day is enforced (with an offer to replace), and future-dated scans are refused. A whole set of follicles can be pasted into any diameter box (“R 18x17, L 9x8”, decimals, or one pair per line); Enter and the arrow keys move through the table and add rows; new follicle rows are inserted at the top and take focus. A “fill typical dimensions” preset seeds a normal ovary for editing. The endometrium now has one shared phase-aware engine used by both Folliculometry and the gynae module, so 6.5 mm no longer means two different things in two tabs. The growth charts draw from theme variables, so dark mode no longer shows a white slab, and the new chips and tags have dark rules. The stale APK link is withdrawn in favour of Add to Home screen. Formulas and thresholds elsewhere unchanged.</li>
         <li><strong>3.29.0</strong> (7 Dec 2026) — Folliculometry rebuilt against published practice. Two orthogonal diameters are now the default mean (a third is optional for follicles ≥15 mm) and a single diameter is labelled as such instead of being averaged. Size bands follow ASRM/ISUOG (dominant 10–14, late dominant 14–18, pre-ovulatory 18–25 in natural cycles; protocol-dependent trigger sizes in stimulated cycles). Growth is interpreted against natural (~1.0–2.0 mm/day) and stimulated (~1.5–2.5 mm/day) bands, and a one-day interval is no longer called “slow”. The ovulatory window is computed from cycle length minus luteal length, or from a recorded hCG/agonist trigger. Ovulation signs are counted honestly: every sign is scored once, absolute findings count without a previous scan, and a new “follicle no longer visualised” sign is recognised. LUFS now needs a persisting follicle past the window with luteal change, and — importantly — it outranks secondary signs so a persistent follicle is never called probable ovulation. New “Suggested next step” card gives the interval to the next scan, the mid-luteal progesterone date, and the correct caveats. New ovarian-morphology panel: volume from three diameters (×0.523) and antral count, read against the 2023 adult PCOM thresholds (FNPO ≥20 or volume ≥10 mL), withheld for a transabdominal route, for an ovary containing the dominant follicle or a corpus luteum, and under 20 years. The growth chart shades the expected ovulatory window, draws the 18 mm line, annotates each interval in mm/day and marks a recorded collapse. Print series and copy summary. Save-time validation refuses impossible diameters, partial ovarian volumes, cycle day 0 and a d2 without d1. Fixes: cycle context is no longer rewritten from the form on every render, cycle-day overrides are validated instead of producing NaN, the duplicated free-fluid sign is gone, folder age is persisted, and the demo series carries antral counts. Formulas elsewhere unchanged.</li>
         <li><strong>3.28.0</strong> (7 Dec 2026) — Paint guard ends the unstyled flash and blank-screen risk on slow phones. One-screen patient digest (dating, EDD, GA, weight and centile, Doppler, cervix, follicle series) with a jump to each owning field. Report preview before printing. Keyboard model: / or Ctrl/Cmd+K search, arrows through hits, Esc closes the top layer, Alt+←/→ walks tabs, Ctrl/Cmd+Enter prints, Ctrl/Cmd+Shift+Z undoes. Swipe across Home, Measure, Check &amp; report, Report, and More. Skip link, live announcements, labelled dialogs, and accessible names on every control. One-step undo for deletions and cleared entries. Storage meter and quota warnings. Offline/update chip. Quick folliculometry entry and an at-a-glance series strip. New examination asks before clearing and saves the working copy first. Folder labels no longer repeat the name. Formulas unchanged.</li>
         <li><strong>3.1.0</strong> (8 Oct 2026) — Both kidneys; fasting gallbladder wall and CBD (ranges, not a stone diagnosis); chorionicity as documentation, not a score; scrotal flow and breast laterality; obstetric measurement labels inside the editable impression; Reports timeline columns for endometrium, thyroid, kidney, prostate, cervix, and carotid. Formulas unchanged.</li>
@@ -2079,7 +2091,7 @@
   <footer class="footer">
     <p class="disclaimer">MEDICAL DISCLAIMER: Sonogen is decision support for qualified healthcare professionals. It does not replace clinical judgement, institutional protocol, or direct patient evaluation. It is not FDA-cleared or CE-marked as a medical device. Reference ranges come from published literature and may not fit every population. Verify critical measurements before acting. Use at professional risk.</p>
     <p>Sources for every formula and threshold live in the References section. No accounts, no tracking, no cloud — data stay on this device (HIPAA/GDPR-minded: clearing site data deletes them).</p>
-    <p class="note">Sonogen 3.29.0 · Clinical sonography companion. This release changes only the folliculometry module; every obstetric formula, threshold and reference range elsewhere is unchanged.</p>
+    <p class="note">Sonogen 3.30.0 · Clinical sonography companion. This release is data-integrity, data-entry and dark-mode work in folliculometry plus one shared endometrium rule; every obstetric formula, threshold and reference range is unchanged.</p>
     <button type="button" class="btn-ghost" id="ref-csv" style="width:auto;margin-top:8px;">Download thresholds CSV</button>
     <p class="note" id="ref-csv-msg">The CSV is the same published bands this app already uses — not a new table.</p>
     <p><button type="button" class="btn-ghost" id="err-open" style="width:auto;">Report an error</button></p>
@@ -4314,7 +4326,7 @@
     });
     curves.forEach(function (c) {
       var pts = weeks.map(function (w) { return x(w) + "," + y(EFW_TABLE[w][c.idx]); }).join(" ");
-      svg += '<polyline points="' + pts + '" fill="none" stroke="' + (c.dim ? "#B8A894" : "#C45C4A") + '" stroke-width="' + (c.dim ? 1 : 1.6) + '"/>';
+      svg += '<polyline points="' + pts + '" fill="none" stroke="' + (c.dim ? "var(--muted)" : "var(--accent)") + '" stroke-width="' + (c.dim ? 1 : 1.6) + '"/>';
     });
     if (twinOverlay && typeof nichdDcTwinCols === "function") {
       [0, 2, 4].forEach(function (idx) {
@@ -4343,7 +4355,7 @@
       if (d.label) svg += '<text x="' + (cx + 8) + '" y="' + (cy - 6) + '" font-size="10" fill="' + d.color + '" font-family="sans-serif">' + fEsc(d.label) + "</text>";
     });
     svg += '</svg>';
-    var legend = '<div class="chart-legend"><span><i class="sw" style="background:#B8A894"></i>3rd/10th/90th/97th</span><span><i class="sw" style="background:#C45C4A"></i>50th</span>';
+    var legend = '<div class="chart-legend"><span><i class="sw" style="background:var(--muted)"></i>3rd/10th/90th/97th</span><span><i class="sw" style="background:var(--accent)"></i>50th</span>';
     if (dots.length > 1) {
       dots.forEach(function (d) {
         legend += '<span><i class="sw" style="background:' + d.color + ';width:7px;height:7px;border-radius:50%;display:inline-block"></i>' + fEsc(d.label || "fetus") + "</span>";
@@ -5247,7 +5259,11 @@
           endoBadge = endo > 11 ? '<div class="badge warn">Above threshold \u2014 consider biopsy</div>' : '<div class="badge ok">Within reference</div>';
         } else {
           endoRef = "varies with cycle: \u2248 4 mm post-menstrual, 7\u201316 mm secretory";
-          endoBadge = '<div class="note">Interpret against the expected cycle phase, not a single cutoff.</div>';
+          /* Same wording and thresholds as Folliculometry — one engine. */
+          var preE = endoPremenopausal(endo, "follicular");
+          endoBadge = preE.cls === "warn"
+            ? '<div class="badge warn">Thin for the late follicular phase</div><div class="note">' + preE.text + '</div>'
+            : '<div class="note">' + (preE.text ? preE.text.charAt(0).toUpperCase() + preE.text.slice(1) : "Interpret against the expected cycle phase, not a single cutoff.") + '</div>';
         }
         html += organRow("Endometrium", endo.toFixed(1) + " mm", endoRef) + endoBadge;
         html += '<div class="note">Measure each layer and exclude any endometrial fluid.</div>';
@@ -7352,8 +7368,19 @@
     } catch (e) {}
     return { records: [], activeId: null };
   }
+  /* Returns true/false like saveExamStore. A silent catch here meant a phone
+     with a full disk showed "Scan saved" for a record that was never written,
+     which is the one failure mode a clinical tracker cannot have. */
   function fSaveState(s) {
-    try { localStorage.setItem(F_STORE, JSON.stringify(s)); } catch (e) {}
+    try {
+      localStorage.setItem(F_STORE, JSON.stringify(s));
+      return true;
+    } catch (e) {
+      try { storageFailed("folliculometry folder"); } catch (e2) {}
+      set("f-save-msg", "Could not save on this device — storage is full or blocked. Export a backup under About, then free space and try again.");
+      set("f-patient-msg", "Could not save on this device — storage is full or blocked.");
+      return false;
+    }
   }
   function fActive(st) {
     st = st || fState();
@@ -7589,6 +7616,29 @@
     if (mean <= 30) return { code: "preov_large", label: "Large follicle (25–30 mm) — ovulation size varies between women and cycles; interpret with serial change, not size alone" };
     return { code: "large", label: "Very large follicle (>30 mm) — consider a cyst, a luteinised unruptured follicle, or a cystic corpus luteum" };
   }
+  /* Premenopausal lining interpretation, shared with the gynae module so the
+     same number never gets two different adjectives. Phase-aware: a thin
+     shedding lining on day 3 is normal, a thin lining in the late follicular
+     phase is the finding. */
+  function endoPremenopausal(mm, phase) {
+    if (mm == null) return { cls: "", text: "" };
+    var thin = mm < 6;
+    var borderline = mm >= 6 && mm < 7;
+    if (phase === "menstrual") {
+      return { cls: "", text: "thin is expected while the cavity is shedding; this is not a lining-quality assessment." };
+    }
+    if (phase === "follicular" || phase === "periovulatory") {
+      if (thin) return { cls: "warn", text: "under 6 mm in the late follicular phase is thin; correlate with oestradiol and the pattern. It is not by itself a reason to cancel a cycle." };
+      if (borderline) return { cls: "warn", text: "6–7 mm in the late follicular phase is at the lower end; a trilaminar pattern matters more than the single number." };
+      return { cls: "ok", text: "consistent with a developing or peri-ovulatory lining; record the pattern with the thickness." };
+    }
+    if (phase === "secretory") {
+      if (thin) return { cls: "warn", text: "under 6 mm in the secretory phase is thin for an implantation window; interpret with the luteal context, not as a stand-alone diagnosis." };
+      return { cls: "ok", text: "secretory thickening is expected after ovulation; thickness alone does not date ovulation." };
+    }
+    if (thin) return { cls: "warn", text: "under 6 mm is thin at any phase; interpret with the cycle day and the pattern." };
+    return { cls: "ok", text: "" };
+  }
   function fEndoNote(mm, pattern, cycleType) {
     if (mm == null && !pattern) return { label: "Endometrium not recorded", extra: "", cls: "" };
     var bits = [];
@@ -7601,13 +7651,17 @@
     var cls = "ok";
     var extra = "";
     var stimulated = cycleType === "oi" || cycleType === "iui" || cycleType === "art";
+    var phase = pattern === "menstrual" ? "menstrual" : pattern === "secretory" ? "secretory" :
+      (pattern === "trilaminar" || pattern === "periovulatory") ? "periovulatory" : pattern ? "follicular" : "";
+    var shared = endoPremenopausal(mm, phase);
+    if (shared.cls === "warn") cls = "warn";
     if (pattern === "menstrual") {
-      /* During menstruation the cavity is shedding; a few millimetres of
-         echo-complex is expected and is not a thin-lining finding. */
       extra += " A shed endometrium in the menstrual phase is expected to be thin; this measurement is not a lining-quality assessment.";
-    } else if (mm != null && mm < 6) {
-      cls = "warn";
-      extra = " A lining under 6 mm is thin at any phase; thickness is only one determinant of implantation and is not a stand-alone prognosis.";
+    } else if (shared.text) {
+      extra = " " + shared.text.charAt(0).toUpperCase() + shared.text.slice(1);
+      if (mm != null && mm < 7 && stimulated) {
+        extra += " In a stimulated / ART cycle, under 7 mm is also worth reading against the protocol and previous cycles.";
+      }
     } else if (mm != null && mm < 7 && stimulated) {
       cls = "warn";
       extra = " Under 7 mm is commonly described as thin in stimulated / ART cycles; interpret with the pattern, the protocol, and previous cycles.";
@@ -8170,8 +8224,77 @@
     document.querySelectorAll("#f-foll-body input").forEach(function (inp) {
       inp.addEventListener("input", fPaintFollLive);
       inp.addEventListener("change", fPaintFollLive);
+      inp.addEventListener("keydown", fFollRowKeys);
+      inp.addEventListener("paste", fFollRowPaste);
     });
     fPaintFollLive();
+  }
+  /* Enter/↓ moves to the next cell, adding a row at the end; ↑ goes back.
+     A sonographer can type R 18 17 Tab Tab L 9 8 Enter without the mouse. */
+  function fFollRowKeys(ev) {
+    var key = ev.key;
+    if (key !== "Enter" && key !== "ArrowDown" && key !== "ArrowUp") return;
+    var inputs = Array.prototype.slice.call(document.querySelectorAll("#f-foll-body input"));
+    var i = inputs.indexOf(ev.target);
+    if (i === -1) return;
+    var perRow = 3;
+    if (key === "ArrowUp") {
+      if (i - perRow >= 0) { ev.preventDefault(); inputs[i - perRow].focus(); }
+      return;
+    }
+    ev.preventDefault();
+    if (i + perRow < inputs.length) { inputs[i + perRow].focus(); return; }
+    var fol = fReadFolliclesFromForm();
+    var last = fol[fol.length - 1] || {};
+    var empty = !num(last.d1) && !num(last.d2) && !num(last.d3);
+    if (empty) {
+      /* Reuse the trailing blank row instead of stacking empties. */
+      inputs[inputs.length - perRow].focus();
+      return;
+    }
+    fol.push(fDefaultFollicle());
+    fRenderFollicleRows(fol);
+    var again = document.querySelectorAll("#f-foll-body input");
+    if (again.length) again[again.length - perRow].focus();
+  }
+  /* "R 18x17, L 9x8" pasted into any diameter cell fills the table. */
+  function fFollRowPaste(ev) {
+    var text = (ev.clipboardData || window.clipboardData || {}).getData ? (ev.clipboardData || window.clipboardData).getData("text") : "";
+    if (!text || !/[0-9]/.test(text)) return;
+    var parsed = parseFollicleText(text);
+    if (!parsed.length) return;
+    ev.preventDefault();
+    fRenderFollicleRows(parsed);
+    set("f-foll-live", "Pasted " + parsed.length + " follicle" + (parsed.length === 1 ? "" : "s") + " — check the ovary column.");
+    announce("Pasted " + parsed.length + " follicles from text.");
+  }
+  /* Accepts "R 18x17", "right 18.5 × 17", "L 9,8", "18x17" (ovary left blank),
+     and one pair per line or comma. Values above 99 are treated as text. */
+  function parseFollicleText(text) {
+    var out = [];
+    /* Commas separate follicles only when the next token names an ovary
+       ("R 18x17, L 9x8"); elsewhere a comma between digits is a decimal
+       comma ("L 9,8" → 9.8), which is how many units report it. */
+    var chunks = [];
+    String(text || "").split(/[;\n]+/).forEach(function (c) {
+      c.split(/,(?=\s*(?:right|left|r|l|rt|lt)\b)/i).forEach(function (x) { chunks.push(x); });
+    });
+    chunks.forEach(function (chunk) {
+      var side = null;
+      var c = chunk.trim();
+      if (!c) return;
+      var m = c.match(/^\s*(right|left|r|l|rt|lt)\b[\s:.,-]*/i);
+      if (m) {
+        var w = m[1].toLowerCase();
+        side = (w === "left" || w === "l" || w === "lt") ? "left" : "right";
+        c = c.slice(m[0].length);
+      }
+      var nums = (c.match(/\d+(?:[.,]\d+)?/g) || []).map(function (x) { return parseFloat(String(x).replace(",", ".")); })
+        .filter(function (x) { return x > 0 && x <= 99; });
+      if (!nums.length) return;
+      out.push({ ovary: side || "right", d1: String(nums[0]), d2: nums[1] != null ? String(nums[1]) : "", d3: nums[2] != null ? String(nums[2]) : "" });
+    });
+    return out;
   }
   /* Live reading of the table so the sonographer sees the mean (and which
      follicle is leading) while typing, instead of only after saving. */
@@ -8363,23 +8486,23 @@
     function x(cd) { return mL + ((cd - minCd) / (maxCd - minCd || 1)) * plotW; }
     function y(mm) { return mT + plotH - (mm / maxMm) * plotH; }
     var svg = "";
-    svg += '<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="#FFFBF6" rx="10"/>';
+    svg += '<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="var(--panel)" rx="10"/>';
     // Expected ovulatory window (day −1 to day +1), only when the cycle is dated.
     var eo = fExpectedOv(cycle);
     if (eo.day != null && eo.day > minCd - 1 && eo.day < maxCd + 1) {
       var wx1 = x(Math.max(minCd, eo.day - 1)), wx2 = x(Math.min(maxCd, eo.day + 1));
-      svg += '<rect x="' + wx1.toFixed(1) + '" y="' + mT + '" width="' + Math.max(6, wx2 - wx1).toFixed(1) + '" height="' + plotH + '" fill="#C45C4A" opacity="0.08"/>';
+      svg += '<rect x="' + wx1.toFixed(1) + '" y="' + mT + '" width="' + Math.max(6, wx2 - wx1).toFixed(1) + '" height="' + plotH + '" fill="var(--accent)" opacity="0.10"/>';
       svg += '<text x="' + ((wx1 + wx2) / 2).toFixed(1) + '" y="' + (mT + 10) + '" text-anchor="middle" fill="#A8543F" font-size="9" font-family="ui-monospace,monospace">ovulation window</text>';
     }
     [12, 18, 25].filter(function (g) { return g < maxMm; }).forEach(function (g) {
       var dash = g === 18 ? ' stroke-dasharray="4 3"' : "";
-      svg += '<line x1="' + mL + '" y1="' + y(g).toFixed(1) + '" x2="' + (W - mR) + '" y2="' + y(g).toFixed(1) + '" stroke="#E6D7C6"' + dash + '/>';
-      svg += '<text x="4" y="' + (y(g) + 3).toFixed(1) + '" fill="#6A6158" font-size="10" font-family="ui-monospace,monospace">' + g + '</text>';
+      svg += '<line x1="' + mL + '" y1="' + y(g).toFixed(1) + '" x2="' + (W - mR) + '" y2="' + y(g).toFixed(1) + '" stroke="var(--line)"' + dash + '/>';
+      svg += '<text x="4" y="' + (y(g) + 3).toFixed(1) + '" fill="var(--muted)" font-size="10" font-family="ui-monospace,monospace">' + g + '</text>';
     });
     var poly = pts.map(function (p) { return x(p.cd).toFixed(1) + "," + y(p.mean).toFixed(1); }).join(" ");
-    svg += '<polyline fill="none" stroke="#C45C4A" stroke-width="1.8" stroke-linejoin="round" points="' + poly + '"/>';
+    svg += '<polyline fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linejoin="round" points="' + poly + '"/>';
     pts.forEach(function (p, i) {
-      svg += '<circle cx="' + x(p.cd).toFixed(1) + '" cy="' + y(p.mean).toFixed(1) + '" r="' + (p.collapsed ? 4 : 3.6) + '" fill="' + (p.collapsed ? "#FFFBF6" : "#C45C4A") + '" stroke="#C45C4A" stroke-width="1.6"/>';
+      svg += '<circle cx="' + x(p.cd).toFixed(1) + '" cy="' + y(p.mean).toFixed(1) + '" r="' + (p.collapsed ? 4 : 3.6) + '" fill="' + (p.collapsed ? "var(--panel)" : "var(--accent)") + '" stroke="var(--accent)" stroke-width="1.6"/>';
       svg += '<title>CD ' + p.cd + ': ' + p.mean.toFixed(1) + ' mm</title>';
       if (i > 0) {
         var pp = pts[i - 1];
@@ -8390,13 +8513,13 @@
           var midY = ((y(p.mean) + y(pp.mean)) / 2 - 5).toFixed(1);
           /* A fall is a rupture/collapse, not a growth rate — label it as such. */
           var txt = rate < -1.5 ? "collapse" : (rate >= 0 ? "+" : "") + rate.toFixed(1);
-          svg += '<text x="' + midX + '" y="' + midY + '" text-anchor="middle" fill="#6A6158" font-size="9" font-family="ui-monospace,monospace">' + txt + '</text>';
+          svg += '<text x="' + midX + '" y="' + midY + '" text-anchor="middle" fill="var(--muted)" font-size="9" font-family="ui-monospace,monospace">' + txt + '</text>';
         }
       }
     });
-    svg += '<text x="' + (W / 2) + '" y="' + (H - 6) + '" text-anchor="middle" fill="#6A6158" font-size="10" font-family="ui-monospace,monospace">Cycle day — numbers on the line are mm/day</text>';
+    svg += '<text x="' + (W / 2) + '" y="' + (H - 6) + '" text-anchor="middle" fill="var(--muted)" font-size="10" font-family="ui-monospace,monospace">Cycle day — numbers on the line are mm/day</text>';
     return '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="Leading follicle mean diameter by cycle day, with the expected ovulation window shaded">' + svg + '</svg>' +
-      '<div class="chart-legend"><span><span class="sw" style="background:#C45C4A"></span>Leading follicle mean diameter</span><span><span class="sw" style="background:#C45C4A;opacity:.25;height:10px"></span>Expected ovulation window</span><span><span class="sw" style="background:#FFFBF6;border:1px solid #C45C4A;height:8px"></span>Collapse recorded</span></div>';
+      '<div class="chart-legend"><span><span class="sw" style="background:var(--accent)"></span>Leading follicle mean diameter</span><span><span class="sw" style="background:var(--accent);opacity:.25;height:10px"></span>Expected ovulation window</span><span><span class="sw" style="background:var(--panel);border:1px solid var(--accent);height:8px"></span>Collapse recorded</span></div>';
   }
   function fRenderPatientList() {
     var st = fState();
@@ -8695,6 +8818,12 @@
       var afc = num(d.afc);
       if (d.afc !== "" && d.afc != null && (afc == null || afc < 0 || afc > 60)) out.push((side === "right" ? "Right" : "Left") + " ovary: antral count must be 0–60.");
     });
+    var sd = parseLocalDate(scan.date);
+    if (sd) {
+      var today = new Date();
+      today.setHours(23, 59, 59, 999);
+      if (sd.getTime() > today.getTime()) out.push("The scan date is in the future — check the date before saving.");
+    }
     var cd = num(scan.cycleDay);
     if (scan.cycleDay !== "" && scan.cycleDay != null && (cd == null || cd < 1 || cd > 90)) out.push("Cycle day must be 1–90, or blank.");
     if (scan.cycleDay != null && scan.cycleDay < 1) out.push("Cycle day 1 is the first day of bleeding — the value cannot be less than 1.");
@@ -8843,9 +8972,36 @@
     });
     document.getElementById("f-delete-patient").addEventListener("click", fDeleteActivePatient);
     document.getElementById("f-add-foll").addEventListener("click", function () {
-      var fol = fReadFolliclesFromForm();
-      fol.push(fDefaultFollicle());
+      /* Read every row, blanks included, so placeholder rows are not dropped
+         when a new one is added above them. */
+      var fol = [];
+      document.querySelectorAll("#f-foll-body tr").forEach(function (tr) {
+        fol.push({
+          ovary: tr.querySelector(".ff-ov").value,
+          d1: tr.querySelector(".ff-d1").value,
+          d2: tr.querySelector(".ff-d2").value,
+          d3: tr.querySelector(".ff-d3").value
+        });
+      });
+      /* New rows go on top: the next measurement you take is the one you
+         want under your thumb, not four taps below the table. */
+      fol.unshift(fDefaultFollicle());
+      while (fol.length < 3) fol.push(fDefaultFollicle());
       fRenderFollicleRows(fol);
+      var first = document.querySelector("#f-foll-body .ff-d1");
+      if (first) { first.focus(); if (first.select) first.select(); }
+      announce("New follicle row added at the top.");
+    });
+    var ovPre = document.getElementById("f-ov-normal");
+    if (ovPre) ovPre.addEventListener("click", function () {
+      var vals = { "right": ["30", "20", "18"], "left": ["28", "19", "17"] };
+      document.querySelectorAll("#f-ov-table input").forEach(function (inp) {
+        var side = inp.getAttribute("data-side");
+        var k = inp.classList.contains("ov-l") ? 0 : inp.classList.contains("ov-w") ? 1 : inp.classList.contains("ov-h") ? 2 : -1;
+        if (k >= 0 && vals[side]) inp.value = vals[side][k];
+      });
+      fPaintOvLive();
+      announce("Typical reproductive-age ovarian dimensions filled in. Correct them to the measured values.");
     });
     document.getElementById("f-save-scan").addEventListener("click", function () {
       var scan = fCollectScan();
@@ -8860,6 +9016,18 @@
         return;
       }
       var soft = problems.length ? problems.join(" ") + " Saved anyway — edit the row if needed." : "";
+      /* One scan per folder per day: two same-day rows make every interval
+         ambiguous (0-day growth is undefined and the timeline reads twice). */
+      var pre = fActive();
+      var clash = pre ? (pre.scans || []).filter(function (x) { return x.date === scan.date && x.id !== scan.id; })[0] : null;
+      if (clash) {
+        if (!confirm("This folder already has a scan dated " + formatDate(parseLocalDate(scan.date)) + ". Replace that scan with this one, or cancel to keep both.")) {
+          set("f-save-msg", "Not saved — a scan already exists on " + formatDate(parseLocalDate(scan.date)) + ". Edit that row instead, or change the date.");
+          announce("Not saved. A scan already exists on that date.");
+          return;
+        }
+        scan.id = clash.id;
+      }
       var st2 = fFlushActive();
       var rec2 = fActive(st2);
       if (!rec2) {
@@ -8874,9 +9042,9 @@
       rec2.scans.forEach(function (s, i) { if (s.id === scan.id) idx = i; });
       if (idx >= 0) rec2.scans[idx] = scan; else rec2.scans.push(scan);
       rec2.updatedAt = new Date().toISOString();
-      fSaveState(st2);
+      var wrote = fSaveState(st2);
       fEditingId = null;
-      set("f-save-msg", (soft || "Scan saved in " + fPatientLabel(rec2) + ".") );
+      if (wrote) set("f-save-msg", (soft || "Scan saved in " + fPatientLabel(rec2) + ".") );
       renderFolliculometry();
     });
     document.getElementById("f-quick-add").addEventListener("click", function () {
@@ -8911,11 +9079,16 @@
         lastScan: false,
         note: mm2 != null ? "Quick entry — two orthogonal diameters" : "Quick entry — single diameter"
       };
+      var dupe = (rec2.scans || []).filter(function (x) { return x.date === date; })[0];
+      if (dupe && !confirm("This folder already has a scan dated " + formatDate(parseLocalDate(date)) + ". Add this as a second scan on the same day? Cancel to keep the series clean.")) {
+        if (msg) msg.textContent = "Not added — a scan already exists on that date.";
+        return;
+      }
       rec2.scans.push(scan);
       rec2.updatedAt = new Date().toISOString();
-      fSaveState(st2);
+      var wroteQ = fSaveState(st2);
       var shown = mm2 != null ? ((mm + mm2) / 2).toFixed(1) + " mm mean (from " + mm + " and " + mm2 + " mm)" : mm + " mm (single diameter)";
-      if (msg) msg.textContent = "Added " + shown + " on " + date + ". Series trend updated.";
+      if (msg) msg.textContent = wroteQ ? ("Added " + shown + " on " + date + ". Series trend updated.") : "Could not save — storage is full or blocked.";
       var dEl = document.getElementById("f-max-d"); if (dEl) dEl.value = "";
       var dEl2 = document.getElementById("f-max-d2"); if (dEl2) dEl2.value = "";
       var eEl = document.getElementById("f-max-em"); if (eEl) eEl.value = "";
@@ -9027,7 +9200,8 @@
     ovarianVolume: fOvarianVolume, problems: fScanProblems, nextAdvice: fNextScanAdvice,
     chart: fChartSvg, narrative: fScanNarrative, trend: fTrendNarrative, finalNarrative: fFinalNarrative,
     midLuteal: fMidLuteal, endo: fEndoNote, sortedScans: fSortedScans,
-    seriesText: fSeriesText, reserveScan: fReserveScan, printSeries: fPrintSeries
+    seriesText: fSeriesText, reserveScan: fReserveScan, printSeries: fPrintSeries,
+    endoPremenopausal: endoPremenopausal, parseFollicleText: parseFollicleText, saveState: fSaveState
   };
 
   /* =========================================================================
@@ -14446,7 +14620,7 @@
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", function () {
     if (window.self !== window.top) return;
-    var reg = function () { navigator.serviceWorker.register("sw.js?v=67").catch(function () {}); };
+    var reg = function () { navigator.serviceWorker.register("sw.js?v=68").catch(function () {}); };
     if ("requestIdleCallback" in window) requestIdleCallback(reg, { timeout: 2500 });
     else setTimeout(reg, 800);
   });
@@ -14458,7 +14632,7 @@ if ("serviceWorker" in navigator) {
      improvement working offline, on the APK, and when sw.js is bypassed. */
   try {
     var fs = document.createElement("script");
-    fs.src = "follicle-folder-fix.js?v=67";
+    fs.src = "follicle-folder-fix.js?v=68";
     fs.async = true;
     fs.onerror = function () {};
     (document.body || document.head).appendChild(fs);
@@ -14466,8 +14640,10 @@ if ("serviceWorker" in navigator) {
 })();
 
 (function () {
+  /* The bundled APK is an older build, so the download link stays hidden and
+     the install note points at Add to Home screen instead. */
   var install = document.getElementById("install-android");
-  if (install && location.protocol === "file:") install.hidden = true;
+  if (install) { install.hidden = true; install.style.display = "none"; }
 })();
 
 (function () {

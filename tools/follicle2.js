@@ -215,7 +215,7 @@ function near(a, b, tol, name) { ok(a != null && Math.abs(a - b) <= tol, name, {
   ok(F.endo(4, "menstrual", "natural").cls === "ok", "a 4 mm menstrual lining is not flagged");
   ok(F.endo(5, "thin_prolif", "iui").cls === "warn", "under 6 mm is flagged");
   ok(F.endo(6.5, "thin_prolif", "art").cls === "warn", "under 7 mm in ART is flagged");
-  ok(F.endo(6.5, "thin_prolif", "natural").cls === "ok", "6.5 mm in a natural cycle is not called thin");
+  ok(F.endo(6.5, "thin_prolif", "natural").cls === "warn", "6.5 mm in the late follicular phase is a borderline call, not silently normal");
   ok(/trilaminar/i.test(F.endo(9, "trilaminar", "natural").label), "the pattern is reported with the thickness");
   ok(/not proof|not prove/i.test(F.endo(10, "secretory", "natural").extra), "a secretory pattern is not treated as proof of rupture");
   eq(F.endo(null, "", "natural").label, "Endometrium not recorded", "missing endometrium is stated, not guessed");
@@ -292,13 +292,13 @@ function near(a, b, tol, name) { ok(a != null && Math.abs(a - b) <= tol, name, {
   ok(/PCOM morphology present/.test(d.getElementById("f-scan-report-card").textContent), "saving an enlarged ovary surfaces PCOM in the interpretation", d.getElementById("f-scan-report-card").textContent.slice(0, 200));
 
   // Validation blocks a bad save
-  const before = active.scans.length;
+  const scansBeforeBad = active.scans.length;
   setv('#f-foll-body tr:first-child .ff-d1', "150");
   d.getElementById("f-save-scan").click();
   await sleep(60);
   const saved2 = JSON.parse(w.localStorage.getItem("babsinogen.follicle.v2") || "{}");
   const active2 = (saved2.records || []).filter((r) => r.id === activeId)[0];
-  eq(active2.scans.length, before, "an impossible diameter is not saved");
+  eq(active2.scans.length, scansBeforeBad, "an impossible diameter is not saved");
   ok(/Not saved/.test(d.getElementById("f-save-msg").textContent), "the save message explains the refusal", d.getElementById("f-save-msg").textContent);
   setv('#f-foll-body tr:first-child .ff-d1', "18");
 
@@ -335,6 +335,83 @@ function near(a, b, tol, name) { ok(a != null && Math.abs(a - b) <= tol, name, {
   ok(/Ovulatory window: day \d+–\d+/.test(d.getElementById("f-date-live").textContent), "the form shows the ovulatory window dates", d.getElementById("f-date-live").textContent);
   // day 1 was set above, so the field must carry the derived day exactly
   eq(d.getElementById("f-cd").value, "11", "the cycle-day field auto-fills from day 1 + scan date");
+
+  /* ================= 3.30.0 additions ================= */
+
+  /* ---------- paste parsing ---------- */
+  const pR = F.parseFollicleText("R 18x17, L 9x8");
+  eq(pR.length, 2, "paste splits two follicles on a comma");
+  eq(pR[0].ovary, "right", "R is read as the right ovary");
+  eq(pR[0].d1, "18", "first diameter parsed");
+  eq(pR[0].d2, "17", "second diameter parsed");
+  eq(pR[1].ovary, "left", "L is read as the left ovary");
+  eq(pR[1].d1, "9", "left d1 parsed");
+  const pT = F.parseFollicleText("right 18.5 x 17.2");
+  eq(pT[0].d1, "18.5", "decimal diameters parse");
+  eq(pT[0].d2, "17.2", "second decimal parses");
+  eq(F.parseFollicleText("18 × 17")[0].ovary, "right", "an unlabelled pair defaults to the right and says so in the UI");
+  eq(F.parseFollicleText("20x19\n12x11").length, 2, "newline-separated pairs parse");
+  eq(F.parseFollicleText("left 22, 21, 20")[0].d3, "20", "a third diameter is carried");
+  eq(F.parseFollicleText("no numbers here").length, 0, "text without numbers is ignored");
+  eq(F.parseFollicleText("400 x 300").length, 0, "implausible numbers are rejected, not pasted");
+  eq(F.parseFollicleText("").length, 0, "empty paste is ignored");
+
+  /* ---------- duplicate and future dates ---------- */
+  const dupeBase = { date: "2026-01-10", cycleDay: 10, follicles: [], emMm: "", ovaries: { right: {}, left: {} } };
+  eq(F.problems(dupeBase).length, 0, "a normal past-dated scan passes");
+  ok(F.problems(Object.assign({}, dupeBase, { date: "2099-01-01" })).some((x) => /future/i.test(x)), "a future-dated scan is refused");
+  const today = new Date().toISOString().slice(0, 10);
+  eq(F.problems(Object.assign({}, dupeBase, { date: today })).length, 0, "today's scan is allowed");
+
+  /* ---------- shared endometrium engine ---------- */
+  eq(F.endoPremenopausal(4, "menstrual").cls, "", "a 4 mm shedding lining is not flagged");
+  eq(F.endoPremenopausal(5, "follicular").cls, "warn", "under 6 mm in the late follicular phase is flagged");
+  eq(F.endoPremenopausal(6.5, "follicular").cls, "warn", "6–7 mm is at the lower end");
+  eq(F.endoPremenopausal(8, "follicular").cls, "ok", "8 mm in the follicular phase is fine");
+  eq(F.endoPremenopausal(5, "secretory").cls, "warn", "a thin secretory lining is flagged");
+  eq(F.endoPremenopausal(10, "secretory").cls, "ok", "a secretory lining of 10 mm is fine");
+  eq(F.endoPremenopausal(null, "follicular").cls, "", "no thickness → no verdict");
+  ok(/oestradiol/i.test(F.endoPremenopausal(5, "follicular").text), "the thin-lining text names the correlate");
+  eq(F.endo(5, "thin_prolif", "natural").cls, "warn", "folliculometry uses the shared engine for a thin lining");
+  eq(F.endo(6.5, "thin_prolif", "natural").cls, "warn", "folliculometry flags 6.5 mm in the late follicular phase too");
+
+  /* ---------- the fol  store reports write failure ---------- */
+  const storeBefore = w.localStorage.getItem("babsinogen.follicle.v2") || "{}";
+  const circular = { records: [] };
+  circular.self = circular;                       // JSON.stringify throws
+  eq(F.saveState(circular), false, "a failed folliculometry write returns false instead of pretending it saved");
+  ok(/could not save|storage/i.test(d.getElementById("f-save-msg").textContent), "the failure is shown to the user", d.getElementById("f-save-msg").textContent);
+  eq(w.localStorage.getItem("babsinogen.follicle.v2") || "{}", storeBefore, "a failed write leaves the stored data untouched");
+
+  /* ---------- add-row puts the new row on top and focuses it ---------- */
+  d.getElementById("f-new-scan").click();
+  await sleep(80);
+  d.getElementById("f-add-foll").click();
+  await sleep(80);
+  const rowsNow = d.querySelectorAll("#f-foll-body tr");
+  ok(rowsNow.length >= 3, "add-follicle keeps the placeholder rows and adds one on top", rowsNow.length);
+  eq(d.activeElement && d.activeElement.className, "ff-d1", "the new row takes focus on its first diameter");
+
+  /* ---------- typical-ovary preset ---------- */
+  d.getElementById("f-ov-normal").click();
+  await sleep(80);
+  const presetLive = d.getElementById("f-ov-live").textContent;
+  ok(/volume/.test(presetLive), "the preset computes a volume immediately", presetLive);
+  ok(/Right: volume (5|6)\./.test(presetLive), "the preset fills a plausible reproductive-age volume", presetLive);
+
+  /* ---------- dark theme uses CSS variables in the chart ---------- */
+  w.applyTheme ? w.applyTheme(true) : null;
+  const chartHtml = F.chart([
+    { date: "2026-01-10", cycleDay: 10, follicles: [{ d1: "18", d2: "17" }], wall: "smooth" },
+    { date: "2026-01-12", cycleDay: 12, follicles: [{ d1: "9", d2: "8" }], wall: "collapsed" }
+  ], { type: "natural", cd1: "2026-01-01", cycleLen: "28", luteal: "14" });
+  ok(!/#FFFBF6|#C45C4A|#6A6158|#E6D7C6/.test(chartHtml), "the chart carries no hard-coded light-theme colours", chartHtml.match(/#[0-9A-Fa-f]{6}/g));
+  ok(/var\(--panel\)/.test(chartHtml) && /var\(--accent\)/.test(chartHtml), "the chart colours come from theme variables");
+  const darkRules = (html.match(/html\[data-theme="dark"\] \.f-(chip|tag)/g) || []).length;
+  ok(darkRules >= 3, "the new folliculometry chips have dark-theme rules", darkRules);
+  const apk = d.getElementById("install-android");
+  ok(apk && (apk.hidden === true || apk.style.display === "none"), "the stale APK link is not offered");
+  ok(/Add to Home screen/.test(d.getElementById("apk-note").textContent), "the install note points at the current install path");
 
   /* ---------- export paths ---------- */
   const recNow = (JSON.parse(w.localStorage.getItem("babsinogen.follicle.v2") || "{}").records || []).filter((r) => r.id === activeId)[0];
