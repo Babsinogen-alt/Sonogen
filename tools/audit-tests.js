@@ -534,7 +534,7 @@ function eq(a, b, name) { ok(a === b, name, { got: a, want: b }); }
      state the build, whether the app script actually parsed and ran, and how
      many controls were connected — the three facts that separate "script never
      arrived" from "script ran and the wiring failed". */
-  ok(w.__BUILD === "3.46.0", "the build stamp is present", w.__BUILD);
+  ok(w.__BUILD === "3.47.0", "the build stamp is present", w.__BUILD);
   ok(w.__sonogenScriptRan === true, "the script reports that it parsed and ran");
   ok(w.__bootRan === true, "the boot entry point reports that it completed");
   {
@@ -548,7 +548,7 @@ function eq(a, b, name) { ok(a === b, name, { got: a, want: b }); }
       await sleep(60);
     }
     const text = copy[0] || d.getElementById("err-device-msg").textContent || "";
-    ok(/build: 3\.46\.0/.test(text), "the report names the build", text.slice(0, 40));
+    ok(/build: 3\.47\.0/.test(text), "the report names the build", text.slice(0, 40));
     ok(/app script ran: yes/.test(text), "the report states whether the app script ran", text.slice(0, 60));
     ok(/buttons in document: \d+, connected: \d+/.test(text), "the report counts wired controls");
     const m = text.match(/connected: (\d+)/);
@@ -557,6 +557,63 @@ function eq(a, b, name) { ok(a === b, name, { got: a, want: b }); }
     ok(/browser: /.test(text), "the report includes the browser string");
     ok(!/patient|MRN/i.test(text), "the report carries no patient data");
     if (hadClip !== undefined) { try { w.navigator.clipboard = hadClip; } catch (e) {} }
+  }
+
+  /* ---------- orientation for a first-time reader (3.47.0) ----------
+     The app had no front door: no statement of the three-menu model, no
+     suggested order of work, and no list of what it deliberately refuses to
+     do. A clinician should be able to learn that from the app itself. */
+  {
+    w.__showTab("home");
+    const sh = d.getElementById("start-here");
+    ok(!!sh, "Home carries a start-here section");
+    if (sh) {
+      ok(!sh.hasAttribute("open"), "it starts collapsed so it does not get in the way");
+      const t = sh.textContent.replace(/\s+/g, " ");
+      ["Measure", "Exam", "Report"].forEach((m) => ok(t.includes(m), "it explains the " + m + " menu"));
+      ok(/refuses/i.test(t), "it states what the app will not do");
+      ok(/No invented scores/i.test(t), "it refuses invented scores");
+      ok(/No transmission/i.test(t), "it states that nothing leaves the device");
+      ok(/No proof of ovulation/i.test(t), "it keeps the folliculometry refusal");
+      ok(/Decision support only/i.test(t), "it keeps the decision-support framing");
+      ok(/catalog/i.test(t) && /missing/i.test(t), "it explains the exam catalog's expected views/measures");
+      ok(/backup/i.test(t), "it warns that clearing site data deletes saved reports");
+      ok(/References/i.test(t), "it points at the cited references");
+    }
+  }
+  /* The disclaimer must still be present where it is required. */
+  {
+    const foot = d.querySelector(".footer .disclaimer");
+    ok(!!foot, "the footer disclaimer exists");
+    if (foot) ok(/decision support/i.test(foot.textContent), "the footer keeps the decision-support sentence", foot.textContent.slice(0, 60));
+  }
+
+  /* ---------- restoring a backup is destructive and must not be silent (3.47.0) ----------
+     Import wrote over every stored key with no confirmation and never said
+     what it had replaced. Restoring an OLD file onto a device holding NEWER
+     work is the quiet way to lose a clinic's records. */
+  {
+    ok(!!d.getElementById("bk-replace"), "the import form offers an explicit replace toggle");
+    const msgEl = d.getElementById("bk-msg");
+    ok(!!msgEl, "import has a status line");
+    w.__showTab("about");
+    w.localStorage.setItem("babsinogen.theme", "dark");
+    const file = { __text: JSON.stringify({ v: 1, when: "2026-01-01", store: { "babsinogen.theme": "light" }, exams: [] }) };
+    const inp = d.getElementById("bk-import");
+    const hadFR = w.FileReader;
+    w.FileReader = class { readAsText(f) { this.result = f.__text; setTimeout(() => this.onload && this.onload(), 0); } };
+    Object.defineProperty(inp, "files", { value: [file], configurable: true });
+    inp.dispatchEvent(new w.Event("change", { bubbles: true }));
+    await sleep(150);
+    ok(/already holds saved data/i.test(msgEl.textContent), "an import with existing data is refused, not applied", msgEl.textContent.slice(0, 70));
+    eq(w.localStorage.getItem("babsinogen.theme"), "dark", "nothing was written while the import was refused");
+    d.getElementById("bk-replace").checked = true;
+    inp.dispatchEvent(new w.Event("change", { bubbles: true }));
+    await sleep(180);
+    ok(/restored/i.test(msgEl.textContent), "a confirmed import reports what it did", msgEl.textContent.slice(0, 70));
+    eq(w.localStorage.getItem("babsinogen.theme"), "light", "a confirmed import really replaces the data");
+    d.getElementById("bk-replace").checked = false;
+    if (hadFR) w.FileReader = hadFR;
   }
 
   const real = errs.filter((e) => !/scrollTo|createObjectURL|Not implemented: Window's prompt/.test(e));
