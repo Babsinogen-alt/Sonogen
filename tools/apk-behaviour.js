@@ -23,7 +23,7 @@ let checks = 0, fails = [];
 function ok(cond, msg, extra) { checks++; if (!cond) fails.push(msg + (extra === undefined ? "" : " → " + JSON.stringify(extra))); }
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-function boot(url, hooks) {
+function boot(url, hooks, opts) {
   const vc = new VirtualConsole();
   const errs = [];
   vc.on("jsdomError", (e) => errs.push(String(e && e.message).slice(0, 160)));
@@ -31,7 +31,9 @@ function boot(url, hooks) {
   const dom = new JSDOM(html, {
     runScripts: "dangerously", url, pretendToBeVisual: true, virtualConsole: vc, resources: "usable",
     beforeParse(w) {
-      installBanksReader(w);
+      /* opts.noBanks leaves the fetch/XHR stubs off: the staged-APK section
+         boots the real extracted files and must prove they load unassisted. */
+      if (!(opts && opts.noBanks)) installBanksReader(w);
       /* jsdom refuses localStorage on a file:// (opaque) origin. The Android
          WebView enables DOM storage for exactly this URL, so give the test a
          plain in-memory store to match the device. */
@@ -223,6 +225,72 @@ function boot(url, hooks) {
     ok(!web.d.getElementById("ask-overlay").classList.contains("open"),
       "the in-page dialog is never opened when the harness stub answered");
     web.w.close();
+  }
+
+  /* ---------- 4. the shipped APK's own bytes, booted from disk ---------- */
+  {
+    /* The other sections boot a synthetic file:///android_asset/ URL whose
+       files do not exist, so nothing external actually loads and a dropped
+       file would pass. This one extracts assets/www out of sonogen.apk and
+       boots THAT with no banks stub: the folder fix and the generated
+       data/banks.js must really load over file://, which is the only way the
+       Android wrapper can read them (its WebView refuses fetch() on a file://
+       document — that is why the bank ships as a script tag). */
+    const os = require("os"), { execFileSync } = require("child_process"), { pathToFileURL } = require("url");
+    const apkPath = path.join(ROOT, "sonogen.apk");
+    if (!fs.existsSync(apkPath)) {
+      ok(false, "sonogen.apk exists to boot (run `npm run apk` first)");
+    } else {
+      const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "sonogen-apk-"));
+      const www = path.join(tmp, "android_asset", "www");
+      execFileSync("python3", ["-c", [
+        "import zipfile, sys, os",
+        "z = zipfile.ZipFile(sys.argv[1])",
+        "for n in z.namelist():",
+        "    if n.startswith('assets/www/'):",
+        "        p = os.path.join(sys.argv[2], n[len('assets/www/'):])",
+        "        os.makedirs(os.path.dirname(p), exist_ok=True)",
+        "        open(p, 'wb').write(z.read(n))",
+      ].join("\n"), apkPath, www]);
+      const staged = boot(pathToFileURL(path.join(www, "index.html")).href,
+        (w) => { w.confirm = () => true; w.alert = () => {}; w.prompt = () => "AB"; },
+        { noBanks: true });
+      const w = staged.w, d = staged.d;
+      await sleep(600);
+      ok(w.__inApk === true, "the extracted APK path is recognised as the container");
+      ok(w.__sonogenScriptRan === true && w.__booted === true, "the extracted page boots");
+      const t0 = Date.now();
+      while (!w.__banksReady() && Date.now() - t0 < 5000) await sleep(30);
+      ok(w.__banksReady() === true, "the shipped data/banks.js loads over file:// with no stub",
+         staged.errs.slice(0, 3));
+      ok(!!(w.__SONOGEN_BANKS__ && Array.isArray(w.__SONOGEN_BANKS__.quiz) && w.__SONOGEN_BANKS__.quiz.length > 200),
+         "the bank script sets the global the loader reads",
+         w.__SONOGEN_BANKS__ && w.__SONOGEN_BANKS__.quiz && w.__SONOGEN_BANKS__.quiz.length);
+      const t1 = Date.now();
+      while (!d.getElementById("f-save-patient") && Date.now() - t1 < 4000) await sleep(50);
+      ok(w.__follFolderFix === true, "the shipped folder fix runs inside the APK");
+      ok(!!d.getElementById("f-save-patient"), "the folder fix injects its Save button");
+      /* The button must also be WIRED: its handler reaches fSavePatientFolder,
+         which calls the page's fState/fActive through the window seams the app
+         exports for this file. With no folder open it reports that. */
+      const saveBtn = d.getElementById("f-save-patient");
+      if (saveBtn) {
+        saveBtn.click();
+        await sleep(80);
+        const msg = d.getElementById("f-patient-msg");
+        ok(!!msg && /Open or create a folder first/.test(msg.textContent),
+           "the Save folder button is wired to the fix's save action",
+           msg && msg.textContent.slice(0, 60));
+      }
+      w.__showTab("quiz");
+      await sleep(250);
+      const topics = d.querySelectorAll(".topic-card").length;
+      ok(topics > 0, "the quiz renders topics from the shipped bank", topics);
+      ok(!staged.errs.some((e) => /Could not load script/.test(e)),
+         "every script the page asks for was found inside the APK", staged.errs.slice(0, 3));
+      w.close();
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
   }
 
   console.log(JSON.stringify({ checks, fails }, null, 2));

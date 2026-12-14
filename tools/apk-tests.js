@@ -49,29 +49,31 @@ if (buf.subarray(cdOffset - 16, cdOffset).toString("latin1") === "APK Sig Block 
 
 /* --- the APK is built from this page, not an older one --- */
 const central = buf.subarray(cdOffset, eocd);
-let indexEntry = null;
+const entries = {};
 for (let i = 0; i + 46 < central.length;) {
   const nameLen = central.readUInt16LE(i + 28);
   const extraLen = central.readUInt16LE(i + 30);
   const commentLen = central.readUInt16LE(i + 32);
   const name = central.subarray(i + 46, i + 46 + nameLen).toString("utf8");
-  if (name === "assets/www/index.html") {
-    indexEntry = {
-      method: central.readUInt16LE(i + 10),
-      csize: central.readUInt32LE(i + 20),
-      usize: central.readUInt32LE(i + 24),
-      offset: central.readUInt32LE(i + 42)
-    };
-  }
+  entries[name] = {
+    method: central.readUInt16LE(i + 10),
+    csize: central.readUInt32LE(i + 20),
+    usize: central.readUInt32LE(i + 24),
+    offset: central.readUInt32LE(i + 42)
+  };
   i += 46 + nameLen + extraLen + commentLen;
 }
+function readEntry(entry) {
+  const nl = buf.readUInt16LE(entry.offset + 26);
+  const el = buf.readUInt16LE(entry.offset + 28);
+  const start = entry.offset + 30 + nl + el;
+  const raw = buf.subarray(start, start + entry.csize);
+  return entry.method === 8 ? require("zlib").inflateRawSync(raw) : raw;
+}
+const indexEntry = entries["assets/www/index.html"];
 ok(indexEntry, "the APK contains assets/www/index.html");
 if (indexEntry) {
-  const nameLen = buf.readUInt16LE(indexEntry.offset + 26);
-  const extraLen = buf.readUInt16LE(indexEntry.offset + 28);
-  const start = indexEntry.offset + 30 + nameLen + extraLen;
-  const raw = buf.subarray(start, start + indexEntry.csize);
-  const data = indexEntry.method === 8 ? require("zlib").inflateRawSync(raw) : raw;
+  const data = readEntry(indexEntry);
   ok(crypto.createHash("sha256").update(data).digest("hex") ===
      crypto.createHash("sha256").update(html).digest("hex"),
      "the bundled page is byte-identical to index.html — rebuild the APK if this fails");
@@ -79,6 +81,43 @@ if (indexEntry) {
   const repoBuild = /__BUILD\s*=\s*"([\d.]+)"/.exec(html.toString("utf8"));
   ok(build && repoBuild && build[1] === repoBuild[1],
      "the APK carries the repository's build stamp", (build && build[1]) + " vs " + (repoBuild && repoBuild[1]));
+}
+
+/* --- every asset the WebView can load must be in the APK, byte for byte.
+   The build used to rewrite only entries the template already contained, so
+   a file added to WEB_ASSETS was silently dropped — the folliculometry
+   folder fix shipped on the site in 3.57.0 and was never inside the APK.
+   The list is read from the build script itself so the two can never drift
+   apart again, and the generated bank script is checked against the exact
+   wrapper tools/build-apk.py writes. --- */
+const buildSrc = fs.readFileSync(path.join(ROOT, "tools", "build-apk.py"), "utf8");
+const webAssets = (() => {
+  const m = /WEB_ASSETS = \[([\s\S]*?)\]/.exec(buildSrc);
+  return m ? [...m[1].matchAll(/"([^"]+)"/g)].map((x) => x[1]) : [];
+})();
+ok(webAssets.length >= 11, "the WEB_ASSETS list is readable from build-apk.py", webAssets.length);
+for (const name of webAssets) {
+  const entry = entries["assets/www/" + name];
+  ok(!!entry, "the APK contains assets/www/" + name);
+  if (!entry) continue;
+  const data = readEntry(entry);
+  ok(crypto.createHash("sha256").update(data).digest("hex") ===
+     crypto.createHash("sha256").update(fs.readFileSync(path.join(ROOT, name))).digest("hex"),
+     "assets/www/" + name + " is byte-identical to the repository copy");
+}
+const bankEntry = entries["assets/www/data/banks.js"];
+ok(!!bankEntry, "the APK contains the generated assets/www/data/banks.js");
+if (bankEntry) {
+  const txt = readEntry(bankEntry);
+  const prefix = Buffer.from("window.__SONOGEN_BANKS__ = ");
+  ok(txt.subarray(0, prefix.length).equals(prefix) && txt[txt.length - 1] === 0x3b,
+     "the bank script sets the global the loader reads");
+  const want = Buffer.concat([prefix, fs.readFileSync(path.join(ROOT, "data", "banks.v1.json")), Buffer.from(";")]);
+  ok(txt.equals(want), "the bank script is exactly the wrapper build-apk.py generates");
+  let bank = null;
+  try { bank = JSON.parse(txt.slice(prefix.length, -1).toString("utf8")); } catch (e) {}
+  ok(bank && Array.isArray(bank.quiz) && bank.quiz.length > 200,
+     "the bank script parses to a real quiz", bank && bank.quiz && bank.quiz.length);
 }
 
 /* --- the compiled manifest: versionName and versionCode, by walking the AXML.

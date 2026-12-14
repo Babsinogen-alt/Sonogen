@@ -107,5 +107,8 @@ const DESTRUCTIVE = /delete|remove|clear|reset|wipe|erase|discard|close folder|n
     storageKeys: keys.filter((k) => k && k.indexOf("babsinogen.") === 0)
   };
   console.log(JSON.stringify(report, null, 2));
-  process.exit(0);
+  /* Gating, not just reporting: this suite runs the whole app without the
+     banks stub, and it is the one that caught the self-test crash. It now
+     fails the check chain when the app logged an error. */
+  process.exit(report.errorCount ? 1 : 0);
 })();

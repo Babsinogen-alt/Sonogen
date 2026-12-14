@@ -423,7 +423,7 @@ npm run flow         # starts all 30 examinations, saves a report, opens the arc
 1. Open [index.html](./index.html).
 2. Click the pencil.
 3. Commit changes to `main`.
-4. GitHub Pages rebuilds in about a minute. If you previously installed the PWA, the header shows **Update ready — reload** when the new worker is waiting. Bump `CACHE_NAME` in `sw.js` on every release; the app loads the new HTML network-first and falls back to cache offline.
+4. GitHub Pages rebuilds in about a minute. If you previously installed the PWA, the header shows **Update ready — reload** when the new worker is waiting. Bump `CACHE_NAME` in `sw.js` on every release; the app serves the cached HTML immediately and refreshes it in the background (stale-while-revalidate), so an offline launch still gets the shell.
 
 Do **not** upload a `.zip` as a single file. GitHub Pages serves the unzipped files at the repository root.
 

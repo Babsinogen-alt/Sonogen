@@ -27,6 +27,11 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
     /* The page is white. A card is a half-step off it so an edge reads as an
        edge without the shadow doing all the work. Splash and status bar are
        white too (manifest.json), or the app opens cream and turns white. */
+    /* Native widgets (scrollbars, fields, select menus) follow the PAGE's
+       theme, not the operating system's: the app is white by default and
+       flips deliberately, so a dark OS setting must not paint the controls
+       dark under a white page. */
+    color-scheme: light;
     --bg: #FFFFFF;
     --ink-page: #FFFFFF;
     --ink: #1A2744;
@@ -66,6 +71,7 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
     --ease: cubic-bezier(0.22, 1, 0.36, 1);
   }
   html[data-theme="dark"] {
+    color-scheme: dark;
     --bg: #16110e;
     --ink-page: #16110e;
     --ink: #F4EFE6;
@@ -140,6 +146,11 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
   html, body { margin: 0; padding: 0; background: var(--ink-page); }
   body {
     font-family: var(--sans); color: var(--paper); padding: 22px 16px 112px;
+    /* viewport-fit=cover lets the page run under the sensor housing; hand
+       that space back so the logo never sits behind a notch or camera
+       cutout. env() is 0 wherever there is nothing to avoid, and a browser
+       that does not know env() drops this line and keeps the shorthand. */
+    padding-top: calc(22px + env(safe-area-inset-top, 0px));
     -webkit-text-size-adjust: 100%;
     -webkit-font-smoothing: antialiased;
     /* No page wash. On white the three warm pools read as tinted paper, which
@@ -887,7 +898,7 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
         <div class="card">
           <div class="card-title">Folder</div>
           <p class="subhead">Saved on this device under the name you enter.</p>
-          <div class="field"><label>Patient name</label><div class="row"><input id="ex-name" maxlength="80" placeholder="Full name" autocomplete="name"></div></div>
+          <div class="field"><label>Patient name</label><div class="row"><input id="ex-name" maxlength="80" placeholder="Full name" autocomplete="off"></div></div>
           <div class="grid2">
             <div class="field"><label>Hospital / folder number</label><div class="row"><input id="ex-pid" maxlength="32" placeholder="-"></div></div>
             <div class="field"><label>Other ID</label><div class="row"><input id="ex-initials" maxlength="24" placeholder="phone, initials, or unit number" autocomplete="off"></div></div>
@@ -1366,7 +1377,7 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
         <p class="subhead">Off by default. Only save if the patient has consented to their measurements being kept on this device for follow-up. Nothing leaves this device either way.</p>
         <label class="check-row"><input type="checkbox" id="log-consent"> Patient has consented to saving this episode on this device</label>
         <div class="grid2">
-          <div class="field"><label>Patient name</label><div class="row"><input id="log-initials" type="text" placeholder="—" maxlength="80" autocomplete="name"></div></div>
+          <div class="field"><label>Patient name</label><div class="row"><input id="log-initials" type="text" placeholder="—" maxlength="80" autocomplete="off"></div></div>
           <div class="field"><label>Patient / folder ID (optional)</label><div class="row"><input id="log-pid" type="text" placeholder="—" maxlength="20"></div></div>
         </div>
         <div class="field"><label>Note (optional)</label><div class="row"><input id="log-note" type="text" placeholder="—" maxlength="120"></div></div>
@@ -1644,7 +1655,7 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
             <div class="hairline">
               <div class="f-id-chip" id="f-patient-heading">Current folder</div>
               <div class="grid2">
-                <div class="field"><label>Patient name</label><div class="row"><input id="f-name" type="text" maxlength="80" placeholder="Full name" autocomplete="name"></div></div>
+                <div class="field"><label>Patient name</label><div class="row"><input id="f-name" type="text" maxlength="80" placeholder="Full name" autocomplete="off"></div></div>
                 <div class="field"><label>Clinic / hospital number</label><div class="row"><input id="f-mrn" type="text" maxlength="32" placeholder="folder number" autocomplete="off"></div></div>
               </div>
               <div class="grid2">
@@ -2196,7 +2207,8 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
     <p class="disclaimer">MEDICAL DISCLAIMER: Sonogen is decision support for qualified healthcare professionals. It does not replace clinical judgement, institutional protocol, or direct patient evaluation. It is not FDA-cleared or CE-marked as a medical device. Reference ranges come from published literature and may not fit every population. Verify critical measurements before acting. Use at professional risk.</p>
     <p>Sources for every formula and threshold live in the References section. No accounts, no tracking, no cloud — data stay on this device (HIPAA/GDPR-minded: clearing site data deletes them).</p>
     
-    <p class="note">Sonogen 3.58.0 · Clinical sonography companion. This release makes the Android app behave like the site: the download button no longer appears inside the installed app, every delete and restore now asks in a dialog drawn by the page itself (the old browser prompt was silently cancelled inside the app, so nothing deleted), and mean sac diameter dates a pregnancy again when there is no crown-rump length — it still yields to a CRL whenever one is present. Nothing else about a formula, a threshold or a reference range changed.</p>
+    <p class="note">Sonogen 3.59.0 · Clinical sonography companion. This release fixes what the Android app actually ships: the installed app now really contains the teaching banks and the folliculometry folder editor the build had been dropping on the floor, the formula self-test waits for those banks instead of dying when they are slow or absent, the offline cache includes the privacy page and the browser is asked to keep this device's stored data. Nothing else about a formula, a threshold or a reference range changed.</p>
+    <p class="note" hidden>Sonogen 3.58.0 · Clinical sonography companion. This release makes the Android app behave like the site: the download button no longer appears inside the installed app, every delete and restore now asks in a dialog drawn by the page itself (the old browser prompt was silently cancelled inside the app, so nothing deleted), and mean sac diameter dates a pregnancy again when there is no crown-rump length — it still yields to a CRL whenever one is present. Nothing else about a formula, a threshold or a reference range changed.</p>
     <p class="note" hidden>Sonogen 3.56.0 · Clinical sonography companion. A white page, a version history removed, and four fields added where the app was asking a clinician to hold something in their head. Nothing about a formula, a threshold or a reference range changed.</p>
 
     <p class="note" hidden>Sonogen 3.42.0 · Clinical sonography companion. This release gives the luteal length a history instead of a single number, and fixes a stale-date bug that could silently move the ovulatory window. Every obstetric formula, threshold and reference range is unchanged.</p>
@@ -2239,7 +2251,7 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
   /* If the device report says the script did not run, this line is what makes
      that provable: it is reached once the whole 1.1 MB body has parsed. */
   window.__sonogenScriptRan = true;
-  window.__BUILD = "3.58.0";
+  window.__BUILD = "3.59.0";
   /* "Icons not responding" is, mechanically, "this control has no listener".
      Record which nodes ever received one, so the device report can say how
      many controls were actually connected on the machine that is failing
@@ -2654,12 +2666,39 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
     var cls = pct > 90 ? "danger" : (pct > 70 ? "warn" : "ok");
     host.innerHTML = '<div class="meter" role="img" aria-label="Local storage ' + pct + ' percent used"><span style="width:' + pct + '%"></span></div>' +
       '<p class="note" style="margin-top:6px">' + (used / 1024).toFixed(0) + " KB on this device, roughly " + pct + "% of a typical 5 MB browser allowance. " + exams + " saved report" + (exams === 1 ? "" : "s") + ", " + drafts + " draft" + (drafts === 1 ? "" : "s") + ".</p>" +
+      '<p class="note" id="persist-note"></p>' +
       '<span class="badge ' + cls + '">' + (pct > 90 ? "Nearly full — export a backup" : (pct > 70 ? "Filling up — export a backup" : "Healthy")) + "</span>" +
       '<div class="btn-row"><button type="button" class="btn-ghost" id="sh-export">Export backup now</button><button type="button" class="btn-ghost" id="sh-recount">Re-measure</button></div>';
     var ex = document.getElementById("sh-export");
     if (ex) ex.addEventListener("click", function () { if (window.__backupExport) window.__backupExport(); });
     var rc = document.getElementById("sh-recount");
     if (rc) rc.addEventListener("click", renderStorageHealth);
+    /* Report whether the browser has promised not to evict this data, and
+       ask for that promise — once — now that there is something to keep.
+       Engines without the Storage API (jsdom, old WebViews) stay silent. */
+    try {
+      if (navigator.storage && navigator.storage.persisted) {
+        navigator.storage.persisted().then(function (granted) {
+          var note = document.getElementById("persist-note");
+          if (note) note.textContent = granted
+            ? "Protected from automatic cleanup by this browser."
+            : "Not yet protected — the browser may clear this data if storage runs low; keep an export.";
+        }).catch(function () {});
+      }
+    } catch (e) {}
+    maybeRequestPersist(exams, drafts);
+  }
+  var persistAsked = false;
+  function maybeRequestPersist(exams, drafts) {
+    if (persistAsked) return;
+    try {
+      if (!navigator.storage || !navigator.storage.persist) return;
+      if (!exams && !drafts) return;
+      persistAsked = true;
+      navigator.storage.persist().then(function () {
+        try { renderStorageHealth(); } catch (e) {}
+      }).catch(function () {});
+    } catch (e) {}
   }
   window.__renderStorageHealth = renderStorageHealth;
 
@@ -11981,8 +12020,12 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
   function ensureBanks() {
     return new Promise(function (resolve) {
       if (banksState.status === "ready") { resolve(true); return; }
+      /* A page that already failed must not strand the next caller. The old
+         code queued the waiter and returned, so anything awaiting the banks
+         after one failure hung forever — the formula self-test was one. */
+      if (banksState.status === "failed") { resolve(false); return; }
       banksState.waiters.push(resolve);
-      if (banksState.status === "loading" || banksState.status === "failed") return;
+      if (banksState.status === "loading") return;
       banksState.status = "loading";
       function finish(okFlag) {
         banksState.status = okFlag ? "ready" : "failed";
@@ -12022,8 +12065,36 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
           if (window.__onBanksFailed) window.__onBanksFailed();
         } catch (e) {}
       }
-      /* A file:// launch (the local test tools) cannot fetch; fall back to a
-         script tag-shaped read through XMLHttpRequest, then give up cleanly. */
+      function viaXhr() {
+        try {
+          var xhr = new XMLHttpRequest();
+          xhr.open("GET", BANKS_FILE, true);
+          xhr.onload = function () { try { apply(JSON.parse(xhr.responseText)); } catch (e) { fail(); } };
+          xhr.onerror = fail;
+          xhr.send();
+        } catch (e) { fail(); }
+      }
+      /* The Android container refuses fetch() on a file:// document (its
+         WebView never enabled allow-file-access-from-file-urls), so there the
+         bank travels as a script — data/banks.js, generated into the APK by
+         tools/build-apk.py — that sets a global this loader reads first. On
+         http(s) the JSON is still fetched and cached by the service worker.
+         The cascade: an already-set global, then (file:) script, then (http:)
+         fetch, XMLHttpRequest as the last resort, then give up cleanly. */
+      if (window.__SONOGEN_BANKS__) { apply(window.__SONOGEN_BANKS__); return; }
+      if (location.protocol === "file:") {
+        try {
+          var s = document.createElement("script");
+          s.src = "data/banks.js";
+          s.onload = function () {
+            if (window.__SONOGEN_BANKS__) apply(window.__SONOGEN_BANKS__);
+            else viaXhr();
+          };
+          s.onerror = function () { viaXhr(); };
+          (document.head || document.documentElement).appendChild(s);
+          return;
+        } catch (eS) { viaXhr(); return; }
+      }
       try {
         if (window.fetch) {
           fetch(BANKS_FILE).then(function (r) { return r.ok ? r.json() : Promise.reject(new Error("HTTP " + r.status)); })
@@ -12031,13 +12102,7 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
           return;
         }
       } catch (e) {}
-      try {
-        var xhr = new XMLHttpRequest();
-        xhr.open("GET", BANKS_FILE, true);
-        xhr.onload = function () { try { apply(JSON.parse(xhr.responseText)); } catch (e) { fail(); } };
-        xhr.onerror = fail;
-        xhr.send();
-      } catch (e) { fail(); }
+      viaXhr();
     });
   }
   /* Test seams. */
@@ -16879,8 +16944,22 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
   }
 
   function clinicalSelfTest() {
+    var out = document.getElementById("self-test-out");
+    if (out) out.textContent = "Running the formula self-test…";
+    /* The bank-dependent checks read CASE_BANK/QUIZ_BANK/GLOSSARY, which are
+       fetched lazily. Pressing this button before they arrive — or offline
+       with nothing cached — used to throw on caseById(...).fig and leave the
+       button silently dead. Wait for them instead, resolving false when they
+       cannot load, and say so rather than failing checks that never ran. */
+    ensureBanks().then(function (banksOk) {
+      try { renderSelfTest(!!banksOk); }
+      catch (e) { set("self-test-out", "Self-test could not run: " + (e && e.message)); }
+    });
+  }
+  function renderSelfTest(banksOk) {
     var lines = [];
     function ok(name, cond, detail) { lines.push((cond ? "PASS " : "FAIL ") + name + (detail ? " — " + detail : "")); }
+    if (!banksOk) lines.push("NOTE  the teaching banks are unavailable, so the checks that read them were skipped");
     var hc = calcHC(9.2, 11.6);
     ok("HC ellipse", hc != null && Math.abs(hc - 33.696) < 0.01, hc && hc.toFixed(2) + " cm");
     var cbpd = calcCorrectedBPD(9.2, 11.6);
@@ -16924,9 +17003,11 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
     ok("Thyroid protocol is not ALARA", protoForExam("thyroid").id === "thyroid", protoForExam("thyroid").id);
     ok("Breast protocol is not ALARA", protoForExam("breast").id === "breast", protoForExam("breast").id);
     ok("TI-RADS follow TR5 0.8 cm", /1, 2, 3, and 5/.test(tiradsFollowSchedule("TR5", 0.8)), tiradsFollowSchedule("TR5", 0.8));
-    ok("Case bank 45", CASE_BANK.length === 45, String(CASE_BANK.length));
-    /* Cross-bank search: every entry must point at something real. */
-    (function () {
+    if (banksOk) ok("Case bank 45", CASE_BANK.length === 45, String(CASE_BANK.length));
+    /* Cross-bank search: every entry must point at something real. The index
+       and the hit checks below only mean something once the banks are in
+       memory, so they run exactly when the note above did not appear. */
+    if (banksOk) (function () {
       var idx = window.__bankIndex();
       var want = QUIZ_BANK.length + CASE_BANK.length + PROTOCOLS.length + RED_FLAGS.length + GLOSSARY.length;
       ok("Search index covers all five banks", idx.length === want, idx.length + " of " + want);
@@ -16949,7 +17030,7 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
       var qrefs = idx.filter(function (h) { return h.kind === "quiz" && !QUIZ_BANK[Number(h.ref)]; });
       ok("Every quiz hit resolves to a question", qrefs.length === 0, String(qrefs.length));
     })();
-    (function () {
+    if (banksOk) (function () {
       var one = window.__bankHitsByKind("oligohydramnios", 1);
       var kinds = one.map(function (h) { return h.kind; });
       ok("A clinical term reaches more than one bank", kinds.length >= 3, JSON.stringify(kinds));
@@ -17080,17 +17161,22 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
     var thWs = worksheetItems();
     ok("Thyroid worksheet asks for size and five descriptors", thWs.filter(function (w) { return w.level === "required"; }).length === 6 && thWs.some(function (w) { return w.text === "Lobe" && w.level === "optional"; }), String(thWs.length));
     wsEl.value = wsPrev;
-    ok("CRL case carries a schematic", caseById("epl-crl5").fig === "crl5" && caseFigureHtml("crl5").indexOf("Not a patient image") !== -1, "");
+    if (banksOk) {
+      var crlCase = caseById("epl-crl5");
+      ok("CRL case carries a schematic", !!(crlCase && crlCase.fig === "crl5") && caseFigureHtml("crl5").indexOf("Not a patient image") !== -1, "");
+    }
     ok("Unknown schematic is blank", caseFigureHtml("nope") === "", "");
     var figN = 0;
-    CASE_BANK.forEach(function (c) { if (c.fig && caseFigureHtml(c.fig).indexOf("<svg") !== -1) figN++; });
-    ok("Sixteen cases carry a schematic", figN === 16, String(figN));
+    if (banksOk) {
+      CASE_BANK.forEach(function (c) { if (c.fig && caseFigureHtml(c.fig).indexOf("<svg") !== -1) figN++; });
+      ok("Sixteen cases carry a schematic", figN === 16, String(figN));
+    }
     ok("Atrium schematic names 13 mm", caseFigureHtml("atrium").indexOf("13 mm") !== -1, "");
     delete organTouched["tr-comp"];
     var descOk = false;
     WS_CATALOG.forEach(function (c) { if (c.id === "trcomp") descOk = c.test() === false; });
     ok("Thyroid default is not treated as entered", descOk, "");
-    ok("Case bank still 45", CASE_BANK.length === 45, String(CASE_BANK.length));
+    if (banksOk) ok("Case bank still 45", CASE_BANK.length === 45, String(CASE_BANK.length));
     var wsStorePrev = null;
     try { wsStorePrev = localStorage.getItem(WS_KEY); } catch (eWs) {}
     try {
@@ -17750,12 +17836,39 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
   window.__booted = true;
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bootSafe);
   else bootSafe();
+
+  /* The folder fix is a separate script and cannot see this IIFE's bindings.
+     Export exactly what its install() guard and its Save button call. Without
+     these the file ships dead — typeof fState never passes, install() polls
+     forever, and the Save folder button, status line and clear-search never
+     appear anywhere (caught by the staged-APK test in 3.59.0). The fix
+     overwrites fSaveState/fSelectPatient/fRenderPatientList on window for its
+     own flows; this app's handlers keep calling the closure originals. */
+  window.fState = fState;
+  window.fSaveState = fSaveState;
+  window.fActive = fActive;
+  window.fFlushActive = fFlushActive;
+  window.fPatientLabel = fPatientLabel;
+  window.fTrimStore = fTrimStore;
+  window.fClearForm = fClearForm;
+  window.fWriteIdentity = fWriteIdentity;
+  window.fWriteCycle = fWriteCycle;
+  window.fBlankCycle = fBlankCycle;
+  window.fBlankRecord = fBlankRecord;
+  window.fRecordHaystack = fRecordHaystack;
+  window.renderFolliculometry = renderFolliculometry;
+  window.announce = announce;
+  window.set = set;
+  window.fEsc = fEsc;
+  window.fSearchQ = fSearchQ;
+  window.fEditingId = fEditingId;
+  window.F_STORE = F_STORE;
 })();
 
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", function () {
     if (window.self !== window.top) return;
-    var reg = function () { navigator.serviceWorker.register("sw.js?v=104").catch(function () {}); };
+    var reg = function () { navigator.serviceWorker.register("sw.js?v=105").catch(function () {}); };
     if ("requestIdleCallback" in window) requestIdleCallback(reg, { timeout: 2500 });
     else setTimeout(reg, 800);
   });

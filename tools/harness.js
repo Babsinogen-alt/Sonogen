@@ -63,5 +63,7 @@ function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
 
   console.log(JSON.stringify({ report, errorCount: errors.length, errors: errors.slice(0, 12), fails: fails.slice(0, 20), selfTestLines: stText ? stText.split("\n").length : 0 }, null, 2));
   if (process.argv.includes("--verbose")) console.log(logs.join("\n"));
-  process.exit(0);
+  /* A printed failure is not a failed check. Any boot error or any FAIL line
+     in the self-test must fail the chain that runs this harness. */
+  process.exit(errors.length || fails.length ? 1 : 0);
 })();

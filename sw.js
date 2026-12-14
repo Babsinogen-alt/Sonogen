@@ -1,7 +1,7 @@
 /* Sonogen service worker — offline-first, always-fresh HTML.
    Bump CACHE_NAME on every release; the page shows an "Update ready" chip
    when a new worker is waiting, and posts SKIP_WAITING to activate it. */
-const CACHE_NAME = "babsinogen-v103";
+const CACHE_NAME = "babsinogen-v104";
 const ASSETS = [
   "./",
   "./index.html",
@@ -12,6 +12,7 @@ const ASSETS = [
   "./logo-mark.png",
   "./favicon.svg",
   "./apple-touch.png",
+  "./privacy.html",
   "./follicle-folder-fix.js",
   "./data/banks.v1.json"
 ];
@@ -97,9 +98,12 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Cache-first for static assets, refreshed in the background.
+  // Cache-first for static assets, refreshed in the background. The page and
+  // the manifest ask for these files with a cache-busting ?v= query; without
+  // ignoreSearch the first offline launch after an install missed the
+  // precached copy (which has no query) and lost the icons and the folder fix.
   event.respondWith(
-    caches.match(request).then((cached) => {
+    caches.match(request, { ignoreSearch: true }).then((cached) => {
       const network = fetch(request)
         .then((response) => {
           if (response && response.status === 200) {
