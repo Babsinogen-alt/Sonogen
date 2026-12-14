@@ -88,6 +88,30 @@ WEB_ASSETS = [
     "follicle-folder-fix.js",
 ]
 
+
+def collect_files():
+    """Every file this build places under assets/www/, keyed by zip path.
+
+    Shared by the build and --check so the two can never disagree about what
+    belongs in the APK. data/banks.js is generated here: the Android wrapper's
+    WebView refuses fetch() on a file:// document (the container never enabled
+    allow-file-access-from-file-urls), so the teaching bank travels as a
+    script that sets window.__SONOGEN_BANKS__ — the first thing the page's
+    loader reads. The website keeps fetching the JSON; only this wrapper is
+    build-time. Keep its prefix byte-identical to the one tools/apk-tests.js
+    rebuilds when it byte-checks the shipped APK.
+    """
+    files = {}
+    for name in WEB_ASSETS:
+        src = os.path.join(ROOT, name)
+        if not os.path.exists(src):
+            die("missing web asset: %s" % name)
+        files["assets/www/" + name] = open(src, "rb").read()
+    banks = open(os.path.join(ROOT, "data", "banks.v1.json"), "rb").read()
+    files["assets/www/data/banks.js"] = b"window.__SONOGEN_BANKS__ = " + banks + b";"
+    return files
+
+
 # versionCode history. The 2025 build was 32501. Android only offers an update
 # when the new versionCode is greater, so this must never go backwards.
 VERSION_CODE_BASE = 30000
@@ -256,6 +280,32 @@ def rebuild(template, out, files, manifest_bytes):
             central.append((name_b, compress, crc, len(payload), len(data), offset,
                             extra, info.external_attr, info.create_system))
 
+        # Entries the container never carried. The loop above only rewrites
+        # names the template already contains, so a file added to WEB_ASSETS
+        # was silently dropped — the folliculometry folder fix shipped on the
+        # site in 3.57.0 and was never inside the APK. Append anything new,
+        # sorted and with a fixed timestamp, so rebuilds stay byte-reproducible.
+        written = {i.filename for i in zin.infolist()}
+        www_extattr = next((i.external_attr for i in zin.infolist()
+                            if i.filename.startswith("assets/www/")), 0)
+        for name in sorted(files):
+            if name in written:
+                continue
+            data = files[name]
+            compress = zipfile.ZIP_DEFLATED
+            comp = zlib.compressobj(9, zlib.DEFLATED, -15)
+            payload = comp.compress(data) + comp.flush()
+            crc = binascii.crc32(data) & 0xFFFFFFFF
+            extra = b""
+            offset = fh.tell()
+            name_b = name.encode("utf-8")
+            fh.write(b"PK\x03\x04")
+            fh.write(struct.pack("<HHHHHIIIHH", 20, FLAGS, compress, 0, 0, crc,
+                                 len(payload), len(data), len(name_b), len(extra)))
+            fh.write(name_b + extra + payload)
+            central.append((name_b, compress, crc, len(payload), len(data), offset,
+                            extra, www_extattr, 3))
+
         cd_off = fh.tell()
         for (name_b, compress, crc, csize, usize, offset, extra,
              extattr, sysm) in central:
@@ -329,21 +379,29 @@ def sign_file(path, keystore, cert_path):
 
 
 def check_bundled(path=DEFAULT_OUT):
-    """--check: does the built APK carry the current page, byte for byte?"""
+    """--check: does the built APK carry every current page asset, byte for byte?"""
     if not os.path.exists(path):
         die("no built APK at %s (run without --check first)"
             % os.path.relpath(path, ROOT))
     want = build_stamp()
+    files = collect_files()
     z = zipfile.ZipFile(path)
-    html = z.read("assets/www/index.html")
-    m = re.search(rb'__BUILD\s*=\s*"([0-9][0-9.]*)"', html)
-    have = m.group(1).decode() if m else "?"
-    same = hashlib.sha256(html).hexdigest() == hashlib.sha256(
-        open(os.path.join(ROOT, "index.html"), "rb").read()).hexdigest()
+    problems = []
+    for name, want_bytes in sorted(files.items()):
+        try:
+            have = z.read(name)
+        except KeyError:
+            problems.append(name + " is missing")
+            continue
+        if hashlib.sha256(have).hexdigest() != hashlib.sha256(want_bytes).hexdigest():
+            problems.append(name + " differs from the repository copy")
     print("index.html in the repo : %s" % want)
-    print("index.html in the APK  : %s" % have)
-    print("byte-identical         : %s" % ("yes" if same else "no"))
-    return 0 if same else 1
+    print("web assets checked     : %d" % len(files))
+    for p in problems:
+        print("  MISMATCH %s" % p)
+    print("byte-identical         : %s"
+          % ("yes (all %d)" % len(files) if not problems else "no (%d problems)" % len(problems)))
+    return 0 if not problems else 1
 
 
 def build_apk(keystore, cert_path, out):
@@ -352,14 +410,9 @@ def build_apk(keystore, cert_path, out):
     version = build_stamp()
     code = version_code(version)
 
-    files = {}
-    for name in WEB_ASSETS:
-        src = os.path.join(ROOT, name)
-        if not os.path.exists(src):
-            die("missing web asset: %s" % name)
-        files["assets/www/" + name] = open(src, "rb").read()
+    files = collect_files()
 
-    print("Sonogen %s (versionCode %d) · %d web assets"
+    print("Sonogen %s (versionCode %d) · %d bundled web assets"
           % (version, code, len(files)))
 
     zin = zipfile.ZipFile(TEMPLATE)
@@ -391,10 +444,17 @@ def build_apk(keystore, cert_path, out):
     print("  wrote %s (%.2f MB)" % (os.path.relpath(out, ROOT), size / 1e6))
     print("  sha256 %s" % hashlib.sha256(open(out, "rb").read()).hexdigest())
 
-    bundled = zipfile.ZipFile(out).read("assets/www/index.html")
-    if hashlib.sha256(bundled).hexdigest() != hashlib.sha256(
-            open(os.path.join(ROOT, "index.html"), "rb").read()).hexdigest():
-        die("the built APK does not contain the current index.html")
+    # prove the output before anyone is handed it: every asset, not just the
+    # page — a rebuild that quietly drops a file is the defect this guards.
+    zout = zipfile.ZipFile(out)
+    for name, want_bytes in sorted(files.items()):
+        try:
+            have = zout.read(name)
+        except KeyError:
+            die("the built APK is missing %s" % name)
+        if hashlib.sha256(have).hexdigest() != hashlib.sha256(want_bytes).hexdigest():
+            die("the built APK's %s does not match the repository" % name)
+    print("  verified: all %d web assets present and byte-identical" % len(files))
 
 
 def main():

@@ -1376,6 +1376,24 @@ function eq(a, b, name) { ok(a === b, name, { got: a, want: b }); }
        after a quiz visit loses the bank. */
     const sw = require("fs").readFileSync(require("path").join(__dirname, "..", "sw.js"), "utf8");
     ok(sw.indexOf("data/banks.v1.json") !== -1, "the service worker caches the teaching banks");
+
+    /* And every page asset must be precached, not just this one: privacy.html
+       was missing from ASSETS, so the first offline launch after an install
+       lost the About → Privacy page to the app-shell fallback. The list is
+       read from the build script so the two lists cannot drift apart. */
+    const buildSrc = require("fs").readFileSync(require("path").join(__dirname, "..", "tools", "build-apk.py"), "utf8");
+    const webAssets = (() => {
+      const m = /WEB_ASSETS = \[([\s\S]*?)\]/.exec(buildSrc);
+      return m ? [...m[1].matchAll(/"([^"]+)"/g)].map((x) => x[1]) : [];
+    })();
+    const assetList = (() => {
+      const m = /const ASSETS = \[([\s\S]*?)\];/.exec(sw);
+      return m ? [...m[1].matchAll(/"([^"]+)"/g)].map((x) => x[1]) : [];
+    })();
+    ok(webAssets.length >= 11 && assetList.length >= 10, "both asset lists are readable",
+       { web: webAssets.length, sw: assetList.length });
+    const swMissing = webAssets.filter((n) => n !== "sw.js" && assetList.indexOf("./" + n) === -1);
+    ok(swMissing.length === 0, "the service worker precaches every page asset", swMissing);
   }
 
   ok(w.__sonogenScriptRan === true, "the script reports that it parsed and ran");
@@ -1457,6 +1475,81 @@ function eq(a, b, name) { ok(a === b, name, { got: a, want: b }); }
     eq(w.localStorage.getItem("babsinogen.theme"), "light", "a confirmed import really replaces the data");
     d.getElementById("bk-replace").checked = false;
     if (hadFR) w.FileReader = hadFR;
+  }
+
+  /* ---------- the page's own hygiene (3.59.0) ---------- */
+  {
+    /* Patient-name fields must not offer the device owner's own name from
+       the browser's autofill profile — that is the wrong patient, written
+       into a consented record. */
+    ok(!/autocomplete="name"/.test(html), "no patient-name field offers the browser's own-name autofill");
+    /* viewport-fit=cover lets the page run under the sensor housing; without
+       the safe-area inset the logo sits behind a notch. Native widgets must
+       follow the page's theme, not the operating system's. */
+    ok(/env\(safe-area-inset-top/.test(html), "the body hands the sensor housing back via safe-area insets");
+    ok(/color-scheme: light/.test(html) && /color-scheme: dark/.test(html),
+       "native widgets follow the page theme in both modes");
+    /* follicle-folder-fix.js is a separate script: without these window seams
+       its install() guard never passes and the whole file ships dead — its
+       Save folder button and status line never appear anywhere. */
+    ok(/window\.fState = fState/.test(html) && /window\.fSaveState = fSaveState/.test(html),
+       "the app exports the folder fix's seams from its IIFE");
+  }
+
+  /* ---------- the formula self-test completes when the banks are loaded (3.59.0) ----------
+     The button used to run synchronously against lazily-fetched banks and
+     could throw on caseById(...).fig, leaving the output empty. The runner
+     now awaits ensureBanks() first; assert the output really arrives. */
+  {
+    const btn = d.getElementById("self-test");
+    ok(!!btn, "the self-test button exists");
+    if (btn) {
+      w.__showTab("about");
+      await sleep(60);
+      btn.click();
+      const out = d.getElementById("self-test-out");
+      const t0 = Date.now();
+      while (out && /^Running/.test(out.textContent) && Date.now() - t0 < 4000) await sleep(40);
+      const text = out ? out.textContent : "";
+      ok(text.indexOf("PASS ") !== -1, "the self-test writes PASS lines when the banks are loaded",
+         text.slice(0, 80));
+      ok(text.indexOf("FAIL") === -1, "every self-test check passes with the banks loaded",
+         text.split("\n").filter((l) => l.indexOf("FAIL") !== -1).slice(0, 3));
+      ok(text.indexOf("could not run") === -1, "the self-test does not report a crash");
+      ok(text.indexOf("NOTE") === -1, "a banks-available run needs no skipped-checks note");
+    }
+  }
+
+  /* ---------- undo restores what a delete removed (3.59.0) ----------
+     The toast, the twenty-second window and the seven pushUndo sites had no
+     assertion anywhere that pressing Undo actually puts the record back. */
+  {
+    const seed = [{
+      _draftId: "d-undo-1", _draftAt: "2026-11-02T09:00:00.000Z", _draftExam: "growth",
+      pid: "U-42", indication: "growth", status: "draft"
+    }];
+    w.localStorage.setItem("babsinogen.drafts.v1", JSON.stringify(seed));
+    w.__showTab("home");
+    await sleep(150);
+    const delBtn = d.querySelector('[data-draft-del="d-undo-1"]');
+    ok(!!delBtn, "the seeded draft renders with a Delete button");
+    if (delBtn) {
+      delBtn.click();
+      await sleep(80);
+      const gone = JSON.parse(w.localStorage.getItem("babsinogen.drafts.v1") || "[]");
+      ok(gone.length === 0, "deleting removes the draft from the store", gone.length);
+      const undoBtn = d.getElementById("undo-now");
+      ok(!!undoBtn, "the undo toast offers an Undo button");
+      if (undoBtn) {
+        undoBtn.click();
+        await sleep(120);
+        const back = JSON.parse(w.localStorage.getItem("babsinogen.drafts.v1") || "[]");
+        ok(back.some((r) => r._draftId === "d-undo-1"), "pressing Undo restores the deleted draft",
+           back.length);
+        ok(!!d.querySelector('[data-draft-del="d-undo-1"]'), "the restored draft is rendered again");
+      }
+    }
+    w.localStorage.removeItem("babsinogen.drafts.v1");
   }
 
     const real = errs.filter((e) => !/scrollTo|createObjectURL|Not implemented: Window's prompt/.test(e));
