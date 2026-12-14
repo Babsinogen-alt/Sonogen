@@ -536,6 +536,29 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
     font-family: var(--mono); font-size: 13px; padding: 8px; width: 100%; border-radius: 8px;
   }
   .rules-table td { vertical-align: top; font-size: 12px; line-height: 1.45; }
+  /* About → Modules: four columns on a phone squeeze the cells until the
+     card's overflow-wrap: anywhere shreds words mid-letter (Folliculo/metry).
+     Inside this table words wrap normally and break only as a last resort;
+     below 720px the Dock and Home group columns fold into a small line under
+     the panel name so the blurb has room to read. */
+  #module-map table { table-layout: fixed; }
+  #module-map th, #module-map td { overflow-wrap: break-word; word-break: normal; }
+  #module-map th:nth-child(1), #module-map td:nth-child(1) { width: 26%; }
+  #module-map th:nth-child(2), #module-map td:nth-child(2) { width: 13%; }
+  #module-map th:nth-child(3), #module-map td:nth-child(3) { width: 17%; }
+  #module-map th:nth-child(4), #module-map td:nth-child(4) { width: 44%; }
+  #module-map .mm-meta { display: none; }
+  @media (max-width: 720px) {
+    #module-map th:nth-child(2), #module-map td:nth-child(2),
+    #module-map th:nth-child(3), #module-map td:nth-child(3) { display: none; }
+    #module-map th:nth-child(1), #module-map td:nth-child(1) { width: 38%; }
+    #module-map th:nth-child(4), #module-map td:nth-child(4) { width: 62%; }
+    #module-map .mm-meta {
+      display: block; margin-top: 3px; font-family: var(--mono);
+      font-size: 10.5px; letter-spacing: 0.04em; text-transform: uppercase;
+      color: var(--muted);
+    }
+  }
   .kbd { font-family: var(--mono); font-size: 11px; color: var(--accent-text); }
 
   /* Per-option rationales on the results screen. Colour alone never carries
@@ -17332,7 +17355,12 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
     if (!host) return;
     var dockLabel = { home: "Home", measure: "Measure", exam: "Exam", report: "Report", more: "More" };
     var rows = MODULES.map(function (m) {
-      return '<tr><td><button type="button" class="linkish" data-tab="' + m.id + '">' + fEsc(m.name) + "</button></td><td>" + fEsc(dockLabel[m.dock] || m.dock) + "</td><td>" + fEsc(m.home || "—") + "</td><td>" + fEsc(m.blurb) + "</td></tr>";
+      /* The dock and group also fold under the panel name on narrow screens,
+         where the two middle columns are hidden (see the #module-map CSS). */
+      var meta = [dockLabel[m.dock] || m.dock, m.home || m.group].filter(Boolean).join(" · ");
+      return '<tr><td><button type="button" class="linkish" data-tab="' + m.id + '">' + fEsc(m.name) + '</button><span class="mm-meta">' + fEsc(meta) + "</span></td>" +
+        '<td class="mm-dock">' + fEsc(dockLabel[m.dock] || m.dock) + "</td>" +
+        '<td class="mm-home">' + fEsc(m.home || "—") + "</td><td>" + fEsc(m.blurb) + "</td></tr>";
     }).join("");
     host.innerHTML = '<table class="ref rules-table"><caption class="sr-only">Every panel in this app, where it lives, and what it does</caption><thead><tr><th>Panel</th><th>Dock</th><th>Home group</th><th>What it does</th></tr></thead><tbody>' + rows + "</tbody></table>" +
       '<p class="note">' + MODULES.length + " panels. Type <strong>/</strong> anywhere to search across all of them, or open <button type=\"button\" class=\"linkish\" id=\"module-map-search\">the full search</button>.</p>";
