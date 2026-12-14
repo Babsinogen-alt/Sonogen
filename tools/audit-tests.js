@@ -1137,14 +1137,36 @@ function eq(a, b, name) { ok(a === b, name, { got: a, want: b }); }
       }
     }
 
-    /* ACOG 700 does not recommend MSD for dating. The MSD must still be read
-       (the SRU sac criteria need it) but must not assign an EDD. */
+    /* MSD dates only when no CRL is entered. ACOG 700 does not recommend MSD
+       for dating, so a CRL must outrank it; with CRL absent the Hellman/
+       Kobayashi MSD + 30 rule is the fallback, flagged low accuracy. */
     {
       const rawHtml = require("fs").readFileSync(require("path").join(__dirname, "..", "index.html"), "utf8");
-      ok(!/preferredDays = msdDays/.test(rawHtml), "the MSD no longer assigns the EDD");
-      ok(/does not recommend mean sac diameter for dating/.test(rawHtml), "the app states why MSD is not used for dating");
+      ok(/msdDays != null && !multiMode/.test(rawHtml) && /method = "msd"/.test(rawHtml),
+         "the MSD is a dating fallback when no CRL is present");
+      ok(/var msdDays = \(crl == null && msd != null\)/.test(rawHtml),
+         "the MSD is only computed when a CRL is absent, so CRL always outranks it");
+      ok(/does not recommend mean sac diameter for dating|does not recommend it/.test(rawHtml),
+         "the app still states ACOG 700 does not recommend MSD for dating");
       const refs = d.getElementById("view-refs").textContent;
       ok(/not recommended for estimating the due date/.test(refs), "the ledger quotes ACOG 700 on MSD");
+      ok(/used only when no CRL is available/.test(refs), "the ledger says the MSD is a fallback only");
+
+      // behaviour: MSD alone sets the EDD as a provisional method ...
+      const sv = (id, v) => { const el = d.getElementById(id); if (el) { el.value = v; el.dispatchEvent(new w.Event("input", { bubbles: true })); } };
+      w.__showTab("dating");
+      sv("d-crl", ""); sv("d-msd", "20"); sv("d-scandate", "2026-06-01");
+      let G = w.assignGestationalAge();
+      ok(G.method === "msd" && Math.round(G.preferredDays) === 50,
+         "MSD alone assigns GA = MSD + 30 as a provisional method", G.method + "/" + G.preferredDays);
+      ok(G.locked !== true, "an MSD-derived EDD is not locked against a later CRL");
+      // ... and a CRL present sends the same input back to CRL
+      sv("d-crl", "40");
+      G = w.assignGestationalAge();
+      ok(G.method === "crl", "with a CRL entered the CRL dates, not the MSD", G.method);
+      ok(Math.abs(G.preferredDays - (8.052 * Math.sqrt(40 * 1.037) + 23.73)) < 1e-6,
+         "the CRL date is the Robinson-Fleming result, unaffected by the MSD");
+      sv("d-crl", ""); sv("d-msd", "");
     }
 
     /* The hypothetical mean-case panel: no patient, and a round trip must

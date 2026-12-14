@@ -2,7 +2,11 @@
 <html lang="en" data-app-booting>
 <head>
 <script>/* Paint guard: if the app script has not booted within 2.5 s, show the page anyway instead of a blank screen. */
-(function(){var d=document.documentElement;function ok(){d.removeAttribute("data-app-booting");}setTimeout(ok,2500);window.__appBooted=ok;})();
+(function(){var d=document.documentElement;function ok(){d.removeAttribute("data-app-booting");}setTimeout(ok,2500);window.__appBooted=ok;
+/* Inside the Android APK the page is served from file:///android_asset/www/.
+   The app must not offer itself for download from inside the installed app;
+   the website keeps the link. Marked before first paint so nothing flashes. */
+try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pathname||"");window.__inApk=!!inApk;if(inApk)d.setAttribute("data-in-apk","1");}catch(e){}})();
 </script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -109,6 +113,9 @@
     opacity: 0; transition: opacity 160ms var(--ease), transform 160ms var(--ease);
   }
   #undo-toast[hidden] { display: none; }
+  /* Inside the APK's WebView this page IS the app: never offer the APK for
+     download from inside itself. The website keeps both. */
+  html[data-in-apk] #install-android, html[data-in-apk] #apk-note { display: none !important; }
   #undo-toast.show { opacity: 1; transform: translate(-50%, 0); }
   #undo-toast .undo-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #undo-toast button {
@@ -803,6 +810,20 @@
     <p class="note" id="err-status"></p>
   </div>
 </div>
+<div id="ask-overlay" class="jump-overlay" role="alertdialog" aria-modal="true" aria-labelledby="ask-title" aria-describedby="ask-msg" tabindex="-1" hidden>
+  <div class="jump-box">
+    <p class="card-title" id="ask-title" style="margin-top:0;">Please confirm</p>
+    <p id="ask-msg" style="margin:6px 0 0;font-size:14.5px;line-height:1.5;color:var(--paper);"></p>
+    <div class="field" id="ask-field" hidden style="margin-top:12px;">
+      <label id="ask-label" for="ask-input">Value</label>
+      <div class="row"><input id="ask-input" type="text" aria-label="Value" autocomplete="off"></div>
+    </div>
+    <div class="btn-row" style="margin-top:14px;">
+      <button type="button" class="btn-primary" id="ask-ok" style="width:auto;">Continue</button>
+      <button type="button" class="btn-ghost" id="ask-cancel" style="width:auto;">Cancel</button>
+    </div>
+  </div>
+</div>
 <div id="jump-overlay" class="jump-overlay" role="dialog" aria-modal="true" aria-labelledby="jump-label" tabindex="-1" hidden>
   <div class="jump-box">
     <label class="card-title" id="jump-label" for="jump-q">Search modules, and the teaching banks</label>
@@ -851,7 +872,7 @@
     <button type="button" class="btn-primary" id="new-exam">New examination</button>
     <div class="btn-row" id="home-utility">
       <a class="btn-ghost" id="install-android" href="sonogen.apk" download="Sonogen.apk" aria-describedby="apk-note" style="display:inline-flex;align-items:center;text-decoration:none">Download the Android app (.apk)</a>
-      <p class="note" id="apk-note" style="margin:8px 0 0;">This APK is the same version you are reading now, and it works offline. Open the file after downloading and allow installs from your browser when Android asks. If you already have Sonogen from 2025, uninstall it first — that build was signed with a different key, so this one cannot install over it. Prefer not to sideload? <strong>Add to Home screen</strong> in Chrome always follows the live site.</p>
+      <p class="note" id="apk-note" style="margin:8px 0 0;">This APK is the same version you are reading now, and it works offline. Open the file after downloading and allow installs from your browser when Android asks. If you already have Sonogen from 2025 or 3.57.0, uninstall it first — those builds were signed with different keys, so this one cannot install over them (later builds from 3.58.0 on share one key and will update normally). Prefer not to sideload? <strong>Add to Home screen</strong> in Chrome always follows the live site.</p>
       <button type="button" class="btn-ghost" id="home-backup">Export backup</button>
       <button type="button" class="btn-ghost" id="home-search">Search</button>
     </div>
@@ -1107,7 +1128,7 @@
           <div class="card-title">First-Trimester Measurements</div>
           <div id="singleton-crl-fields">
           <div class="field"><label>CRL (mm) <span class="note" style="display:inline">— crown–rump length</span></label><div class="row"><input id="d-crl" type="number" inputMode="decimal" step="0.1" placeholder="e.g. 52"><span class="suffix">mm</span></div></div>
-          <div class="field"><label>Mean gestational sac diameter (MSD, mm) — for the sac criteria only; it does not set the EDD</label><div class="row"><input id="d-msd" type="number" inputMode="decimal" step="0.1" placeholder="e.g. 18"><span class="suffix">mm</span></div></div>
+          <div class="field"><label>Mean gestational sac diameter (MSD, mm) — used for the sac criteria, and dates only when no CRL is entered</label><div class="row"><input id="d-msd" type="number" inputMode="decimal" step="0.1" placeholder="e.g. 18"><span class="suffix">mm</span></div></div>
           </div>
           <p class="note" id="multi-crl-note" hidden>Twins or a higher-order pregnancy: enter each CRL on the fetus cards. One EDD uses the larger living fetus. The single CRL box is not the due date.</p>
           <div class="hairline">
@@ -1960,7 +1981,7 @@
           <li><strong>NICHD 2017 biometric age.</strong> Skupski et al., <em>Obstet Gynecol</em> 2017;130:433–441, Table 2 unrounded coefficients, measurements in millimetres. Used when the reference population is the United States. It often reads younger than Hadlock on the same measurements because that cohort’s fetuses were larger. It is not a Nigerian reference and it does not replace CRL or ART dating.</li>
           <li><strong>Redating.</strong> ACOG/AIUM/SMFM Committee Opinion 700 (2017): ≤8w6d >5 days; 9w0d–13w6d >7 days; 14–15w6d >7 days; 16–21w6d >10 days; 22–27w6d >14 days; ≥28 weeks >21 days.</li>
           <li><strong>Later dating rank.</strong> Chervenak et al., <em>AJR</em> 1991 — shape-corrected BPD and HC (plus FL in the third trimester) outperform AC for dating.</li>
-          <li><strong>MSD is not a dating method.</strong> ACOG/AIUM/SMFM Committee Opinion 700 (2017, reaffirmed 2025) states that mean sac diameter measurements are not recommended for estimating the due date. This app still reads the MSD because the SRU anembryonic-pregnancy criteria are built on it, but since 3.55.0 it no longer assigns an EDD from it; dating falls to CRL, then biometry, then LMP.</li>
+          <li><strong>MSD is a weak dating method, used only when no CRL is available.</strong> ACOG/AIUM/SMFM Committee Opinion 700 (2017, reaffirmed 2025) states that mean sac diameter measurements are not recommended for estimating the due date. The app still reads the MSD (the SRU anembryonic-pregnancy criteria are built on it) and falls back to Hellman/Kobayashi GA(days) ≈ MSD + 30, flagged low accuracy (±1–2 weeks), only when no CRL has been entered; a CRL always outranks it. With neither CRL nor MSD, dating falls to biometry, then the cycle-adjusted LMP.</li>
 <li><strong>EFW error band.</strong> The band printed beside a weight is the 95% limit of agreement between EFW and birth weight, not a tolerance the operator controls. Anderson et al., <em>Ultrasound Obstet Gynecol</em> 2007;29:515&ndash;521 (12 formulae; limits &minus;18% to +24%, worst under 1 kg); Geerts et al., <em>J Matern Fetal Neonatal Med</em> 2011 (Hadlock 3&ndash;4 variable formulae, ~&plusmn;14&ndash;18% in preterm pre-eclampsia); Schild et al. (989 term fetuses, &plusmn;450 g near 2 kg and &plusmn;650&ndash;800 g near 3&ndash;4 kg); Dudley, <em>Ultrasound Obstet Gynecol</em> 2005;25:80&ndash;89 (systematic review: no formula is consistently superior). The app quotes the wider end of each published range rather than the best single series, and prints the range in grams because the lower edge is what a decision turns on.</li>
 <li><strong>Maternal habitus, and why the weight band widens.</strong> The published error of an estimated fetal weight is larger in a high-BMI pregnancy, and it is measured rather than assumed: mean absolute error rises from about 6.8&ndash;7.2% at normal BMI through roughly 8&ndash;10% in obesity to about 14% at class III (Geerts et al., <em>J Matern Fetal Neonatal Med</em> 2011; Dashe et al., <em>J Ultrasound Med</em> 2009; Chung et al., <em>J Matern Fetal Neonatal Med</em> 2012). Image quality is the reason: among women with a BMI of 40 or more the odds of an inadequate view of the fetal face are about ten-fold those at BMI 30&ndash;34.9, and of the spine about five-fold, and a completed anatomy survey is less likely overall. So this app widens the weight interval by a factor read from that series &mdash; nothing under BMI 30, &times;1.25 at class I, &times;1.5 at class II, &times;1.8 at class III &mdash; and prints which factor it used. It never narrows the interval, and it changes no other calculation. Delaying the anatomy scan purely because of BMI has been tested and does not reduce the rate of inadequate visualisation (Khaikin et al., <em>J Ultrasound Med</em> 2020), so this app does not recommend a scan week from BMI either.</li>
 <li><strong>Obstetric history.</strong> Gravidity counts every pregnancy including the current one; parity counts births at or after 24 weeks. A previous caesarean section is recorded because a low-lying or previa placenta in a scarred uterus is the setting for placenta accreta spectrum, which the placental card already reads FIGO/SMFM signs against (Silver et al.; Jauniaux et al., <em>AJOG</em> 2018). A previous spontaneous preterm birth is recorded because it is the strongest single history risk factor for recurrence and the history that makes a transvaginal cervical length worth measuring (ACOG Practice Bulletin 234; NICE NG25). Three or more previous losses is recurrent miscarriage, which is an indication to look for a cause rather than to scan more often. None of these is a diagnosis, a score, or an order.</li>
@@ -2175,7 +2196,7 @@
     <p class="disclaimer">MEDICAL DISCLAIMER: Sonogen is decision support for qualified healthcare professionals. It does not replace clinical judgement, institutional protocol, or direct patient evaluation. It is not FDA-cleared or CE-marked as a medical device. Reference ranges come from published literature and may not fit every population. Verify critical measurements before acting. Use at professional risk.</p>
     <p>Sources for every formula and threshold live in the References section. No accounts, no tracking, no cloud — data stay on this device (HIPAA/GDPR-minded: clearing site data deletes them).</p>
     
-    <p class="note">Sonogen 3.57.0 · Clinical sonography companion. This release rebuilds the Android app from this page, so the download on this site is the current version instead of a 2025 build, and puts the install button back. The build is signed with a new key, so an older Sonogen must be uninstalled first. Nothing about a formula, a threshold or a reference range changed.</p>
+    <p class="note">Sonogen 3.58.0 · Clinical sonography companion. This release makes the Android app behave like the site: the download button no longer appears inside the installed app, every delete and restore now asks in a dialog drawn by the page itself (the old browser prompt was silently cancelled inside the app, so nothing deleted), and mean sac diameter dates a pregnancy again when there is no crown-rump length — it still yields to a CRL whenever one is present. Nothing else about a formula, a threshold or a reference range changed.</p>
     <p class="note" hidden>Sonogen 3.56.0 · Clinical sonography companion. A white page, a version history removed, and four fields added where the app was asking a clinician to hold something in their head. Nothing about a formula, a threshold or a reference range changed.</p>
 
     <p class="note" hidden>Sonogen 3.42.0 · Clinical sonography companion. This release gives the luteal length a history instead of a single number, and fixes a stale-date bug that could silently move the ovulatory window. Every obstetric formula, threshold and reference range is unchanged.</p>
@@ -2218,7 +2239,7 @@
   /* If the device report says the script did not run, this line is what makes
      that provable: it is reached once the whole 1.1 MB body has parsed. */
   window.__sonogenScriptRan = true;
-  window.__BUILD = "3.57.0";
+  window.__BUILD = "3.58.0";
   /* "Icons not responding" is, mechanically, "this control has no listener".
      Record which nodes ever received one, so the device report can say how
      many controls were actually connected on the machine that is failing
@@ -2250,6 +2271,121 @@
   /* Test seam: the tools assert that escaping really escapes. */
   window.__esc = esc;
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+
+  /* =========================================================================
+     IN-PAGE ASK DIALOG (3.58.0)
+
+     The Android wrapper is a bare WebView with no WebChromeClient, so the
+     browser's native window.confirm() returns false immediately without ever
+     showing anything, window.prompt() returns null, and window.alert() is
+     silent. Every "are you sure?" in the app was therefore a dead button in
+     the APK: pressing Delete on a draft did nothing at all.
+
+     The page now carries its own dialog instead. It is an ordinary
+     role="alertdialog" overlay (built on the same focus-trap/inert controller
+     as the other dialogs), so it works identically in the APK and on the
+     website. uiAsk() resolves a Promise rather than blocking.
+
+     Test seam: the automated tools replace window.confirm/prompt/alert with
+     plain functions (not native code) — those stubs are still honoured, so
+     every existing flow script keeps its synchronous answer. A real browser's
+     dialogs and the APK's silent ones are native code (or the APK flag is
+     set), and both take the in-page path.
+     ========================================================================= */
+  var __askResolve = null;
+  var __askIsPrompt = false;
+  function uiAskIsStub(name) {
+    var fn = window[name];
+    if (typeof fn !== "function") return false;
+    try {
+      var src = Function.prototype.toString.call(fn);
+      /* A real browser's dialog is native code; jsdom's is a shim that throws
+         "not implemented". Only a plain JS replacement (the test harnesses)
+         counts as a stub that can answer synchronously. */
+      if (/\[native code\]/.test(src)) return false;
+      if (/notImplementedMethod/.test(src)) return false;
+      return true;
+    } catch (e) { return false; }
+  }
+  function uiAsk(opts) {
+    opts = opts || {};
+    var kind = opts.kind || "confirm"; /* confirm | prompt | alert */
+    /* Harness stub outside the APK: keep its synchronous answer. */
+    if (!window.__inApk && uiAskIsStub(kind)) {
+      try {
+        var r = kind === "confirm" ? window.confirm(opts.message)
+          : kind === "prompt" ? window.prompt(opts.message, opts.value || "")
+          : window.alert(opts.message);
+        return Promise.resolve(kind === "confirm" ? !!r : r);
+      } catch (eStub) {}
+    }
+    return new Promise(function (resolve) {
+      function done(v) { resolve(v); }
+      var ov = document.getElementById("ask-overlay");
+      if (!ov || typeof window.__openDialog !== "function") {
+        /* Even without the dialog markup, never silently swallow a delete. */
+        if (kind === "confirm") done(true);
+        else if (kind === "prompt") done(opts.value || "");
+        else done(undefined);
+        return;
+      }
+      if (__askResolve) { try { __askResolve(false); } catch (eOld) {} __askResolve = null; }
+      __askResolve = done;
+      __askIsPrompt = kind === "prompt";
+      var title = document.getElementById("ask-title");
+      var msg = document.getElementById("ask-msg");
+      var field = document.getElementById("ask-field");
+      var label = document.getElementById("ask-label");
+      var input = document.getElementById("ask-input");
+      var okB = document.getElementById("ask-ok");
+      var cancelB = document.getElementById("ask-cancel");
+      if (title) title.textContent = opts.title || (kind === "confirm" ? "Please confirm" : kind === "prompt" ? "Enter a value" : "Notice");
+      if (msg) msg.textContent = String(opts.message || "");
+      if (field) field.hidden = kind !== "prompt";
+      if (label) label.textContent = opts.label || "Value";
+      if (input) { input.value = kind === "prompt" ? String(opts.value || "") : ""; if (opts.maxLength) input.setAttribute("maxlength", String(opts.maxLength)); }
+      if (okB) okB.textContent = opts.okText || (kind === "confirm" ? "Continue" : kind === "prompt" ? "OK" : "OK");
+      if (cancelB) cancelB.hidden = kind === "alert";
+      var trigger = document.activeElement;
+      function finish(result) {
+        if (!__askResolve) return;
+        __askResolve = null;
+        __askIsPrompt = false;
+        if (typeof window.__closeDialog === "function") window.__closeDialog("ask-overlay");
+        done(result);
+        try { if (trigger && trigger.focus) trigger.focus({ preventScroll: true }); } catch (eR) {}
+      }
+      function accept() {
+        finish(kind === "confirm" ? true : kind === "prompt" ? (input ? input.value : "") : undefined);
+      }
+      function cancel() {
+        finish(kind === "confirm" ? false : kind === "prompt" ? null : undefined);
+      }
+      if (okB) okB.onclick = accept;
+      if (cancelB) cancelB.onclick = cancel;
+      ov.onclick = function (e) { if (e.target === ov) cancel(); };
+      ov.onkeydown = function (e) {
+        if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); cancel(); }
+        else if (e.key === "Enter" && kind === "confirm" && e.target === okB) { e.preventDefault(); accept(); }
+      };
+      window.__openDialog("ask-overlay", trigger);
+      if (kind === "prompt" && input) { try { input.focus(); input.select(); } catch (eF) {} }
+      else if (okB) { try { okB.focus({ preventScroll: true }); } catch (eF2) {} }
+    });
+  }
+  function uiConfirm(message, okText) {
+    return uiAsk({ kind: "confirm", message: message, okText: okText });
+  }
+  function uiPrompt(message, value, label, maxLength) {
+    return uiAsk({ kind: "prompt", message: message, value: value || "", label: label, maxLength: maxLength });
+  }
+  function uiAlert(message, title) {
+    return uiAsk({ kind: "alert", message: message, title: title });
+  }
+  window.uiAsk = uiAsk;
+  window.uiConfirm = uiConfirm;
+  window.uiPrompt = uiPrompt;
+  window.uiAlert = uiAlert;
 
   /* Announce a short message to screen readers without moving focus. */
   function announce(msg) {
@@ -3882,7 +4018,7 @@
 
   function accuracyBand(days, method) {
     var w = days / 7;
-    if (method === "msd") return { days: 14, label: "MSD \u2014 not a recommended dating method (ACOG 700). Confirm with CRL." };
+    if (method === "msd") return { days: 14, label: "MSD dating \u2014 low accuracy (\u00b11\u20132 weeks); ACOG 700 does not recommend it. Confirm with a CRL when one can be obtained." };
     if (method === "crl") {
       if (w <= 8 + 6 / 7) return { days: 5, label: "CRL \u22648+6: ACOG 700 discrepancy window 5 days" };
       return { days: 7, label: "CRL 9+0\u201313+6: ACOG 700 discrepancy window 7 days" };
@@ -4058,14 +4194,18 @@
       if (multiDate.largerHc.hcWeeks < 14) warnings.push("That HC age is under 14 weeks. A CRL of the larger fetus is the better dating measurement.");
       if (preferredDays / 7 >= 28) warnings.push("Do not redate from a third-trimester measurement alone. Accuracy about \u00b13 weeks. EDD provisional. Do not redate a possibly growth-restricted fetus.");
     } else if (msdDays != null && !multiMode) {
-      /* ACOG/AIUM/SMFM Committee Opinion 700 is explicit: "Mean sac diameter
-         measurements are not recommended for estimating the due date" (the
-         same sentence names CRL as the first-trimester measurement). Until
-         3.55.0 this branch assigned the EDD from MSD + 30 days. The
-         measurement is still read and still drives the SRU anembryonic-pregnancy
-         criteria, which is what it is for, but it no longer produces a date.
-         It falls through to biometry, then to LMP, and says why. */
-      warnings.push("MSD " + msd.toFixed(1) + " mm is recorded but does not set the EDD. ACOG Committee Opinion 700 (reaffirmed 2025) does not recommend mean sac diameter for dating \u2014 the sac is too variable a ruler. Use a CRL when one can be obtained; otherwise this falls back to " + (bioDays != null ? "biometry." : (lmpDays != null ? "the cycle-adjusted LMP." : "an LMP date when one is available.")));
+      /* MSD dates only when there is no CRL to date from. When a CRL is
+         present crlDays is set and the crl branch above takes precedence, so
+         the MSD can never outrank it. ACOG Committee Opinion 700 does not
+         recommend mean sac diameter for estimating the due date; the
+         Hellman/Kobayashi MSD+30 rule is kept as the last-resort fallback
+         the app has always offered, labelled as low accuracy. It still runs
+         before biometry and LMP because a first-trimester sac is a smaller
+         error than a late biometry or a cycle-adjusted LMP. */
+      preferredDays = msdDays;
+      preferredEDD = msdEDD;
+      method = "msd";
+      warnings.push("MSD " + msd.toFixed(1) + " mm \u2192 GA \u2248 " + wdWords(msdDays / 7) + " (Hellman/Kobayashi, MSD + 30 d). MSD dating is low accuracy (\u00b11\u20132 weeks) and ACOG Committee Opinion 700 does not recommend it; it was used because no CRL was entered. Confirm with a CRL, or fall back to biometry or the LMP if a CRL is not available.");
     } else if (bioDays != null && !multiMode) {
       preferredDays = bioDays;
       preferredEDD = addDays(scan, 280 - bioDays);
@@ -4813,7 +4953,7 @@
 
     var audit = '<div class="card-title">Assigned GA (hierarchy)</div>';
     if (G.preferredDays == null) {
-      audit += '<p class="empty">Enter LMP, ART, CRL, or biometry. CRL and ART outrank later measurements. An MSD is recorded for the sac criteria but does not assign a due date (ACOG 700).</p>';
+      audit += '<p class="empty">Enter LMP, ART, CRL, MSD, or biometry. CRL and ART outrank later measurements; an MSD dates only when no CRL is entered (low accuracy — ACOG 700 does not recommend it).</p>';
     } else {
       var awd = weeksDaysFromDays(G.preferredDays);
       audit += '<span class="result-num">' + awd.w + '</span><span class="result-unit">w</span><span class="result-num">' + awd.d + '</span><span class="result-unit">d</span>';
@@ -8033,11 +8173,14 @@
       /* Submitting a topic with nothing answered used to grade every item as
          wrong, which is not a result — it is an empty attempt. Ask for at
          least one answer so the percentage means something. */
-      if (answered === 0) { alert("Answer at least one question before submitting — an empty attempt has no score."); return; }
-      if (unanswered > 0 && !confirm(unanswered + " question(s) unanswered — submit anyway?")) return;
-      quizSubmitted = true;
-      quizSaveClear();
-      renderQuiz();
+      if (answered === 0) { uiAlert("Answer at least one question before submitting — an empty attempt has no score."); return; }
+      var finishQuiz = function () {
+        quizSubmitted = true;
+        quizSaveClear();
+        renderQuiz();
+      };
+      if (unanswered > 0) uiConfirm(unanswered + " question(s) unanswered — submit anyway?").then(function (ok) { if (ok) finishQuiz(); });
+      else finishQuiz();
     });
   }
 
@@ -8159,8 +8302,14 @@
   }
 
   function printQuizCertificate(meta, correctCount, total, pct) {
-    var initials = window.prompt("Initials for the certificate (optional, stays on this device):", "") || "";
-    initials = String(initials).replace(/[<>]/g, "").slice(0, 24);
+    /* The APK WebView cannot show window.prompt(), so the initials are asked
+       for in the page's own dialog. Cancelling simply does not print. */
+    uiPrompt("Initials for the certificate (optional, stays on this device):", "", "Initials", true).then(function (raw) {
+      if (raw == null) return;
+      emitQuizCertificate(meta, correctCount, total, pct, String(raw).replace(/[<>]/g, "").slice(0, 24));
+    });
+  }
+  function emitQuizCertificate(meta, correctCount, total, pct, initials) {
     var dateStr = new Date().toISOString().slice(0, 10);
     var passed = pct >= 75;
     var titleEl = document.querySelector("#report-view .report-title");
@@ -8493,31 +8642,33 @@
     var rec = fActive(st);
     if (!rec) return;
     var label = fPatientLabel(rec);
-    if (!confirm("Delete the folder “" + label + "” and all of its scans from this device?")) return;
-    var removedRec = rec;
-    var prevActive = st.activeId;
-    st.records = (st.records || []).filter(function (r) { return r.id !== rec.id; });
-    st.activeId = st.records.length ? st.records[0].id : null;
-    fSaveState(st);
-    var next = fActive(st);
-    if (next) {
-      fWriteIdentity(next);
-      fWriteCycle(next.cycle || {});
-    } else {
-      fWriteIdentity({});
-      fWriteCycle(fBlankCycle());
-    }
-    fClearForm();
-    pushUndo("Folder “" + label + "”", function () {
-      var stU = fState();
-      stU.records = (stU.records || []).concat([removedRec]);
-      stU.activeId = prevActive || removedRec.id;
-      fSaveState(stU);
-      var back = fActive(stU);
-      if (back) { fWriteIdentity(back); fWriteCycle(back.cycle || {}); }
+    uiConfirm("Delete the folder “" + label + "” and all of its scans from this device?", "Delete").then(function (ok) {
+      if (!ok) return;
+      var removedRec = rec;
+      var prevActive = st.activeId;
+      st.records = (st.records || []).filter(function (r) { return r.id !== rec.id; });
+      st.activeId = st.records.length ? st.records[0].id : null;
+      fSaveState(st);
+      var next = fActive(st);
+      if (next) {
+        fWriteIdentity(next);
+        fWriteCycle(next.cycle || {});
+      } else {
+        fWriteIdentity({});
+        fWriteCycle(fBlankCycle());
+      }
+      fClearForm();
+      pushUndo("Folder “" + label + "”", function () {
+        var stU = fState();
+        stU.records = (stU.records || []).concat([removedRec]);
+        stU.activeId = prevActive || removedRec.id;
+        fSaveState(stU);
+        var back = fActive(stU);
+        if (back) { fWriteIdentity(back); fWriteCycle(back.cycle || {}); }
+        renderFolliculometry();
+      });
       renderFolliculometry();
     });
-    renderFolliculometry();
   }
   /* ---------------------------------------------------------------------
      FOLLICULOMETRY ENGINE — 3.29.0
@@ -10100,28 +10251,30 @@
     });
     document.querySelectorAll("[data-fdel]").forEach(function (b) {
       b.addEventListener("click", function () {
-        if (!confirm("Delete this scan from the series?")) return;
-        var st2 = fFlushActive();
-        var rec2 = fActive(st2);
-        if (!rec2) return;
-        var scanId = b.getAttribute("data-fdel");
-        var removedScan = (rec2.scans || []).filter(function (x) { return x.id === scanId; })[0];
-        var folderId = rec2.id;
-        rec2.scans = (rec2.scans || []).filter(function (s) { return s.id !== scanId; });
-        rec2.updatedAt = new Date().toISOString();
-        fSaveState(st2);
-        pushUndo("Folliculometry scan", function () {
-          var stU = fState();
-          (stU.records || []).forEach(function (r) {
-            if (r.id === folderId && removedScan) {
-              r.scans = (r.scans || []).concat([removedScan]).sort(function (a, b2) { return (a.date || "").localeCompare(b2.date || ""); });
-              r.updatedAt = new Date().toISOString();
-            }
+        uiConfirm("Delete this scan from the series?", "Delete").then(function (ok) {
+          if (!ok) return;
+          var st2 = fFlushActive();
+          var rec2 = fActive(st2);
+          if (!rec2) return;
+          var scanId = b.getAttribute("data-fdel");
+          var removedScan = (rec2.scans || []).filter(function (x) { return x.id === scanId; })[0];
+          var folderId = rec2.id;
+          rec2.scans = (rec2.scans || []).filter(function (s) { return s.id !== scanId; });
+          rec2.updatedAt = new Date().toISOString();
+          fSaveState(st2);
+          pushUndo("Folliculometry scan", function () {
+            var stU = fState();
+            (stU.records || []).forEach(function (r) {
+              if (r.id === folderId && removedScan) {
+                r.scans = (r.scans || []).concat([removedScan]).sort(function (a, b2) { return (a.date || "").localeCompare(b2.date || ""); });
+                r.updatedAt = new Date().toISOString();
+              }
+            });
+            fSaveState(stU);
+            renderFolliculometry();
           });
-          fSaveState(stU);
           renderFolliculometry();
         });
-        renderFolliculometry();
       });
     });
   }
@@ -10436,32 +10589,39 @@
          ambiguous (0-day growth is undefined and the timeline reads twice). */
       var pre = fActive();
       var clash = pre ? (pre.scans || []).filter(function (x) { return x.date === scan.date && x.id !== scan.id; })[0] : null;
-      if (clash) {
-        if (!confirm("This folder already has a scan dated " + formatDate(parseLocalDate(scan.date)) + ". Replace that scan with this one, or cancel to keep both.")) {
-          set("f-save-msg", "Not saved — a scan already exists on " + formatDate(parseLocalDate(scan.date)) + ". Edit that row instead, or change the date.");
-          announce("Not saved. A scan already exists on that date.");
-          return;
+      var commitScan = function () {
+        var st2 = fFlushActive();
+        var rec2 = fActive(st2);
+        if (!rec2) {
+          fCreatePatient();
+          st2 = fFlushActive();
+          rec2 = fActive(st2);
         }
-        scan.id = clash.id;
+        if (!rec2) { set("f-save-msg", "Open or create a patient folder first."); return; }
+        rec2.cycle = fReadCycle();
+        rec2.scans = rec2.scans || [];
+        var idx = -1;
+        rec2.scans.forEach(function (s, i) { if (s.id === scan.id) idx = i; });
+        if (idx >= 0) rec2.scans[idx] = scan; else rec2.scans.push(scan);
+        rec2.updatedAt = new Date().toISOString();
+        var wrote = fSaveState(st2);
+        fEditingId = null;
+        if (wrote) set("f-save-msg", (soft || "Scan saved in " + fPatientLabel(rec2) + ".") );
+        renderFolliculometry();
+      };
+      if (clash) {
+        uiConfirm("This folder already has a scan dated " + formatDate(parseLocalDate(scan.date)) + ". Replace that scan with this one, or cancel to keep both.", "Replace").then(function (ok) {
+          if (!ok) {
+            set("f-save-msg", "Not saved — a scan already exists on " + formatDate(parseLocalDate(scan.date)) + ". Edit that row instead, or change the date.");
+            announce("Not saved. A scan already exists on that date.");
+            return;
+          }
+          scan.id = clash.id;
+          commitScan();
+        });
+        return;
       }
-      var st2 = fFlushActive();
-      var rec2 = fActive(st2);
-      if (!rec2) {
-        fCreatePatient();
-        st2 = fFlushActive();
-        rec2 = fActive(st2);
-      }
-      if (!rec2) { set("f-save-msg", "Open or create a patient folder first."); return; }
-      rec2.cycle = fReadCycle();
-      rec2.scans = rec2.scans || [];
-      var idx = -1;
-      rec2.scans.forEach(function (s, i) { if (s.id === scan.id) idx = i; });
-      if (idx >= 0) rec2.scans[idx] = scan; else rec2.scans.push(scan);
-      rec2.updatedAt = new Date().toISOString();
-      var wrote = fSaveState(st2);
-      fEditingId = null;
-      if (wrote) set("f-save-msg", (soft || "Scan saved in " + fPatientLabel(rec2) + ".") );
-      renderFolliculometry();
+      commitScan();
     });
     document.getElementById("f-quick-add").addEventListener("click", function () {
       var mm = num(val("f-max-d"));
@@ -10495,35 +10655,43 @@
         lastScan: false,
         note: mm2 != null ? "Quick entry — two orthogonal diameters" : "Quick entry — single diameter"
       };
+      var commitQuick = function () {
+        rec2.scans.push(scan);
+        rec2.updatedAt = new Date().toISOString();
+        var wroteQ = fSaveState(st2);
+        var shown = mm2 != null ? ((mm + mm2) / 2).toFixed(1) + " mm mean (from " + mm + " and " + mm2 + " mm)" : mm + " mm (single diameter)";
+        if (msg) msg.textContent = wroteQ ? ("Added " + shown + " on " + date + ". Series trend updated.") : "Could not save — storage is full or blocked.";
+        var dEl = document.getElementById("f-max-d"); if (dEl) dEl.value = "";
+        var dEl2 = document.getElementById("f-max-d2"); if (dEl2) dEl2.value = "";
+        var eEl = document.getElementById("f-max-em"); if (eEl) eEl.value = "";
+        announce("Added " + mm + " millimetre measurement.");
+        renderFolliculometry();
+      };
       var dupe = (rec2.scans || []).filter(function (x) { return x.date === date; })[0];
-      if (dupe && !confirm("This folder already has a scan dated " + formatDate(parseLocalDate(date)) + ". Add this as a second scan on the same day? Cancel to keep the series clean.")) {
-        if (msg) msg.textContent = "Not added — a scan already exists on that date.";
+      if (dupe) {
+        uiConfirm("This folder already has a scan dated " + formatDate(parseLocalDate(date)) + ". Add this as a second scan on the same day? Cancel to keep the series clean.", "Add anyway").then(function (ok) {
+          if (!ok) { if (msg) msg.textContent = "Not added — a scan already exists on that date."; return; }
+          commitQuick();
+        });
         return;
       }
-      rec2.scans.push(scan);
-      rec2.updatedAt = new Date().toISOString();
-      var wroteQ = fSaveState(st2);
-      var shown = mm2 != null ? ((mm + mm2) / 2).toFixed(1) + " mm mean (from " + mm + " and " + mm2 + " mm)" : mm + " mm (single diameter)";
-      if (msg) msg.textContent = wroteQ ? ("Added " + shown + " on " + date + ". Series trend updated.") : "Could not save — storage is full or blocked.";
-      var dEl = document.getElementById("f-max-d"); if (dEl) dEl.value = "";
-      var dEl2 = document.getElementById("f-max-d2"); if (dEl2) dEl2.value = "";
-      var eEl = document.getElementById("f-max-em"); if (eEl) eEl.value = "";
-      announce("Added " + mm + " millimetre measurement.");
-      renderFolliculometry();
+      commitQuick();
     });
     document.getElementById("f-new-scan").addEventListener("click", fClearForm);
     document.getElementById("f-demo-normal").addEventListener("click", function () { fLoadDemo("normal"); });
     document.getElementById("f-demo-irregular").addEventListener("click", function () { fLoadDemo("irregular"); });
     document.getElementById("f-reset-series").addEventListener("click", function () {
-      if (!confirm("Clear the scans in this patient folder? Identity and cycle dates are kept.")) return;
-      var st2 = fFlushActive();
-      var rec2 = fActive(st2);
-      if (!rec2) return;
-      rec2.scans = [];
-      rec2.updatedAt = new Date().toISOString();
-      fSaveState(st2);
-      fClearForm();
-      renderFolliculometry();
+      uiConfirm("Clear the scans in this patient folder? Identity and cycle dates are kept.", "Clear scans").then(function (ok) {
+        if (!ok) return;
+        var st2 = fFlushActive();
+        var rec2 = fActive(st2);
+        if (!rec2) return;
+        rec2.scans = [];
+        rec2.updatedAt = new Date().toISOString();
+        fSaveState(st2);
+        fClearForm();
+        renderFolliculometry();
+      });
     });
     renderFolliculometry();
   }
@@ -10978,9 +11146,9 @@
         b.addEventListener("click", function () {
           var id = Number(b.getAttribute("data-id"));
           if (b.getAttribute("data-action") === "delete") {
-            if (confirm("Delete this saved episode permanently? This can\u2019t be undone.")) {
-              dbDelete(id).then(refreshLogList);
-            }
+            uiConfirm("Delete this saved episode permanently? This can\u2019t be undone.", "Delete").then(function (ok) {
+              if (ok) dbDelete(id).then(refreshLogList);
+            });
           } else {
             var row = rows.filter(function (r) { return r.id === id; })[0];
             if (row) {
@@ -11026,9 +11194,9 @@
     document.getElementById("log-delete-all-btn").addEventListener("click", function () {
       dbGetAll().then(function (rows) {
         if (!rows.length) return;
-        if (confirm("Delete all " + rows.length + " saved episodes permanently? This can\u2019t be undone.")) {
-          dbClear().then(refreshLogList);
-        }
+        uiConfirm("Delete all " + rows.length + " saved episodes permanently? This can\u2019t be undone.", "Delete all").then(function (ok) {
+          if (ok) dbClear().then(refreshLogList);
+        });
       });
     });
 
@@ -12262,18 +12430,20 @@
       var cur = val("ex-worksheet") || "";
       var msg = document.getElementById("ws-msg");
       if (cur.indexOf("c:") !== 0) { if (msg) msg.textContent = "Select a saved local worksheet in the Worksheet menu, then delete it."; return; }
-      if (!window.confirm("Delete this worksheet from this device?")) return;
-      var allWs = loadWorksheets();
-      saveWorksheets(allWs.filter(function (r) { return ("c:" + r.id) !== cur; }));
-      pushUndo("Worksheet", function () { saveWorksheets(allWs); refreshWorksheetSelect(); try { renderExamWrap(); } catch (eWu) {} });
-      refreshWorksheetSelect();
-      var sel = document.getElementById("ex-worksheet");
-      if (sel) sel.selectedIndex = 0;
-      renderWsPicks(null);
-      var nameEl = document.getElementById("ws-name");
-      if (nameEl) nameEl.value = "";
-      if (msg) msg.textContent = "Deleted on this device.";
-      try { renderExamWrap(); } catch (eW2) {}
+      uiConfirm("Delete this worksheet from this device?", "Delete").then(function (ok) {
+        if (!ok) return;
+        var allWs = loadWorksheets();
+        saveWorksheets(allWs.filter(function (r) { return ("c:" + r.id) !== cur; }));
+        pushUndo("Worksheet", function () { saveWorksheets(allWs); refreshWorksheetSelect(); try { renderExamWrap(); } catch (eWu) {} });
+        refreshWorksheetSelect();
+        var sel = document.getElementById("ex-worksheet");
+        if (sel) sel.selectedIndex = 0;
+        renderWsPicks(null);
+        var nameEl = document.getElementById("ws-name");
+        if (nameEl) nameEl.value = "";
+        if (msg) msg.textContent = "Deleted on this device.";
+        try { renderExamWrap(); } catch (eW2) {}
+      });
     });
     var wsSel = document.getElementById("ex-worksheet");
     if (wsSel) wsSel.addEventListener("change", function () {
@@ -12306,7 +12476,7 @@
        without taking focus, without trapping Tab inside, and without making the
        page behind inert: a keyboard user could Tab straight into the hidden
        report form while a modal claimed aria-modal="true". */
-    var DIALOGS = ["measure-sheet", "more-sheet", "jump-overlay", "err-overlay"];
+    var DIALOGS = ["measure-sheet", "more-sheet", "jump-overlay", "err-overlay", "ask-overlay"];
     var dialogReturn = {};
     function dialogFocusables(el) {
       return Array.prototype.slice.call(el.querySelectorAll(
@@ -12346,6 +12516,15 @@
     function closeDialog(id) {
       var el = document.getElementById(id);
       if (!el) return;
+      /* Closing the ask dialog by any route (Escape, a direct call) must
+         settle a waiting uiAsk promise as "cancelled", never leave it
+         pending forever. */
+      if (id === "ask-overlay" && __askResolve) {
+        var pending = __askResolve;
+        __askResolve = null;
+        try { pending(__askIsPrompt ? null : false); } catch (eAsk) {}
+        __askIsPrompt = false;
+      }
       el.classList.remove("open");
       el.hidden = true;
       el.removeAttribute("data-open");
@@ -14504,20 +14683,22 @@
         e.stopPropagation();
         var dt = b.getAttribute("data-delete");
         if (!dt) return;
-        if (!window.confirm("Remove this saved examination from this device?")) return;
-        var before = loadExamStore();
-        var removed = before.filter(function (r) { return r.date === dt; });
-        saveExamStore(before.filter(function (r) { return r.date !== dt; }));
-        pushUndo("Saved examination", function () {
-          var now = loadExamStore();
-          removed.forEach(function (r) { if (!now.some(function (x) { return x.date === r.date; })) now.push(r); });
-          now.sort(function (a, b) { return (a.date || "").localeCompare(b.date || ""); });
-          saveExamStore(now);
+        uiConfirm("Remove this saved examination from this device?", "Remove").then(function (ok) {
+          if (!ok) return;
+          var before = loadExamStore();
+          var removed = before.filter(function (r) { return r.date === dt; });
+          saveExamStore(before.filter(function (r) { return r.date !== dt; }));
+          pushUndo("Saved examination", function () {
+            var now = loadExamStore();
+            removed.forEach(function (r) { if (!now.some(function (x) { return x.date === r.date; })) now.push(r); });
+            now.sort(function (a, b) { return (a.date || "").localeCompare(b.date || ""); });
+            saveExamStore(now);
+            if (document.getElementById("exam-timeline")) renderReportsTimeline();
+            try { renderExamWrap(); } catch (eU) {}
+          });
           if (document.getElementById("exam-timeline")) renderReportsTimeline();
-          try { renderExamWrap(); } catch (eU) {}
+          try { renderExamWrap(); } catch (eW2) {}
         });
-        if (document.getElementById("exam-timeline")) renderReportsTimeline();
-        try { renderExamWrap(); } catch (eW2) {}
       });
     });
     var copyF = host.querySelector(".tl-copy-folder");
@@ -14742,35 +14923,41 @@
     var dirty = !!(activeExam || (snap && draftHasContent(snap)));
     // Save the working copy first so "New examination" can never lose typing,
     // then ask. Cancelling leaves the form exactly as it was.
+    function startBlank() {
+      activeDraftId = "";
+      activeExam = null;
+      reopenLineage = null;
+      document.body.removeAttribute("data-exam");
+      document.body.removeAttribute("data-family");
+      ["view-exam", "view-biometry", "view-dating", "view-doppler", "view-anomaly", "view-impress", "view-organ"].forEach(function (vid) {
+        var root = document.getElementById(vid);
+        if (!root) return;
+        root.querySelectorAll("input, select, textarea").forEach(function (el) {
+          if (el.id === "ex-region" || el.id === "ws-name") return;
+          if (el.type === "checkbox" || el.type === "radio") el.checked = false;
+          else if (el.tagName === "SELECT") el.selectedIndex = 0;
+          else el.value = "";
+        });
+      });
+      try { hcManual = false; } catch (eH) {}
+      organTouched = {};
+      var hc = document.getElementById("b-hc");
+      if (hc) hc.removeAttribute("data-auto");
+      var ta = document.getElementById("ex-impression");
+      if (ta) delete ta.dataset.touched;
+      try { renderExamBar(); } catch (eB) {}
+      try { if (typeof renderClinical === "function") renderClinical(); } catch (eC) {}
+      if (window.__showTab) window.__showTab("home");
+      try { renderHome(); } catch (eR) {}
+    }
     if (dirty) {
       saveDraftNow();
-      if (!window.confirm("Start a blank examination? Your current entries were kept in Drafts — use Continue on Home. Saved reports are not touched.")) return;
-    }
-    activeDraftId = "";
-    activeExam = null;
-    reopenLineage = null;
-    document.body.removeAttribute("data-exam");
-    document.body.removeAttribute("data-family");
-    ["view-exam", "view-biometry", "view-dating", "view-doppler", "view-anomaly", "view-impress", "view-organ"].forEach(function (vid) {
-      var root = document.getElementById(vid);
-      if (!root) return;
-      root.querySelectorAll("input, select, textarea").forEach(function (el) {
-        if (el.id === "ex-region" || el.id === "ws-name") return;
-        if (el.type === "checkbox" || el.type === "radio") el.checked = false;
-        else if (el.tagName === "SELECT") el.selectedIndex = 0;
-        else el.value = "";
+      uiConfirm("Start a blank examination? Your current entries were kept in Drafts — use Continue on Home. Saved reports are not touched.", "Start blank").then(function (ok) {
+        if (ok) startBlank();
       });
-    });
-    try { hcManual = false; } catch (eH) {}
-    organTouched = {};
-    var hc = document.getElementById("b-hc");
-    if (hc) hc.removeAttribute("data-auto");
-    var ta = document.getElementById("ex-impression");
-    if (ta) delete ta.dataset.touched;
-    try { renderExamBar(); } catch (eB) {}
-    try { if (typeof renderClinical === "function") renderClinical(); } catch (eC) {}
-    if (window.__showTab) window.__showTab("home");
-    try { renderHome(); } catch (eR) {}
+      return;
+    }
+    startBlank();
   }
 
   var lastMissItems = [];
@@ -15068,22 +15255,24 @@
     document.querySelectorAll("#home-body [data-draft-del]").forEach(function (b) {
       b.addEventListener("click", function () {
         var id = b.getAttribute("data-draft-del");
-        if (!window.confirm("Delete this draft from this device?")) return;
-        var wasDraft = draftById(id);
-        var wasActive = id && id === activeDraftId;
-        var wasCurrent = null;
-        try { wasCurrent = localStorage.getItem(DRAFT_KEY); } catch (eK0) {}
-        saveDrafts(loadDrafts().filter(function (r) { return r._draftId !== id; }));
-        if (wasActive) {
-          activeDraftId = "";
-          try { localStorage.removeItem(DRAFT_KEY); } catch (eK2) {}
-        }
-        pushUndo("Draft", function () {
-          if (wasDraft) { var pile = loadDrafts(); pile.push(wasDraft); saveDrafts(pile); }
-          if (wasActive) { activeDraftId = id; try { if (wasCurrent) localStorage.setItem(DRAFT_KEY, wasCurrent); } catch (eK4) {} }
+        uiConfirm("Delete this draft from this device?", "Delete").then(function (ok) {
+          if (!ok) return;
+          var wasDraft = draftById(id);
+          var wasActive = id && id === activeDraftId;
+          var wasCurrent = null;
+          try { wasCurrent = localStorage.getItem(DRAFT_KEY); } catch (eK0) {}
+          saveDrafts(loadDrafts().filter(function (r) { return r._draftId !== id; }));
+          if (wasActive) {
+            activeDraftId = "";
+            try { localStorage.removeItem(DRAFT_KEY); } catch (eK2) {}
+          }
+          pushUndo("Draft", function () {
+            if (wasDraft) { var pile = loadDrafts(); pile.push(wasDraft); saveDrafts(pile); }
+            if (wasActive) { activeDraftId = id; try { if (wasCurrent) localStorage.setItem(DRAFT_KEY, wasCurrent); } catch (eK4) {} }
+            renderHome();
+          });
           renderHome();
         });
-        renderHome();
       });
     });
     document.querySelectorAll("#home-body [data-draft-fin]").forEach(function (b) {
@@ -15891,22 +16080,25 @@
     });
     var saveTpl = document.getElementById("ex-save-tpl");
     if (saveTpl) saveTpl.addEventListener("click", function () {
-      var name = (window.prompt("Name this template (stays on this device):") || "").trim();
-      if (!name) return;
-      try {
-        var all = loadMap("babsinogen.templates.v1");
-        all[name] = val("ex-impression") || "";
-        if (!saveSmall("babsinogen.templates.v1", all, "template")) {
-          window.alert("This template could not be saved — storage is full or blocked. Nothing was changed.");
-          return;
-        }
-        var sel = document.getElementById("ex-template");
-        if (sel && !sel.querySelector('option[value="' + name.replace(/"/g, "") + '"]')) {
-          var o = document.createElement("option");
-          o.value = name; o.textContent = "My: " + name;
-          sel.appendChild(o);
-        }
-      } catch (e) {}
+      uiPrompt("Name this template (stays on this device):", "", "Template name").then(function (raw) {
+        if (raw == null) return;
+        var name = String(raw).trim();
+        if (!name) return;
+        try {
+          var all = loadMap("babsinogen.templates.v1");
+          all[name] = val("ex-impression") || "";
+          if (!saveSmall("babsinogen.templates.v1", all, "template")) {
+            uiAlert("This template could not be saved — storage is full or blocked. Nothing was changed.");
+            return;
+          }
+          var sel = document.getElementById("ex-template");
+          if (sel && !sel.querySelector('option[value="' + name.replace(/"/g, "") + '"]')) {
+            var o = document.createElement("option");
+            o.value = name; o.textContent = "My: " + name;
+            sel.appendChild(o);
+          }
+        } catch (e) {}
+      });
     });
     var printB = document.getElementById("ex-print");
     if (printB) printB.addEventListener("click", function () { printExaminationReport(); });
@@ -17389,8 +17581,10 @@
     if (bki) bki.addEventListener("change", function () {
       if (!bki.files || !bki.files[0]) return;
       var f = bki.files[0];
-      if (!window.confirm("Restore this backup over the data currently on this device (" + loadExamStore().length + " saved reports, " + loadDrafts().length + " drafts)? Export a backup first if you are not sure.")) { bki.value = ""; return; }
-      backupImport(f);
+      uiConfirm("Restore this backup over the data currently on this device (" + loadExamStore().length + " saved reports, " + loadDrafts().length + " drafts)? Export a backup first if you are not sure.", "Restore").then(function (ok) {
+        if (!ok) { bki.value = ""; return; }
+        backupImport(f);
+      });
     });
     try {
       var fac = loadMap("babsinogen.facility.v1");
@@ -17561,7 +17755,7 @@
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", function () {
     if (window.self !== window.top) return;
-    var reg = function () { navigator.serviceWorker.register("sw.js?v=103").catch(function () {}); };
+    var reg = function () { navigator.serviceWorker.register("sw.js?v=104").catch(function () {}); };
     if ("requestIdleCallback" in window) requestIdleCallback(reg, { timeout: 2500 });
     else setTimeout(reg, 800);
   });
@@ -17573,7 +17767,7 @@ if ("serviceWorker" in navigator) {
      improvement working offline, on the APK, and when sw.js is bypassed. */
   try {
     var fs = document.createElement("script");
-    fs.src = "follicle-folder-fix.js?v=103";
+    fs.src = "follicle-folder-fix.js?v=104";
     fs.async = true;
     fs.onerror = function () {};
     (document.body || document.head).appendChild(fs);
