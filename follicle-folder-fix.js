@@ -101,18 +101,25 @@
       if (!rec) { setMsg("f-patient-msg", "No folder is open to delete."); return; }
       var label = fPatientLabel(rec);
       var n = (rec.scans || []).length;
-      if (!confirm("Delete folder “" + label + "” and its " + n + " scan" + (n === 1 ? "" : "s") + " from this device? This cannot be undone.")) return;
-      var deadId = rec.id;
-      st.records = (st.records || []).filter(function (r) { return r.id !== deadId; });
-      st.activeId = null;
-      if (!fSaveState(st)) return;
-      fWriteIdentity({});
-      fWriteCycle(fBlankCycle());
-      fClearForm();
-      if (typeof fEditingId !== "undefined") fEditingId = null;
-      setMsg("f-patient-msg", "Deleted “" + label + "”.");
-      setMsg("f-save-msg", "");
-      renderFolliculometry();
+      /* In-page confirm: the Android WebView has no native dialog. uiConfirm
+         is defined by index.html and falls back to window.confirm in tests. */
+      var ask = (typeof uiConfirm === "function")
+        ? uiConfirm("Delete folder “" + label + "” and its " + n + " scan" + (n === 1 ? "" : "s") + " from this device? This cannot be undone.", "Delete")
+        : Promise.resolve(confirm("Delete folder “" + label + "” and its " + n + " scan" + (n === 1 ? "" : "s") + " from this device? This cannot be undone."));
+      ask.then(function (ok) {
+        if (!ok) return;
+        var deadId = rec.id;
+        st.records = (st.records || []).filter(function (r) { return r.id !== deadId; });
+        st.activeId = null;
+        if (!fSaveState(st)) return;
+        fWriteIdentity({});
+        fWriteCycle(fBlankCycle());
+        fClearForm();
+        if (typeof fEditingId !== "undefined") fEditingId = null;
+        setMsg("f-patient-msg", "Deleted “" + label + "”.");
+        setMsg("f-save-msg", "");
+        renderFolliculometry();
+      });
     };
 
     fSelectPatient = function (id) {

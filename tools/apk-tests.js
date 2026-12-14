@@ -156,10 +156,15 @@ if (manifest) {
   ok(typeof m.versionCode === "number" && m.versionCode > 0, "versionCode was actually read", m.versionCode);
 }
 
-/* --- the page must offer it, and be honest about replacing an old install --- */
+/* --- the page must offer it on the site, hide it inside the APK, and be
+       honest about replacing an old install --- */
 const pageHtml = html.toString("utf8");
 ok(/id="install-android"[^>]*href="sonogen\.apk"/.test(pageHtml), "the page links to sonogen.apk");
-ok(!/install\.hidden = true/.test(pageHtml), "nothing on the page force-hides the download");
+ok(!/install\.hidden = true/.test(pageHtml), "the link is never unconditionally hidden");
+ok(/html\[data-in-apk\]\s+#install-android\s*,\s*html\[data-in-apk\]\s+#apk-note\s*\{\s*display:\s*none\s*!important/.test(pageHtml),
+   "the download is hidden only when the page is running inside the APK container");
+ok(/location\.protocol\s*===\s*"file:"/.test(pageHtml) && /android_asset/.test(pageHtml),
+   "the container is detected from the wrapper's file:///android_asset/ URL");
 ok(/uninstall it first/i.test(pageHtml), "the page warns that the 2025 install must be removed first");
 ok(/APK Signing Block|build-apk/.test(fs.readFileSync(path.join(ROOT, "README.md"), "utf8")),
    "the README documents the APK build");
