@@ -218,6 +218,136 @@ function eq(a, b, name) { ok(a === b, name, { got: a, want: b }); }
     ok(d.getElementById("jump-status").textContent.length > 0, "the status line explains the result count");
   }
 
+  /* ---------- the global search finds saved visits and drafts (3.60.0) ---------- */
+  {
+    /* The search box answered "where do I type it?" and "where have I seen
+       this term?" but never "which of my own patients matches?" — a follow-up
+       meant a detour through the Log. Seed the device, open Search, and let a
+       name find the visit; a draft must be findable the same way. */
+    const seedExams = [
+      { date: "2026-05-04T10:00:00.000Z", name: "Findme Patient", pid: "FND-42", exam: "growth", indication: "serial growth check", gaLabel: "24w0d", efw: 600 },
+      { date: "2026-05-06T10:00:00.000Z", name: "Other Person", pid: "OTH-1", exam: "growth", indication: "", gaLabel: "24w2d", efw: 620 }
+    ];
+    w.localStorage.setItem("babsinogen.exams.v1", JSON.stringify(seedExams));
+    w.localStorage.setItem("babsinogen.drafts.v1", JSON.stringify([
+      { _draftId: "dfind", _draftAt: "2026-05-07T09:00:00.000Z", status: "draft", name: "Draftly", pid: "DRF-9", indication: "follicle scan follow up", fields: { "ex-name": "Draftly" } }
+    ]));
+    d.getElementById("jump-open").click();
+    await sleep(80);
+    const qBox2 = d.getElementById("jump-q");
+    qBox2.value = "findme";
+    qBox2.dispatchEvent(new w.Event("input", { bubbles: true }));
+    await sleep(60);
+    const visitRow = d.querySelector("#jump-hits [data-reopen]");
+    ok(!!visitRow, "a saved visit matches a patient name from anywhere", d.getElementById("jump-hits").innerHTML.slice(0, 200));
+    ok(d.getElementById("jump-hits").textContent.includes("FND-42"), "the row carries the folder number");
+    ok(/saved visit/.test(d.getElementById("jump-status").textContent), "the status line counts the saved match", d.getElementById("jump-status").textContent);
+    if (visitRow) {
+      visitRow.click();
+      await sleep(220);
+      eq(w.__currentTab, "exam", "the visit opens on Exam");
+      eq(d.getElementById("ex-name").value, "Findme Patient", "the patient name is restored");
+      eq(d.getElementById("ex-pid").value, "FND-42", "the folder number is restored");
+      ok(d.getElementById("jump-overlay").hidden, "Search closes behind the opened visit");
+    }
+    d.getElementById("jump-open").click();
+    await sleep(80);
+    qBox2.value = "follicle scan";
+    qBox2.dispatchEvent(new w.Event("input", { bubbles: true }));
+    await sleep(60);
+    const draftRow = d.querySelector("#jump-hits [data-draft]");
+    ok(!!draftRow, "a draft matches its indication text", d.getElementById("jump-hits").innerHTML.slice(0, 200));
+    if (draftRow) {
+      draftRow.click();
+      await sleep(220);
+      eq(w.__currentTab, "exam", "the draft opens on Exam");
+      eq(d.getElementById("ex-name").value, "Draftly", "the draft identity is restored");
+      ok(d.getElementById("jump-overlay").hidden, "Search closes behind the opened draft");
+    }
+    /* A dead end still behaves exactly as before: no phantom rows, the module
+       empty state, and a status line that explains itself. */
+    d.getElementById("jump-open").click();
+    await sleep(80);
+    qBox2.value = "zzzqqx9";
+    qBox2.dispatchEvent(new w.Event("input", { bubbles: true }));
+    await sleep(60);
+    ok(!d.querySelector("#jump-hits [data-reopen]"), "a dead end invents no visits");
+    ok(d.getElementById("jump-hits").textContent.includes("No matching module"), "the module empty state survives saved rows");
+    ok(d.getElementById("jump-status").textContent.length > 0, "the dead end still explains itself");
+    w.__closeSearch();
+    await sleep(50);
+
+    /* ---------- four-quadrant AFI pocket entry (3.60.0) ---------- */
+    /* The method dropdown promised four-quadrant AFI while taking a single
+       number. Four pocket inputs now sum into Value, visibly, and Value stays
+       a normal field for anyone who totals by hand. */
+    w.__showTab("anomaly");
+    await sleep(150);
+    const fluidB = [...d.querySelectorAll("#anomaly-picker button")].find((b) => b.getAttribute("data-section") === "fluid");
+    ok(!!fluidB, "the fluid section is reachable");
+    if (fluidB) {
+      const setv = (id, v) => { const el = d.getElementById(id); if (!el) return false; el.value = v; el.dispatchEvent(new w.Event(el.tagName === "SELECT" ? "change" : "input", { bubbles: true })); return true; };
+      fluidB.click();
+      await sleep(100);
+      ok(!!d.getElementById("an-afq-ru"), "four pocket inputs exist beside Value");
+      ok(!d.getElementById("an-afpockets").hidden, "pockets show for four-quadrant AFI");
+      setv("an-afq-ru", "3.0"); setv("an-afq-rl", "2.5"); setv("an-afq-lu", "4.1"); setv("an-afq-ll", "2.8");
+      await sleep(60);
+      eq(d.getElementById("an-afval").value, "12.4", "the four pockets sum into Value");
+      ok(/12.4/.test(d.getElementById("an-afq-sum").textContent), "the sum line shows the arithmetic", d.getElementById("an-afq-sum").textContent);
+      ok(/4 of 4/.test(d.getElementById("an-afq-sum").textContent), "the sum line counts the pockets");
+      setv("an-afq-ll", "0.5");
+      await sleep(60);
+      eq(d.getElementById("an-afval").value, "10.1", "editing a pocket updates Value", d.getElementById("an-afval").value);
+      setv("an-afmethod", "sdp");
+      await sleep(60);
+      ok(d.getElementById("an-afpockets").hidden, "pockets stand down for single deepest pocket");
+      setv("an-afmethod", "afi");
+      await sleep(60);
+      eq(d.getElementById("an-afval").value, "10.1", "switching method never rewrites Value", d.getElementById("an-afval").value);
+      /* Leave the device as we found it. */
+      setv("an-afq-ru", ""); setv("an-afq-rl", ""); setv("an-afq-lu", ""); setv("an-afq-ll", "");
+      setv("an-afval", "");
+      await sleep(60);
+    }
+
+    /* ---------- placental grade, descriptive (3.60.0) ---------- */
+    w.__showTab("exam");
+    await sleep(200);
+    const gradeSel = d.getElementById("ex-plac-grade");
+    ok(!!gradeSel, "the placental grade select exists");
+    if (gradeSel) {
+      gradeSel.value = "II";
+      gradeSel.dispatchEvent(new w.Event("change", { bubbles: true }));
+      await sleep(200);
+      const placOut2 = d.getElementById("plac-out");
+      ok(!!placOut2 && /grade II \(Grannum\)/i.test(placOut2.textContent), "the exam card states the grade with its citation", placOut2 && placOut2.textContent.slice(0, 160));
+      w.__showTab("report");
+      await sleep(300);
+      const pv = d.getElementById("ex-preview-btn");
+      ok(!!pv, "the report preview button exists");
+      if (pv) pv.click();
+      await sleep(150);
+      const rpText = ((d.getElementById("report-preview") || {}).textContent || "").replace(/\s+/g, " ");
+      ok(/Placental grade.{0,14}II \(Grannum\)/.test(rpText), "the printed report carries the grade", rpText.slice(0, 180));
+      gradeSel.value = "";
+      gradeSel.dispatchEvent(new w.Event("change", { bubbles: true }));
+      await sleep(120);
+    }
+
+    /* Leave the device as we found it: identity cleared, seeds removed, and
+       the debounced draft save allowed to land inside this block so it can be
+       swept up before the next section reads the stores. */
+    ["ex-name", "ex-pid", "ex-indication"].forEach((id) => {
+      const el = d.getElementById(id);
+      if (el) { el.value = ""; el.dispatchEvent(new w.Event("input", { bubbles: true })); }
+    });
+    await sleep(820);
+    w.localStorage.removeItem("babsinogen.exams.v1");
+    w.localStorage.removeItem("babsinogen.drafts.v1");
+    w.localStorage.removeItem("babsinogen.draft.v1");
+  }
+
   /* ---------- escaping ---------- */
   const esc = w.__esc;
   ok(typeof esc === "function", "an escaping helper is exposed");
