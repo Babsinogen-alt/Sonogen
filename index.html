@@ -2237,7 +2237,7 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
     <p class="disclaimer">MEDICAL DISCLAIMER: Sonogen is decision support for qualified healthcare professionals. It does not replace clinical judgement, institutional protocol, or direct patient evaluation. It is not FDA-cleared or CE-marked as a medical device. Reference ranges come from published literature and may not fit every population. Verify critical measurements before acting. Use at professional risk.</p>
     <p>Sources for every formula and threshold live in the References section. No accounts, no tracking, no cloud — data stay on this device (HIPAA/GDPR-minded: clearing site data deletes them).</p>
     
-    <p class="note">Sonogen 3.60.0 · Clinical sonography companion. This release puts your own patients in the search box: press / anywhere and a name, folder number or indication opens that saved visit or draft, right where you left off. Amniotic fluid now offers four-quadrant pocket entry that sums into the value you already use, and the placenta section can record a descriptive Grannum grade. Nothing else about a formula, a threshold or a reference range changed.</p>
+    <p class="note">Sonogen 3.61.0 · Clinical sonography companion. This release fixes the app's memory of your findings: organ measurements survive switching sections, saved records and drafts keep every anomaly and organ section you filled instead of only the one on screen, those edits autosave into the draft, and the report carries every section you completed. Liver echotexture and fatty change, kidney SFU hydronephrosis grade, and scrotal varicocele / Valsalva reflux grading were added as descriptive fields. No formula, threshold or reference range changed.</p>
     <p class="note" hidden>Sonogen 3.59.0 · Clinical sonography companion. This release fixes what the Android app actually ships: the installed app now really contains the teaching banks and the folliculometry folder editor the build had been dropping on the floor, the formula self-test waits for those banks instead of dying when they are slow or absent, the offline cache includes the privacy page and the browser is asked to keep this device's stored data. Nothing else about a formula, a threshold or a reference range changed.</p>
     <p class="note" hidden>Sonogen 3.58.0 · Clinical sonography companion. This release makes the Android app behave like the site: the download button no longer appears inside the installed app, every delete and restore now asks in a dialog drawn by the page itself (the old browser prompt was silently cancelled inside the app, so nothing deleted), and mean sac diameter dates a pregnancy again when there is no crown-rump length — it still yields to a CRL whenever one is present. Nothing else about a formula, a threshold or a reference range changed.</p>
     <p class="note" hidden>Sonogen 3.56.0 · Clinical sonography companion. A white page, a version history removed, and four fields added where the app was asking a clinician to hold something in their head. Nothing about a formula, a threshold or a reference range changed.</p>
@@ -2282,7 +2282,7 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
   /* If the device report says the script did not run, this line is what makes
      that provable: it is reached once the whole 1.1 MB body has parsed. */
   window.__sonogenScriptRan = true;
-  window.__BUILD = "3.60.0";
+  window.__BUILD = "3.61.0";
   /* "Icons not responding" is, mechanically, "this control has no listener".
      Record which nodes ever received one, so the device report can say how
      many controls were actually connected on the machine that is failing
@@ -5454,6 +5454,7 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
       el.addEventListener(evt, function () {
         organTouched[id] = 1;
         renderOrganResult();
+        scheduleDraft(); /* organ edits are exam content — autosave them (audit G3) */
       });
     });
   }
@@ -5472,6 +5473,7 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
   }
 
   function selectOrganSection(id) {
+    if (id !== organSection) snapshotOrgan(); /* keep the section being left */
     organSection = id;
     document.querySelectorAll("#organ-picker button").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-section") === id); });
     renderOrganInputs();
@@ -5498,9 +5500,13 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
         '<div class="field"><label>Gallbladder wall</label><div class="row"><input id="lv-gbwall" type="number" inputMode="decimal" step="0.1" placeholder="\u2014"><span class="suffix">mm</span></div></div>' +
         '<label class="check-row"><input type="checkbox" id="lv-postchole"> Cholecystectomy (CBD ceiling differs)</label>' +
         '<div class="field"><label>Common bile duct</label><div class="row"><input id="lv-cbd" type="number" inputMode="decimal" step="0.1" placeholder="\u2014"><span class="suffix">mm</span></div></div>' +
-        '<p class="note">Wall ≤3 mm is a fasting band. Thickening is nonspecific. CBD commonly ≤6 mm with the gallbladder in situ; about 1 mm per decade after 60; about 10 mm often accepted after cholecystectomy. Not a stone diagnosis.</p>';
+        '<div class="grid2">' +
+        '<div class="field"><label> Parenchymal echotexture</label><div class="row"><select id="lv-echo"><option value="">Not assessed</option><option value="normal">Normal</option><option value="mild">Mildly coarse</option><option value="coarse">Coarse</option><option value="nodular">Nodular / cirrhotic pattern</option></select></div></div>' +
+        '<div class="field"><label>Fatty change (hepatorenal contrast)</label><div class="row"><select id="lv-steat"><option value="">Not assessed</option><option value="mild">Grade I — mild</option><option value="moderate">Grade II — moderate</option><option value="severe">Grade III — severe</option></select></div></div>' +
+        '</div>' +
+        '<p class="note">Wall ≤3 mm is a fasting band. Thickening is nonspecific. CBD commonly ≤6 mm with the gallbladder in situ; about 1 mm per decade after 60; about 10 mm often accepted after cholecystectomy. Not a stone diagnosis. Echotexture and hepatorenal brightness are descriptive patterns, not a fibrosis or steatosis biopsy grade — correlate with labs and elastography where available.</p>';
       set("organ-inputs", html);
-      wireOrganInputs(["lv-age", "lv-ageunit", "lv-liver", "lv-max", "lv-depth", "lv-gbfast", "lv-gbwall", "lv-postchole", "lv-cbd"]);
+      wireOrganInputs(["lv-age", "lv-ageunit", "lv-liver", "lv-max", "lv-depth", "lv-gbfast", "lv-gbwall", "lv-postchole", "lv-cbd", "lv-echo", "lv-steat"]);
     } else if (organSection === "kidney") {
       html = '<div class="card-title">Kidney</div>' + ageField("kd") +
         '<div class="grid2">' +
@@ -5508,9 +5514,10 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
         '<div class="field"><label>Contralateral bipolar length</label><div class="row"><input id="kd-len-l" type="number" inputMode="decimal" step="0.1" placeholder="\u2014"><span class="suffix">cm</span></div></div>' +
         '</div>' +
         '<div class="field"><label>Cortical thickness (optional, index kidney)</label><div class="row"><input id="kd-cortex" type="number" inputMode="decimal" step="0.1" placeholder="\u2014"><span class="suffix">mm</span></div></div>' +
-        '<p class="note">The left kidney is normally slightly longer. A gap over 2 cm needs correlation. It is not a diagnosis by itself. Do not label the index side as right unless you measured the right.</p>';
+        '<div class="field"><label>Hydronephrosis (SFU grade)</label><div class="row"><select id="kd-sfu"><option value="">Not assessed</option><option value="none">None (SFU 0)</option><option value="g1">Grade I — pelvis only</option><option value="g2">Grade II — pelvis and calyces</option><option value="g3">Grade III — calyces dilated, parenchyma preserved</option><option value="g4">Grade IV — plus cortical thinning</option></select></div></div>' +
+        '<p class="note">The left kidney is normally slightly longer. A gap over 2 cm needs correlation. It is not a diagnosis by itself. Do not label the index side as right unless you measured the right. SFU grading (Society for Fetal Urology / Arant) describes dilatation, not obstruction — correlate with symptoms and cortical thickness.</p>';
       set("organ-inputs", html);
-      wireOrganInputs(["kd-age", "kd-ageunit", "kd-len", "kd-len-l", "kd-cortex"]);
+      wireOrganInputs(["kd-age", "kd-ageunit", "kd-len", "kd-len-l", "kd-cortex", "kd-sfu"]);
     } else if (organSection === "pancreas") {
       html = '<div class="card-title">Pancreas (adult reference)</div>' +
         '<div class="grid2">' +
@@ -5744,10 +5751,14 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
         '<div class="field"><label>Left H</label><div class="row"><input id="sc-lh" type="number" inputMode="decimal" step="0.1" placeholder="\u2014"><span class="suffix">cm</span></div></div>' +
         '</div>' +
         '<div class="field"><label>Intratesticular flow</label><div class="row"><select id="sc-flow"><option value="">Not assessed</option><option value="symmetric">Symmetric arterial and venous</option><option value="reduced">Reduced versus the other side</option><option value="absent">Absent</option></select></div></div>' +
+        '<div class="grid2">' +
+        '<div class="field"><label>Venous reflux on Valsalva</label><div class="row"><select id="sc-reflux"><option value="">Not assessed</option><option value="absent">Absent</option><option value="transient">Transient (&lt;3 s)</option><option value="persistent">Persistent (≥3 s)</option></select></div></div>' +
+        '<div class="field"><label>Varicocele grade (Valsalva)</label><div class="row"><select id="sc-var"><option value="">Not assessed</option><option value="none">None seen</option><option value="g1">Grade I — reflux only on Valsalva</option><option value="g2">Grade II — reflux at rest, increases with Valsalva</option><option value="g3">Grade III — persistent reflux with dilated veins</option></select></div></div>' +
+        '</div>' +
         '<label class="check-row"><input type="checkbox" id="sc-pain"> Acute pain / suspected torsion pathway (clinical)</label>' +
-        '<p class="note">Absent flow with acute pain is a surgical emergency pattern. Preserved flow does not exclude intermittent torsion. Volume is not a torsion test.</p>';
+        '<p class="note">Absent flow with acute pain is a surgical emergency pattern. Preserved flow does not exclude intermittent torsion. Volume is not a torsion test. Reflux is graded with the Valsalva manoeuvre — record side, duration (≥3 s = persistent), and whether veins dilate.</p>';
       set("organ-inputs", html);
-      wireOrganInputs(["sc-rl","sc-rw","sc-rh","sc-ll","sc-lw","sc-lh","sc-flow","sc-pain"]);
+      wireOrganInputs(["sc-rl","sc-rw","sc-rh","sc-ll","sc-lw","sc-lh","sc-flow","sc-pain","sc-reflux","sc-var"]);
     } else if (organSection === "carotid") {
       html = '<div class="card-title">Carotid stenosis (SRU 2003 consensus)</div>' +
         '<p class="subhead">Grant et al., Radiology 2003;229:340-346. NASCET-style percent. This is a waveform classifier, not a CEA or stent order. Confirm occlusion with colour and spectral, both sides, and the vertebral arteries as locally protocolled.</p>' +
@@ -5849,6 +5860,7 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
       if (brTypeSel) brTypeSel.addEventListener("change", syncBrType);
       syncBrType();
     }
+    restoreOrgan(); /* materialise this section's stored values before reading them */
     renderOrganResult();
   }
 
@@ -5933,7 +5945,15 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
         if (post) html += cbdV > 10 ? '<div class="badge warn">Above the ~10 mm post-cholecystectomy band — correlate. Not a stone</div>' : '<div class="badge ok">Within the ~10 mm post-cholecystectomy band</div>';
         else html += cbdV > 6 ? '<div class="badge warn">Above the common 6 mm band — age may explain it. Not a stone</div>' : '<div class="badge ok">Within the common 6 mm band</div>';
       }
-      if (liver == null && gbW == null && cbdV == null) html += '<p class="empty">Enter liver span, gallbladder wall, and/or CBD.</p>';
+      var lvEcho = val("lv-echo"), lvSteat = val("lv-steat");
+      if (lvEcho === "nodular") html += '<div class="badge danger">Nodular parenchymal pattern — cirrhotic morphology; correlate with portal hypertension signs</div>';
+      else if (lvEcho === "coarse") html += '<div class="badge warn">Coarsened echotexture — chronic parenchymal pattern (descriptive, not a fibrosis grade)</div>';
+      else if (lvEcho === "mild") html += '<div class="badge warn">Mildly coarsened echotexture — descriptive</div>';
+      else if (lvEcho === "normal") html += '<div class="badge ok">Parenchymal echotexture within normal appearance</div>';
+      if (lvSteat === "severe") html += '<div class="badge warn">Fatty change grade III (severe) by hepatorenal contrast</div>';
+      else if (lvSteat === "moderate") html += '<div class="badge warn">Fatty change grade II (moderate) by hepatorenal contrast</div>';
+      else if (lvSteat === "mild") html += '<div class="badge warn">Fatty change grade I (mild) by hepatorenal contrast</div>';
+      if (liver == null && gbW == null && cbdV == null && !lvEcho && !lvSteat) html += '<p class="empty">Enter liver span, gallbladder wall, and/or CBD.</p>';
 
     } else if (organSection === "kidney") {
       var kdAgeMonths = ageMonthsFrom("kd-age", "kd-ageunit");
@@ -5956,7 +5976,16 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
       var klenL = num(val("kd-len-l"));
       if (klenL != null) html += '<div class="hairline"></div>' + organRow("Contralateral", klenL.toFixed(1) + " cm", "report both sides");
       if (klen != null && klenL != null && Math.abs(klen - klenL) > 2) html += '<div class="badge warn">Lengths differ by more than 2 cm. Correlate. A small left-longer-than-right gap is normal. This is not a diagnosis.</div>';
-      if (klen == null && klenL == null && kcortex == null) html += '<p class="empty">Enter kidney length and/or cortical thickness.</p>';
+      var sfu = val("kd-sfu");
+      if (sfu) {
+        html += '<div class="hairline"></div>';
+        if (sfu === "g4") html += '<div class="badge danger">SFU grade IV hydronephrosis — dilated pelvis and calyces with cortical thinning</div>';
+        else if (sfu === "g3") html += '<div class="badge danger">SFU grade III hydronephrosis — dilated calyces, parenchyma still preserved</div>';
+        else if (sfu === "g2") html += '<div class="badge warn">SFU grade II hydronephrosis — pelvis and calyceal dilatation</div>';
+        else if (sfu === "g1") html += '<div class="badge warn">SFU grade I hydronephrosis — renal pelvis only</div>';
+        else html += '<div class="badge ok">No hydronephrosis (SFU 0)</div>';
+      }
+      if (klen == null && klenL == null && kcortex == null && !sfu) html += '<p class="empty">Enter kidney length and/or cortical thickness.</p>';
 
     } else if (organSection === "pancreas") {
       var head = num(val("pc-head")), body = num(val("pc-body")), tail = num(val("pc-tail")), duct = num(val("pc-duct"));
@@ -6452,9 +6481,10 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
       html += '<div class="note">ACR BI-RADS\u00ae v2025, ultrasound lexicon. v2025 renames <em>complex cystic and solid</em> to <strong>mixed solid and cystic</strong>, <em>not parallel</em> and <em>not circumscribed</em> to <strong>non-parallel</strong> and <strong>non-circumscribed</strong>, drops the <em>combined</em> posterior pattern in favour of <strong>shadowing</strong>, restores <strong>lobulated</strong> as a shape, and adds the <strong>non-mass lesion</strong> category with avascular / peripheral vascularity. There is no TI-RADS-style point total. Do not use this helper as a biopsy order.</div>';
     } else if (organSection === "scrotal") {
       function scVol(l, w, h) { return (l != null && w != null && h != null) ? l * w * h * 0.71 : null; }
+      var scRef = val("sc-reflux"), scVar = val("sc-var");
       var r = scVol(num(val("sc-rl")), num(val("sc-rw")), num(val("sc-rh")));
       var lft = scVol(num(val("sc-ll")), num(val("sc-lw")), num(val("sc-lh")));
-      if (r == null && lft == null) html += '<p class="empty">Enter three axes per testis. Volume = L \u00d7 W \u00d7 H \u00d7 0.71 (Lambert 1982).</p>';
+      if (r == null && lft == null && !scRef && !scVar) html += '<p class="empty">Enter three axes per testis. Volume = L \u00d7 W \u00d7 H \u00d7 0.71 (Lambert 1982).</p>';
       if (r != null) html += organRow("Right volume", r.toFixed(1) + " mL", "ellipsoid 0.71");
       if (lft != null) html += organRow("Left volume", lft.toFixed(1) + " mL", "ellipsoid 0.71");
       if (r != null && lft != null) {
@@ -6462,6 +6492,13 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
         var asym = mx ? ((mx - mn) / mx) * 100 : 0;
         html += organRow("Side difference", asym.toFixed(0) + "% of the larger", "describe; do not treat a percent as torsion");
       }
+      if (scRef === "persistent") html += '<div class="badge danger">Persistent venous reflux (≥3 s) on Valsalva — the ultrasound varicocele pattern; state the side</div>';
+      else if (scRef === "transient") html += '<div class="badge warn">Transient reflux on Valsalva — describe the duration; not a fixed varicocele</div>';
+      else if (scRef === "absent") html += '<div class="badge ok">No venous reflux elicited on Valsalva</div>';
+      if (scVar === "g3") html += '<div class="badge danger">Varicocele grade III — persistent reflux with dilated pampiniform veins</div>';
+      else if (scVar === "g2") html += '<div class="badge warn">Varicocele grade II — reflux at rest, increasing with Valsalva</div>';
+      else if (scVar === "g1") html += '<div class="badge warn">Varicocele grade I — reflux only on Valsalva</div>';
+      else if (scVar === "none") html += '<div class="badge ok">No varicocele seen on Valsalva</div>';
       if (checked("sc-pain")) html += '<div class="badge danger">Acute scrotal pain is a clinical emergency pathway. Colour Doppler of the spermatic cord / testis is interpreted at the bedside — this volume helper does not rule torsion in or out.</div>';
       html += '<div class="note">Lambert B, J Urol 1982 (0.71 ellipsoid). Adult volumes vary widely; compare with the contralateral testis and clinical findings. Not a tumour or fertility diagnosis.</div>';
     } else if (organSection === "carotid") {
@@ -6794,6 +6831,10 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
      ANOMALY persistence + pregnancy impression engine (SRU / ACOG / ISUOG)
      ========================================================================= */
   var anomalyStore = {};
+  /* 3.61.0 — Organ got the same session-value store the anomaly panel has
+     always had. Without it, switching organ sections rebuilt the inputs from
+     scratch and silently wiped whatever the previous section held (audit G1). */
+  var organStore = {};
   function snapshotAnomaly() {
     document.querySelectorAll("#anomaly-inputs input, #anomaly-inputs select").forEach(function (el) {
       if (!el.id) return;
@@ -6804,8 +6845,26 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
     Object.keys(anomalyStore).forEach(function (id) {
       var el = document.getElementById(id);
       if (!el) return;
-      if (el.type === "checkbox") el.checked = !!anomalyStore[id];
+      /* Accept both the boolean snapshot writes and the "1"/"0" strings that
+         restoreSnapFields deposits for sections that were not on screen. */
+      if (el.type === "checkbox") el.checked = anomalyStore[id] === true || anomalyStore[id] === "1";
       else el.value = anomalyStore[id] == null || anomalyStore[id] === false ? "" : anomalyStore[id];
+    });
+  }
+  /* Organ mirrors of snapshot/restore. snapshotOrgan merges per-element (like
+     snapshotAnomaly), so values from sections no longer on screen survive. */
+  function snapshotOrgan() {
+    document.querySelectorAll("#organ-inputs input, #organ-inputs select").forEach(function (el) {
+      if (!el.id) return;
+      organStore[el.id] = el.type === "checkbox" ? el.checked : el.value;
+    });
+  }
+  function restoreOrgan() {
+    Object.keys(organStore).forEach(function (id) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      if (el.type === "checkbox") el.checked = organStore[id] === true || organStore[id] === "1";
+      else el.value = organStore[id] == null || organStore[id] === false ? "" : organStore[id];
     });
   }
   function anomVal(id) {
@@ -6826,6 +6885,7 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
   function anomalyChanged() {
     snapshotAnomaly();
     renderAnomalyResult();
+    scheduleDraft(); /* anomaly edits are exam content — autosave them (audit G3) */
     if (window.__impReady) { renderImpression(); renderBppLive(); };
   }
   function wireAnomalyInputs(ids) {
@@ -11152,6 +11212,32 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
   }
 
   /* Pulls current computed HTML from every result card that currently has content. */
+  /* 3.61.0 — the organ/anomaly cards must carry EVERY section the examiner
+     filled, not only the one left on screen (audit G4). Walk each section
+     (values re-materialise from the session stores), capture its card, then
+     restore the view. Sections with nothing entered render the empty state
+     and are dropped by the same hasEmpty rule the static cards use. */
+  function aggregateResultCard(kind) {
+    var list = kind === "organ" ? ORGAN_SECTIONS : ANOMALY_SECTIONS;
+    var orig = kind === "organ" ? organSection : anomalySection;
+    var parts = [];
+    list.forEach(function (entry) {
+      var sec = entry.id || entry;
+      try {
+        if (kind === "organ") selectOrganSection(sec);
+        else selectAnomalySection(sec);
+      } catch (eAgg) { return; }
+      var el = document.getElementById(kind === "organ" ? "organ-result" : "anomaly-result");
+      var h = el ? (el.innerHTML || "") : "";
+      var hasEmpty = /class="empty"/.test(h) && !/result-num|compare-row|badge/.test(h);
+      if (h.trim() && !hasEmpty) parts.push(h);
+    });
+    try {
+      if (kind === "organ") selectOrganSection(orig);
+      else selectAnomalySection(orig);
+    } catch (eAgg2) {}
+    return parts.join('<div class="hairline"></div>');
+  }
   function buildReportSections() {
     var sections = [
       { id: "head-card", title: "Head Shape" }, { id: "efw-card", title: "Estimated Fetal Weight" },
@@ -11159,7 +11245,7 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
       { id: "bioage-card", title: "Biometric age" },
       { id: "growth-card", title: "Growth Centile" }, { id: "edd-card", title: "Estimated Due Date" },
       { id: "redate-card", title: "LMP vs Ultrasound" }, { id: "fhr-card", title: "Fetal Heart Rate" },
-      { id: "doppler-card", title: "Doppler" }, { id: "organ-result", title: "Organ Size" }, { id: "anomaly-result", title: "Anomaly Scan" }
+      { id: "doppler-card", title: "Doppler" }
     ];
     var out = [];
     sections.forEach(function (s) {
@@ -11169,6 +11255,10 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
       var hasEmpty = /class="empty"/.test(html) && !/result-num|compare-row|badge/.test(html);
       if (html.trim() && !hasEmpty) out.push({ title: s.title, html: html });
     });
+    var orgHtml = aggregateResultCard("organ");
+    if (orgHtml) out.push({ title: "Organ Size", html: orgHtml });
+    var anHtml = aggregateResultCard("anomaly");
+    if (anHtml) out.push({ title: "Anomaly Scan", html: anHtml });
     fReportSections().forEach(function (s) { out.push(s); });
     try {
       var ir = buildImpression();
@@ -13113,7 +13203,19 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
   }
   function draftHasContent(s) {
     if (!s) return false;
-    return !!(s.pid || s.indication || s.approach || s.referrer || s.age || s.efw || s.crl || s.ac || s.hc || s.cx || s.endo || s.brCat || (s.tirads && s.tirads.tr) || (s.impression && String(s.impression).length > 24) || (s.fields && Object.keys(s.fields).length > 2));
+    /* Count only real entries (audit G5): underscore keys are navigation
+       (_organ/_anom), "0" is an untouched checkbox or unset select, and
+       bio-order is the always-present "Singleton" default — none of those
+       are content, and together they used to make every fresh boot write a
+       phantom draft. */
+    var real = 0;
+    if (s.fields) Object.keys(s.fields).forEach(function (k) {
+      if (k.charAt(0) === "_") return;
+      if (s.fields[k] === "0") return;
+      if (k === "bio-order") return;
+      real++;
+    });
+    return !!(s.pid || s.indication || s.approach || s.referrer || s.age || s.efw || s.crl || s.ac || s.hc || s.cx || s.endo || s.brCat || (s.tirads && s.tirads.tr) || (s.impression && String(s.impression).length > 24) || real);
   }
   function saveDraftNow() {
     try {
@@ -13201,15 +13303,37 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
     "twD-efw","twD-dvp","twD-mca","twD-blad","twD-ua","twD-bpd","twD-ofd","twD-hc","twD-ac","twD-fl","twD-crl","twD-nt","twD-fhr","twD-card","twD-pres","twD-label","twD-anat","twD-cord","twD-uapi","twD-mcapi","twD-dvpi","twD-dva","twD-atr","twD-cm","twD-nf","twD-foot","twD-pelvis","twD-nasal","twD-heart","twD-wall","twD-stomach","twD-kidneys","twD-pelside","twD-limbs","twD-cmob","twD-lemon","twD-banana","twD-spine","twD-cleft","twD-bow","twD-fx","twD-mineral",
     "ex-order-n","bio-order","d-x-twins","multi-chorion","multi-pair",
     "bk-class","bk-size","vs-portal","vs-aorta","an-afval","an-afmethod","an-afq-ru","an-afq-rl","an-afq-lu","an-afq-ll","an-atrium","an-cistmag","an-nt","imp-fca","imp-location",
-    "rmi-multi","rmi-solid","rmi-bilat","rmi-ascites","rmi-mets"
+    "rmi-multi","rmi-solid","rmi-bilat","rmi-ascites","rmi-mets",
+    /* 3.61.0 — everything the audit found missing: without these ids a saved
+       record or draft kept only the section that happened to be on screen
+       (audit G2). Computed containers (an-afpockets, an-afq-sum,
+       br-mass-block, br-nonmass-block) are deliberately absent — they hold no
+       user-entered value. */
+    "an-ac","an-ac2","an-banana","an-bow","an-cardc","an-cistmag-oblit","an-clav","an-cleft","an-dwm","an-fl","an-foot","an-fx","an-lat","an-lemon","an-mineral","an-nasal","an-nf","an-orbital","an-pelvis","an-placenta","an-spine","an-tcd","an-thorc","an-trim",
+    "bl-h","bl-l","bl-pvr","bl-state","bl-w","bl-wall","bw-app","bw-diam","bw-seg","bw-wall","o-sex","ov-age","ov-fnpo","ov-fnpo2","ov-pcom-excl","ov-stage","pc-body","pc-duct","pc-head","pc-tail","vs-hari","vs-hv","vs-ivc","vs-smv","vs-splenic",
+    "lv-echo","lv-steat","kd-sfu","sc-var","sc-reflux"
   ];
+  /* Session store a field lives in when its element is not on screen:
+     anomaly inputs (an-*, twin slots tw*) vs everything Organ. */
+  function snapStoreFor(id) {
+    return (id.indexOf("an-") === 0 || id.indexOf("tw") === 0) ? anomalyStore : organStore;
+  }
   function collectSnapFields() {
     var o = {};
     SNAP_IDS.forEach(function (id) {
       var el = document.getElementById(id);
-      if (!el) return;
+      if (!el) {
+        /* Section not on screen — the session store is the source of truth,
+           so findings from every section reach the saved record (audit G2). */
+        var st = snapStoreFor(id);
+        if (!st || !Object.prototype.hasOwnProperty.call(st, id)) return;
+        var sv = st[id];
+        if (sv == null || sv === "" || sv === false) return;
+        o[id] = (sv === true) ? "1" : sv;
+        return;
+      }
       if (el.type === "checkbox") o[id] = el.checked ? "1" : "0";
-      else if (el.value !== "") o[id] = el.value;
+      else if (el.value !== undefined && el.value !== "") o[id] = el.value;
     });
     o._organ = (typeof organSection !== "undefined") ? organSection : "";
     o._anom = (typeof anomalySection !== "undefined") ? anomalySection : "";
@@ -13234,7 +13358,14 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
     Object.keys(fields).forEach(function (id) {
       if (id.charAt(0) === "_") return;
       var el = document.getElementById(id);
-      if (!el) return;
+      if (!el) {
+        /* Value belongs to a section that is not on screen — park it in the
+           session store so switching to that section materialises it. */
+        var st = snapStoreFor(id);
+        if (st) st[id] = fields[id];
+        if (fields[id] === "1" || (fields[id] !== "" && fields[id] != null)) organTouched[id] = 1;
+        return;
+      }
       if (el.type === "checkbox") el.checked = fields[id] === "1" || fields[id] === true;
       else el.value = fields[id];
       if ((el.type === "checkbox" && el.checked) || (el.type !== "checkbox" && fields[id] !== "")) organTouched[id] = 1;
@@ -17780,6 +17911,14 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
     window.__saveDraftNow = saveDraftNow;
     window.__discardDraft = discardDraft;
     window.__resumeDraft = resumeDraft;
+    /* 3.61.0 memory-cluster seams: save/reopen capture, section persistence,
+       draft content, and report aggregation are asserted directly. */
+    window.__collectSnapFields = collectSnapFields;
+    window.__restoreSnapFields = restoreSnapFields;
+    window.__draftHasContent = draftHasContent;
+    window.__buildReportSections = buildReportSections;
+    window.__organStoreRef = function () { return organStore; };
+    window.__anomalyStoreRef = function () { return anomalyStore; };
     window.__protoViewItems = protoViewItems;
     window.__surveyHtml = surveyHtml;
     window.__interpretQ = interpretMeasureQuery;
@@ -18046,7 +18185,7 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", function () {
     if (window.self !== window.top) return;
-    var reg = function () { navigator.serviceWorker.register("sw.js?v=106").catch(function () {}); };
+    var reg = function () { navigator.serviceWorker.register("sw.js?v=107").catch(function () {}); };
     if ("requestIdleCallback" in window) requestIdleCallback(reg, { timeout: 2500 });
     else setTimeout(reg, 800);
   });

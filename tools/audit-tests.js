@@ -1682,6 +1682,109 @@ function eq(a, b, name) { ok(a === b, name, { got: a, want: b }); }
     w.localStorage.removeItem("babsinogen.drafts.v1");
   }
 
+  /* ---------- 3.61.0 memory cluster: sections, save/reopen, autosave, report ---------- */
+  {
+    const setv = (id, v) => {
+      const el = d.getElementById(id);
+      if (!el) return false;
+      if (el.type === "checkbox") { el.checked = !!v; el.dispatchEvent(new w.Event("change", { bubbles: true })); }
+      else { el.value = v; el.dispatchEvent(new w.Event(el.tagName === "SELECT" ? "change" : "input", { bubbles: true })); }
+      return true;
+    };
+    const organBtn = (s) => [...d.querySelectorAll("#organ-picker button")].find((b) => b.getAttribute("data-section") === s);
+    const anomBtn = (s) => [...d.querySelectorAll("#anomaly-picker button")].find((b) => b.getAttribute("data-section") === s);
+
+    /* G1 — organ values must survive a section round-trip (they used to be
+       wiped the moment another organ section was opened). */
+    w.__showTab("organ"); await sleep(150);
+    organBtn("ovary").click(); await sleep(120);
+    setv("ov-l", "4.2"); setv("ov-w", "3.1"); setv("ov-h", "2.9");
+    organBtn("kidney").click(); await sleep(120);
+    setv("kd-len", "10.5");
+    organBtn("ovary").click(); await sleep(120);
+    eq(d.getElementById("ov-l").value, "4.2", "G1: ovary length survives a section round-trip");
+    organBtn("kidney").click(); await sleep(120);
+    eq(d.getElementById("kd-len").value, "10.5", "G1: kidney length survives a section round-trip");
+
+    /* G2 — collectSnapFields must keep sections that are not on screen. */
+    let cf = w.__collectSnapFields();
+    eq(cf["ov-l"], "4.2", "G2: off-screen ovary value is captured");
+    eq(cf["kd-len"], "10.5", "G2: on-screen kidney value is captured");
+    w.__showTab("anomaly"); await sleep(150);
+    anomBtn("cns").click(); await sleep(120);
+    setv("an-atrium", "11.2");
+    setv("an-banana", true);
+    anomBtn("face").click(); await sleep(120);
+    setv("an-nt", "3.8");
+    cf = w.__collectSnapFields();
+    eq(cf["an-atrium"], "11.2", "G2: off-screen CNS value is captured");
+    eq(cf["an-banana"], "1", "G2: off-screen checkbox is captured as 1");
+    eq(cf["an-nt"], "3.8", "G2: on-screen face value is captured");
+    eq(cf._anom, "face", "G2: collectSnapFields records the active anomaly section");
+
+    /* G3 — anomaly and organ edits must autosave a draft. */
+    w.localStorage.removeItem("babsinogen.draft.v1");
+    await sleep(1000);
+    ok(!!w.localStorage.getItem("babsinogen.draft.v1"), "G3: anomaly edits autosave a draft");
+    w.localStorage.removeItem("babsinogen.draft.v1");
+    w.__showTab("organ"); await sleep(120);
+    organBtn("kidney").click(); await sleep(100);
+    setv("kd-len-l", "9.9");
+    await sleep(1000);
+    const drG3 = w.localStorage.getItem("babsinogen.draft.v1");
+    ok(!!drG3, "G3: organ edits autosave a draft");
+    if (drG3) eq(JSON.parse(drG3).fields["kd-len-l"], "9.9", "G3: the autosaved draft holds the organ value");
+
+    /* G5 — defaults and navigation keys are not content (no phantom draft). */
+    ok(!w.__draftHasContent({ fields: { _organ: "spleen", _anom: "cns", "bio-order": "1", "twA-blad": "0", "dp-aedf": "0" } }),
+      "G5: navigation keys and untouched defaults are not draft content");
+    ok(w.__draftHasContent({ fields: { _organ: "spleen", _anom: "cns", "bio-order": "1", "ov-l": "4.2" } }),
+      "G5: one real value is draft content");
+    ok(w.__draftHasContent({ pid: "P-1" }), "G5: identity alone is draft content");
+
+    /* G4 — the report must carry every filled section, then restore the view. */
+    const beforeOrg = w.__collectSnapFields()._organ;
+    const reps = w.__buildReportSections();
+    const orgSec = reps.find((s) => s.title === "Organ Size");
+    const anSec = reps.find((s) => s.title === "Anomaly Scan");
+    ok(!!orgSec, "G4: the report has an Organ Size section");
+    if (orgSec) ok(/19\.6/.test(orgSec.html) && /10\.5/.test(orgSec.html),
+      "G4: the report organ card carries the ovary volume (from 4.2/3.1/2.9) and the kidney length", orgSec.html.slice(0, 160));
+    ok(!!anSec, "G4: the report has an Anomaly Scan section");
+    if (anSec) ok(/11\.2/.test(anSec.html) && /3\.8/.test(anSec.html),
+      "G4: the report anomaly card carries CNS and face findings", anSec.html.slice(0, 160));
+    eq(w.__collectSnapFields()._organ, beforeOrg, "G4: the organ view is restored after aggregation");
+
+    /* G2c — restoring a saved record parks off-screen values in the stores. */
+    w.__restoreSnapFields({ _organ: "spleen", "pc-head": "4.1", _anom: "cns", "an-tcd": "32" });
+    organBtn("pancreas").click(); await sleep(100);
+    eq(d.getElementById("pc-head").value, "4.1", "G2c: an off-screen restore materialises on section switch");
+    eq(d.getElementById("an-tcd").value, "32", "G2c: an on-screen anomaly value is restored directly");
+
+    /* Clinical fields (3.61.0) — each new field classifies in its result card. */
+    organBtn("liver").click(); await sleep(100);
+    setv("lv-steat", "severe");
+    ok(/grade III/.test(d.getElementById("organ-result").textContent), "severe fatty change classifies");
+    setv("lv-echo", "nodular");
+    ok(/Nodular parenchymal pattern/.test(d.getElementById("organ-result").textContent), "nodular echotexture classifies");
+    organBtn("kidney").click(); await sleep(100);
+    setv("kd-sfu", "g4");
+    ok(/SFU grade IV/.test(d.getElementById("organ-result").textContent), "SFU grade IV classifies");
+    organBtn("scrotal").click(); await sleep(100);
+    setv("sc-reflux", "persistent");
+    ok(/Persistent venous reflux/.test(d.getElementById("organ-result").textContent), "persistent reflux classifies");
+    setv("sc-var", "g2");
+    ok(/Varicocele grade II/.test(d.getElementById("organ-result").textContent), "varicocele grade II classifies");
+
+    /* New ids must flow through save capture, on screen and off. */
+    cf = w.__collectSnapFields();
+    ok("sc-var" in cf, "SNAP capture: on-screen scrotal field saved");
+    ok("lv-steat" in cf, "SNAP capture: off-screen liver field saved from the store");
+    ok("kd-sfu" in cf, "SNAP capture: off-screen kidney field saved from the store");
+    ok("an-nt" in cf, "SNAP capture: off-screen anomaly field saved from the store");
+    w.localStorage.removeItem("babsinogen.draft.v1");
+  }
+
     const real = errs.filter((e) => !/scrollTo|createObjectURL|Not implemented: Window's prompt/.test(e));
   ok(real.length === 0, "no runtime errors across the audit flows", real.slice(0, 5));
 
