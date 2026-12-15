@@ -625,6 +625,12 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
   .jump-star.on { background: color-mix(in srgb, var(--accent) 18%, transparent); }
   .jump-group { margin: 12px 2px 6px; font-family: var(--mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
   .jump-hit em { font-style: normal; color: var(--accent-text); font-family: var(--mono); font-size: 11px; letter-spacing: 0.04em; }
+  /* Four-quadrant AFI pocket entry (3.60.0) — four columns on any width. */
+  .field .row.af-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; align-items: end; }
+  .af-cell { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .af-cell label { font-family: var(--mono); font-size: 11px; letter-spacing: 0.05em; }
+  .af-cell input { min-width: 0; width: 100%; }
+  #an-afpockets[hidden] { display: none !important; }
   .prior-chip { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:10px; }
   .follow-list { margin: 8px 0 0; padding-left: 18px; }
   .follow-list li { margin: 6px 0; line-height: 1.45; }
@@ -860,11 +866,11 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
 </div>
 <div id="jump-overlay" class="jump-overlay" role="dialog" aria-modal="true" aria-labelledby="jump-label" tabindex="-1" hidden>
   <div class="jump-box">
-    <label class="card-title" id="jump-label" for="jump-q">Search modules, and the teaching banks</label>
-    <input id="jump-q" type="search" placeholder="e.g. AC 32 cm, CRL 62, cervix 22, oligohydramnios" autocomplete="off" aria-describedby="jump-meta">
+    <label class="card-title" id="jump-label" for="jump-q">Search modules, saved visits, and the teaching banks</label>
+    <input id="jump-q" type="search" placeholder="e.g. AC 32 cm, a patient name, folder number, oligohydramnios" autocomplete="off" aria-describedby="jump-meta">
     <p class="note" id="jump-status" aria-live="polite"></p>
     <div id="jump-hits"></div>
-    <p class="note" id="jump-meta">Shortcut: press / when not typing in a field. Enter opens the first hit. Star a module to bookmark it on this device.</p>
+    <p class="note" id="jump-meta">Shortcut: press / when not typing in a field. Enter opens the first hit — a saved visit, module, or teaching-bank entry. Star a module to bookmark it on this device.</p>
   </div>
 </div>
 <div id="boot-splash" class="boot-splash" aria-hidden="true">
@@ -887,7 +893,7 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
         <button type="button" class="icon-btn" id="fs-down" aria-label="Smaller text" title="Smaller text">A−</button>
         <button type="button" class="icon-btn" id="fs-up" aria-label="Larger text" title="Larger text">A+</button>
       </div>
-      <button type="button" class="icon-btn" id="jump-open" aria-label="Search modules, calculators, and measurements" title="Search (press /)" aria-haspopup="dialog" aria-controls="jump-overlay" aria-expanded="false"><span aria-hidden="true">🔍</span> <span class="jump-open-text">Search</span></button>
+      <button type="button" class="icon-btn" id="jump-open" aria-label="Search modules, patients, saved visits, and measurements" title="Search (press /)" aria-haspopup="dialog" aria-controls="jump-overlay" aria-expanded="false"><span aria-hidden="true">🔍</span> <span class="jump-open-text">Search</span></button>
     </div>
   </header>
 
@@ -999,6 +1005,7 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
             <div class="field"><label>Cord insertion</label><div class="row"><select id="ex-cord"><option value="">Not assessed</option><option value="central">Central or eccentric</option><option value="marginal">Marginal</option><option value="velamentous">Velamentous</option></select></div></div>
             <div class="field"><label>Placental shape</label><div class="row"><select id="ex-plac-shape"><option value="">Not stated</option><option value="discoid">Discoid</option><option value="bilobed">Bilobed</option><option value="succenturiate">Succenturiate lobe</option></select></div></div>
           </div>
+          <div class="field"><label>Placental grade (Grannum, descriptive)</label><div class="row"><select id="ex-plac-grade"><option value="">Not stated</option><option value="0">Grade 0 — uniform, no calcification</option><option value="I">Grade I — chorionic-plate calcifications</option><option value="II">Grade II — calcifications in the placental substance</option><option value="III">Grade III — basal-layer calcifications, cotyledon clefts</option></select></div></div>
           <div id="plac-out"></div>
         </details>
         <div id="multi-mount-exam">
@@ -2230,7 +2237,8 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
     <p class="disclaimer">MEDICAL DISCLAIMER: Sonogen is decision support for qualified healthcare professionals. It does not replace clinical judgement, institutional protocol, or direct patient evaluation. It is not FDA-cleared or CE-marked as a medical device. Reference ranges come from published literature and may not fit every population. Verify critical measurements before acting. Use at professional risk.</p>
     <p>Sources for every formula and threshold live in the References section. No accounts, no tracking, no cloud — data stay on this device (HIPAA/GDPR-minded: clearing site data deletes them).</p>
     
-    <p class="note">Sonogen 3.59.0 · Clinical sonography companion. This release fixes what the Android app actually ships: the installed app now really contains the teaching banks and the folliculometry folder editor the build had been dropping on the floor, the formula self-test waits for those banks instead of dying when they are slow or absent, the offline cache includes the privacy page and the browser is asked to keep this device's stored data. Nothing else about a formula, a threshold or a reference range changed.</p>
+    <p class="note">Sonogen 3.60.0 · Clinical sonography companion. This release puts your own patients in the search box: press / anywhere and a name, folder number or indication opens that saved visit or draft, right where you left off. Amniotic fluid now offers four-quadrant pocket entry that sums into the value you already use, and the placenta section can record a descriptive Grannum grade. Nothing else about a formula, a threshold or a reference range changed.</p>
+    <p class="note" hidden>Sonogen 3.59.0 · Clinical sonography companion. This release fixes what the Android app actually ships: the installed app now really contains the teaching banks and the folliculometry folder editor the build had been dropping on the floor, the formula self-test waits for those banks instead of dying when they are slow or absent, the offline cache includes the privacy page and the browser is asked to keep this device's stored data. Nothing else about a formula, a threshold or a reference range changed.</p>
     <p class="note" hidden>Sonogen 3.58.0 · Clinical sonography companion. This release makes the Android app behave like the site: the download button no longer appears inside the installed app, every delete and restore now asks in a dialog drawn by the page itself (the old browser prompt was silently cancelled inside the app, so nothing deleted), and mean sac diameter dates a pregnancy again when there is no crown-rump length — it still yields to a CRL whenever one is present. Nothing else about a formula, a threshold or a reference range changed.</p>
     <p class="note" hidden>Sonogen 3.56.0 · Clinical sonography companion. A white page, a version history removed, and four fields added where the app was asking a clinician to hold something in their head. Nothing about a formula, a threshold or a reference range changed.</p>
 
@@ -2274,7 +2282,7 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
   /* If the device report says the script did not run, this line is what makes
      that provable: it is reached once the whole 1.1 MB body has parsed. */
   window.__sonogenScriptRan = true;
-  window.__BUILD = "3.59.0";
+  window.__BUILD = "3.60.0";
   /* "Icons not responding" is, mechanically, "this control has no listener".
      Record which nodes ever received one, so the device report can say how
      many controls were actually connected on the machine that is failing
@@ -3789,6 +3797,7 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
     if (o.cord === "velamentous") lines.push("Velamentous cord insertion. Fetal vessels run in the membranes. Assess the cervix for vasa previa. Insertion alone neither confirms nor excludes it.");
     else if (o.cord === "marginal") lines.push("Marginal cord insertion is documented. The vasa-previa association is weaker than a velamentous insertion. Trace vessels if they approach the cervix.");
     if (o.shape === "bilobed" || o.shape === "succenturiate") lines.push((o.shape === "bilobed" ? "Bilobed placenta." : "Succenturiate lobe.") + " Bridging fetal vessels can cross the internal os. Vasa previa is not excluded unless that path was checked with colour Doppler.");
+    if (o.grade) lines.push("Placental grade " + o.grade + " (Grannum) recorded — a descriptive maturity pattern, not a function test; it correlates only loosely with placental age. Report it as seen.");
     if (o.site === "anterior" && o.move === "reduced") lines.push("An anterior placenta can make movements harder to feel. Reduced movement is not explained away by placental site.");
     var pres = o.presentation || "";
     if (o.gaDays != null && o.gaDays >= 252 && (pres === "breech" || pres === "transverse" || pres === "oblique")) lines.push("Non-cephalic presentation at or after 36 weeks changes delivery planning. A transverse or oblique lie also raises cord-prolapse concern if the membranes rupture. Not an automatic caesarean order.");
@@ -6586,9 +6595,13 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
     } else if (anomalySection === "fluid") {
       html = '<div class="card-title">Amniotic Fluid</div>' +
         '<div class="field"><label>Method</label><div class="row"><select id="an-afmethod"><option value="afi">AFI (four-quadrant)</option><option value="sdp">Single deepest pocket</option></select></div></div>' +
-        '<div class="field"><label>Value</label><div class="row"><input id="an-afval" type="number" inputMode="decimal" step="0.1" placeholder="\u2014"><span class="suffix">cm</span></div></div>';
+        '<div class="field"><label>Value</label><div class="row"><input id="an-afval" type="number" inputMode="decimal" step="0.1" placeholder="\u2014"><span class="suffix">cm</span></div></div>' +
+        '<div class="field" id="an-afpockets"><label>Four-quadrant pockets (RU · RL · LU · LL) — deepest vertical pocket each</label><div class="row af-grid">' +
+        afPocketCell("ru", "RU") + afPocketCell("rl", "RL") + afPocketCell("lu", "LU") + afPocketCell("ll", "LL") +
+        '</div><p class="note" id="an-afq-sum">Deepest vertical pocket in each quadrant; the sum fills Value automatically.</p></div>';
       set("anomaly-inputs", html);
       wireAnomalyInputs(["an-afmethod", "an-afval"]);
+      wireAfiPockets();
     } else if (anomalySection === "placenta") {
       html = '<div class="card-title">Placenta</div>' +
         '<div class="field"><label>Trimester</label><div class="row"><select id="an-trim"><option value="second">Second</option><option value="third">Third</option></select></div></div>' +
@@ -6598,6 +6611,8 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
     }
     restoreAnomaly();
     renderAnomalyResult();
+    syncAfiPockets();
+    afiPocketSumLine();
   }
 
   function renderAnomalyResult() {
@@ -6808,17 +6823,60 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
     return num(v);
   }
   function anomOn(id) { return anomVal(id) === true || anomVal(id) === "true"; }
+  function anomalyChanged() {
+    snapshotAnomaly();
+    renderAnomalyResult();
+    if (window.__impReady) { renderImpression(); renderBppLive(); };
+  }
   function wireAnomalyInputs(ids) {
     ids.forEach(function (id) {
       var el = document.getElementById(id);
       if (!el) return;
       var evt = (el.type === "checkbox" || el.tagName === "SELECT") ? "change" : "input";
-      el.addEventListener(evt, function () {
-        snapshotAnomaly();
-        renderAnomalyResult();
-        if (window.__impReady) { renderImpression(); renderBppLive(); };
-      });
+      el.addEventListener(evt, function () { anomalyChanged(); });
     });
+  }
+  /* Four-quadrant AFI entry (3.60.0): the method has always promised
+     four-quadrant AFI while taking one number. These four pocket inputs
+     sum into Value as they are typed — the arithmetic stays visible, and
+     Value remains a normal editable field for anyone who totals by hand. */
+  function afPocketCell(k, label) {
+    return '<span class="af-cell"><label for="an-afq-' + k + '">' + label + '</label><input id="an-afq-' + k + '" type="number" inputMode="decimal" step="0.1" placeholder="\u2014" aria-label="' + label + ' quadrant pocket in centimetres"></span>';
+  }
+  function afiPocketSum() {
+    var ids = ["an-afq-ru", "an-afq-rl", "an-afq-lu", "an-afq-ll"], n = 0, sum = 0;
+    ids.forEach(function (id) { var v = anomNum(id); if (v != null) { n++; sum += v; } });
+    return { n: n, sum: Math.round(sum * 10) / 10 };
+  }
+  function afiPocketSumLine() {
+    var el = document.getElementById("an-afq-sum");
+    if (!el) return;
+    var s = afiPocketSum();
+    el.textContent = s.n
+      ? s.n + " of 4 pockets — sum " + s.sum.toFixed(1) + " cm. Editing a pocket updates Value."
+      : "Deepest vertical pocket in each quadrant; the sum fills Value automatically.";
+  }
+  function afiPocketsChanged() {
+    var s = afiPocketSum();
+    if (s.n) {
+      var valEl = document.getElementById("an-afval");
+      if (valEl) valEl.value = s.sum.toFixed(1);
+    }
+    afiPocketSumLine();
+    anomalyChanged();
+  }
+  function wireAfiPockets() {
+    document.querySelectorAll("#an-afpockets input").forEach(function (inp) {
+      inp.addEventListener("input", afiPocketsChanged);
+    });
+    var m = document.getElementById("an-afmethod");
+    if (m) m.addEventListener("change", function () { syncAfiPockets(); });
+    syncAfiPockets();
+    afiPocketSumLine();
+  }
+  function syncAfiPockets() {
+    var wrap = document.getElementById("an-afpockets");
+    if (wrap) wrap.hidden = (anomVal("an-afmethod") || "afi") !== "afi";
   }
   function anomalyDiagnoses() {
     var dx = [];
@@ -11142,6 +11200,7 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
       });
       if (snap.presentation) body += "<div class='rline'><span>Presentation</span><span>" + fEsc(snap.presentation) + "</span></div>";
       if (snap.placOs) body += "<div class='rline'><span>Placenta / os</span><span>" + fEsc(snap.placOs) + "</span></div>";
+      if (snap.placGrade) body += "<div class='rline'><span>Placental grade</span><span>" + fEsc(snap.placGrade) + " (Grannum)</span></div>";
       body += "<h3>Impression</h3><p>" + fEsc(val("ex-impression") || suggestedImpression(snap)) + "</p>";
       var ddxFlags = findingDdxList(snap);
       if (ddxFlags.length) {
@@ -11863,7 +11922,7 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
       var bn = b.name.toLowerCase().indexOf(q) !== -1 ? 0 : 1;
       return an - bn;
     }).slice(0, 10);
-    set("jump-hits", hits.map(function (j, i) {
+    var modHtml = hits.map(function (j, i) {
       var k = jumpKey(j);
       var on = marks.indexOf(k) !== -1;
       var fillAttr = "";
@@ -11874,7 +11933,60 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
       }
       var tag = j.keys === "measure" ? "<em>MEASUREMENT</em> " : "";
       return '<div class="jump-row"><button type="button" class="jump-hit' + (i === 0 ? " active" : "") + '" data-tab="' + j.tab + '" data-organ="' + (j.organ || "") + '"' + fillAttr + '>' + tag + fEsc(j.name) + "<span>" + fEsc(j.hint) + '</span></button><button type="button" class="jump-star' + (on ? " on" : "") + '" data-k="' + k + '" aria-label="Bookmark">' + (on ? "★" : "☆") + "</button></div>";
-    }).join("") || '<p class="empty">No matching module.</p>');
+    }).join("");
+
+    /* Saved visits and drafts (3.60.0): the box that finds modules also
+       finds the scans already on this device — name, folder, indication,
+       exam date, or EFW — so a follow-up opens from anywhere instead of a
+       detour through the Log. Rows carry data-reopen / data-draft and are
+       opened by the same click path as module hits below. Nothing new is
+       stored: this reads the existing exam and draft lists. */
+    var patSaved = [], patDrafts = [];
+    if (q) {
+      try {
+        loadExamStore().forEach(function (r) {
+          if (!r || !r.date) return;
+          var ex = examById(r.exam) || {};
+          var blob = [r.name, r.pid, r.initials, r.indication, ex.name || r.exam, r.examDate, String(r.date).slice(0, 10), r.gaLabel, r.efw != null ? r.efw + " g" : ""].join(" ").toLowerCase();
+          if (blob.indexOf(q) !== -1) patSaved.push(r);
+        });
+      } catch (ePs) {}
+      try {
+        loadDrafts().forEach(function (r) {
+          if (!draftHasContent(r)) return;
+          var ex = examById(r._draftExam || r.exam) || {};
+          var blob = [r.name, r.pid, r.initials, r.indication, ex.name || r.exam, r.examDate, String(r._draftAt || "").slice(0, 10)].join(" ").toLowerCase();
+          if (blob.indexOf(q) !== -1) patDrafts.push(r);
+        });
+      } catch (ePd) {}
+      patSaved.sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
+      patDrafts.sort(function (a, b) { return String(b._draftAt || "").localeCompare(String(a._draftAt || "")); });
+      patSaved = patSaved.slice(0, 5);
+      patDrafts = patDrafts.slice(0, 3);
+    }
+    var patN = patSaved.length + patDrafts.length;
+    function patRow(r, kind) {
+      var ex = examById(kind === "draft" ? (r._draftExam || r.exam) : r.exam) || {};
+      var who = r.name || r.pid || r.initials || "Saved visit";
+      if (r.name && r.pid && r.pid !== r.name) who = r.name + " · " + r.pid;
+      var when = String(kind === "draft" ? (r._draftAt || "") : (r.date || "")).slice(0, 10);
+      var bits = [when, ex.name || "", r.gaLabel || "", r.efw != null ? r.efw + " g" : ""].filter(Boolean);
+      var ind = String(r.indication || "").trim();
+      if (ind) bits.push(ind.length > 42 ? ind.slice(0, 42) + "…" : ind);
+      var attr = kind === "draft" ? ' data-draft="' + fEsc(r._draftId || "") + '"' : ' data-reopen="' + fEsc(r.date) + '"';
+      return '<div class="jump-row"><button type="button" class="jump-hit"' + attr + '><em>' + (kind === "draft" ? "DRAFT" : "SAVED") + '</em> ' + fEsc(who) + "<span>" + fEsc(bits.join(" · ")) + "</span></button></div>";
+    }
+    var patHtml = "";
+    if (patN) {
+      var patParts = [];
+      patSaved.forEach(function (r) { patParts.push(patRow(r, "visit")); });
+      patDrafts.forEach(function (r) { patParts.push(patRow(r, "draft")); });
+      /* Enter takes the first .jump-hit; with no module match that is the
+         first saved row, which is exactly what a name search wants. */
+      if (!modHtml && patParts.length) patParts[0] = patParts[0].replace('class="jump-hit"', 'class="jump-hit active"');
+      patHtml = '<p class="jump-group">Saved on this device</p>' + patParts.join("");
+    }
+    set("jump-hits", modHtml + patHtml || '<p class="empty">No matching module.</p>');
 
     /* Status: say what was searched and, when nothing matched, what the app
        suggests instead. It is a live region, so a screen reader hears the count. */
@@ -11888,7 +12000,9 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
           statusEl.textContent = nHits
             ? nHits + (nHits === 1 ? " module match" : " module matches") + " — opening the teaching banks…"
             : "Searching the teaching banks…";
-        } else if (nHits) statusEl.textContent = nHits + (nHits === 1 ? " module match" : " module matches") + " — Enter opens the first. Teaching-bank matches are listed below.";
+        } else if (nHits && patN) statusEl.textContent = nHits + (nHits === 1 ? " module match" : " module matches") + " · " + patN + " saved on this device — Enter opens the first. Teaching-bank matches are listed below.";
+        else if (nHits) statusEl.textContent = nHits + (nHits === 1 ? " module match" : " module matches") + " — Enter opens the first. Teaching-bank matches are listed below.";
+        else if (patN) statusEl.textContent = patN + (patN === 1 ? " saved visit" : " saved visits") + " on this device — Enter opens the first.";
         else statusEl.textContent = "No module matches “" + q + "”. Enter opens the first teaching-bank match if there is one.";
       }
     }
@@ -11960,6 +12074,38 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
     }
     document.querySelectorAll(".jump-hit").forEach(function (b) {
       b.addEventListener("click", function () {
+        /* Saved visits and drafts (3.60.0): these rows carry no data-tab —
+           they reopen what is already on this device, then get out of the
+           way. Same click path, same Enter key, as every other hit. */
+        var reopenDt = b.getAttribute("data-reopen");
+        if (reopenDt) {
+          var visitAll = loadExamStore(), visitHit = null;
+          for (var vI = 0; vI < visitAll.length; vI++) if (visitAll[vI].date === reopenDt) visitHit = visitAll[vI];
+          jumpTermCache = (document.getElementById("jump-q") || {}).value || "";
+          try { searchMemoryAdd(jumpTermCache); } catch (eVisit) {}
+          if (visitHit) {
+            try { window.__closeSearch(); } catch (eCloseV) {}
+            applySnapshot(visitHit);
+            announce("Saved visit from " + String(visitHit.date || "").slice(0, 10) + " opened.");
+          }
+          return;
+        }
+        var draftGoId = b.getAttribute("data-draft");
+        if (draftGoId) {
+          var draftHit = draftById(draftGoId);
+          jumpTermCache = (document.getElementById("jump-q") || {}).value || "";
+          try { searchMemoryAdd(jumpTermCache); } catch (eDraft) {}
+          if (draftHit) {
+            /* Same resume path as Home → Continue, so the single-draft slot
+               and the pile stay in step. */
+            activeDraftId = draftHit._draftId || "";
+            try { localStorage.setItem(DRAFT_KEY, JSON.stringify(draftHit)); } catch (eSetD) {}
+            try { window.__closeSearch(); } catch (eCloseD) {}
+            resumeDraft();
+            announce("Draft opened.");
+          }
+          return;
+        }
         var fill = {
           id: b.getAttribute("data-fill-id"),
           val: b.getAttribute("data-fill-val"),
@@ -13038,7 +13184,7 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
 
 
   var SNAP_IDS = [
-    "ex-name","ex-pid","ex-initials","ex-indication","ex-date","ex-age","ex-weight","ex-height","ex-gravida","ex-para","ex-prior-cs","ex-prior-ptb","ex-prior-loss","ex-sex","ex-referrer","ex-region","ex-worksheet","ex-approach","ex-fetuses","ex-chorion","ex-cardiac","ex-presentation","ex-lie","ex-move","ex-plac-os","ex-plac-site","ex-plac-edge","ex-cord","ex-plac-shape","ex-cx","ex-fhr",
+    "ex-name","ex-pid","ex-initials","ex-indication","ex-date","ex-age","ex-weight","ex-height","ex-gravida","ex-para","ex-prior-cs","ex-prior-ptb","ex-prior-loss","ex-sex","ex-referrer","ex-region","ex-worksheet","ex-approach","ex-fetuses","ex-chorion","ex-cardiac","ex-presentation","ex-lie","ex-move","ex-plac-os","ex-plac-site","ex-plac-edge","ex-cord","ex-plac-shape","ex-plac-grade","ex-cx","ex-fhr",
     "d-crl","d-msd","d-scandate","b-bpd","b-ofd","b-hc","b-ac","b-fl",
     "dp-uapi","dp-mcapi","dp-mcapsv","dp-wk","dp-d","dp-aedf","dp-redf","dp-dvpi","dp-dvaw","dp-utpi","dp-notch","dp-q-ua","dp-q-mca","dp-q-wave","dp-q-alara",
     "bpp-breath","bpp-move","bpp-tone","bpp-af","bpp-nst",
@@ -13054,7 +13200,7 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
     "twC-efw","twC-dvp","twC-mca","twC-blad","twC-ua","twC-bpd","twC-ofd","twC-hc","twC-ac","twC-fl","twC-crl","twC-nt","twC-fhr","twC-card","twC-pres","twC-label","twC-anat","twC-cord","twC-uapi","twC-mcapi","twC-dvpi","twC-dva","twC-atr","twC-cm","twC-nf","twC-foot","twC-pelvis","twC-nasal","twC-heart","twC-wall","twC-stomach","twC-kidneys","twC-pelside","twC-limbs","twC-cmob","twC-lemon","twC-banana","twC-spine","twC-cleft","twC-bow","twC-fx","twC-mineral",
     "twD-efw","twD-dvp","twD-mca","twD-blad","twD-ua","twD-bpd","twD-ofd","twD-hc","twD-ac","twD-fl","twD-crl","twD-nt","twD-fhr","twD-card","twD-pres","twD-label","twD-anat","twD-cord","twD-uapi","twD-mcapi","twD-dvpi","twD-dva","twD-atr","twD-cm","twD-nf","twD-foot","twD-pelvis","twD-nasal","twD-heart","twD-wall","twD-stomach","twD-kidneys","twD-pelside","twD-limbs","twD-cmob","twD-lemon","twD-banana","twD-spine","twD-cleft","twD-bow","twD-fx","twD-mineral",
     "ex-order-n","bio-order","d-x-twins","multi-chorion","multi-pair",
-    "bk-class","bk-size","vs-portal","vs-aorta","an-afval","an-afmethod","an-atrium","an-cistmag","an-nt","imp-fca","imp-location",
+    "bk-class","bk-size","vs-portal","vs-aorta","an-afval","an-afmethod","an-afq-ru","an-afq-rl","an-afq-lu","an-afq-ll","an-atrium","an-cistmag","an-nt","imp-fca","imp-location",
     "rmi-multi","rmi-solid","rmi-bilat","rmi-ascites","rmi-mets"
   ];
   function collectSnapFields() {
@@ -13638,6 +13784,7 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
       placEdge: num(val("ex-plac-edge")),
       placCord: val("ex-cord") || "",
       placShape: val("ex-plac-shape") || "",
+      placGrade: val("ex-plac-grade") || "",
       cx: num(val("ex-cx")),
       fhrEx: num(val("ex-fhr")),
       gaDays: gaDays, gaLabel: (function () { if (gaDays == null) return ""; var wd = weeksDaysFromDays(gaDays); return wd.w + "w" + wd.d + "d"; })(),
@@ -14102,7 +14249,7 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
       if (examIsOb(id)) {
         var placLines = [];
         try {
-          placLines = placentaContext({ site: snap.placSite, os: snap.placOs, edgeMm: snap.placEdge, cord: snap.placCord, shape: snap.placShape, presentation: snap.presentation, gaDays: snap.gaDays, move: snap.move });
+          placLines = placentaContext({ site: snap.placSite, os: snap.placOs, edgeMm: snap.placEdge, cord: snap.placCord, shape: snap.placShape, grade: snap.placGrade, presentation: snap.presentation, gaDays: snap.gaDays, move: snap.move });
         } catch (ePl) {}
         placLines.forEach(function (l) { bits.push(l); });
         if (snap.multi && snap.multi.impressionBits && snap.multi.impressionBits.length) snap.multi.impressionBits.forEach(function (l) { bits.push(l); });
@@ -14372,6 +14519,7 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
           bits.push(tw + ".");
         }
         if (snap.placOs) bits.push("Placenta relative to the os: " + snap.placOs + ".");
+        if (snap.placGrade) bits.push("Placental grade: " + snap.placGrade + " (Grannum).");
         if (snap.redf) bits.push("Umbilical artery reversed end-diastolic flow is recorded for the fetus entered here. Correlate urgently. This app does not time delivery.");
         else if (snap.aedf) bits.push("Umbilical artery absent end-diastolic flow is recorded for the fetus entered here. Correlate urgently.");
         else if (snap.uapi != null) bits.push("UA-PI " + snap.uapi.toFixed(2) + " for the fetus entered here.");
@@ -14421,6 +14569,7 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
     if (snap.cpr != null) bits.push("CPR " + snap.cpr.toFixed(2) + (snap.cpr < 1 ? " (<1.0, qualitative brain-sparing flag)." : "."));
     if (snap.mcapsvMom != null && snap.mcapsvMom >= 1.5) bits.push("MCA-PSV " + snap.mcapsvMom.toFixed(2) + " MoM meets Mari\u2019s anaemia-risk threshold. Correlate, do not treat from this number alone.");
     if (snap.placOs) bits.push("Placenta: " + snap.placOs + ".");
+    if (snap.placGrade) bits.push("Placental grade: " + snap.placGrade + " (Grannum).");
     if (snap.cx != null) {
       bits.push("Transvaginal cervical length " + snap.cx.toFixed(1) + " mm" + (snap.cx < 25 ? " (below the 25 mm short-cervix band used before 24 weeks \u2014 not a labour diagnosis)." : ".") );
     }
@@ -14818,6 +14967,7 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
     if (s.approach) put("ex-approach", s.approach);
     put("ex-fetuses", s.fetuses); put("ex-cardiac", s.cardiac); put("ex-presentation", s.presentation);
     put("ex-lie", s.lie); put("ex-move", s.move); put("ex-plac-os", s.placOs);
+    put("ex-plac-grade", s.placGrade);
     if (s.cx != null) put("ex-cx", s.cx);
     if (s.fhrEx != null) put("ex-fhr", s.fhrEx);
     if (s.bpd != null) put("b-bpd", s.bpd);
@@ -15679,7 +15829,7 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
     if (typeof syncMultiSlots === "function") syncMultiSlots(snap);
     var placHost = document.getElementById("plac-out");
     if (placHost) {
-      var pln = placentaContext({ site: snap.placSite, os: snap.placOs, edgeMm: snap.placEdge, cord: snap.placCord, shape: snap.placShape, presentation: snap.presentation, gaDays: snap.gaDays, move: snap.move });
+      var pln = placentaContext({ site: snap.placSite, os: snap.placOs, edgeMm: snap.placEdge, cord: snap.placCord, shape: snap.placShape, grade: snap.placGrade, presentation: snap.presentation, gaDays: snap.gaDays, move: snap.move });
       placHost.innerHTML = pln.length ? pln.map(function (l) { return '<p class="note">' + fEsc(l) + "</p>"; }).join("") : "";
     }
     set("exam-miss", dontMissHtml());
@@ -16114,7 +16264,7 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
   }
   function wireExam() {
     buildMultiSlots();
-    ["ex-name","ex-indication","ex-approach","ex-pid","ex-initials","ex-fetuses","ex-order-n","ex-chorion","ex-cardiac","ex-presentation","ex-lie","ex-move","ex-plac-os","ex-plac-site","ex-plac-edge","ex-cord","ex-plac-shape","ex-cx","ex-fhr"].forEach(function (id) {
+    ["ex-name","ex-indication","ex-approach","ex-pid","ex-initials","ex-fetuses","ex-order-n","ex-chorion","ex-cardiac","ex-presentation","ex-lie","ex-move","ex-plac-os","ex-plac-site","ex-plac-edge","ex-cord","ex-plac-shape","ex-plac-grade","ex-cx","ex-fhr"].forEach(function (id) {
       var el = document.getElementById(id);
       if (!el) return;
       el.addEventListener("change", renderExamWrap);
@@ -17896,7 +18046,7 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", function () {
     if (window.self !== window.top) return;
-    var reg = function () { navigator.serviceWorker.register("sw.js?v=105").catch(function () {}); };
+    var reg = function () { navigator.serviceWorker.register("sw.js?v=106").catch(function () {}); };
     if ("requestIdleCallback" in window) requestIdleCallback(reg, { timeout: 2500 });
     else setTimeout(reg, 800);
   });

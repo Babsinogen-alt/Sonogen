@@ -39,6 +39,13 @@ function normalise(s) {
        diffing the two hashed strings, not by guessing. Drop both. */
     .replace(/\sdata-(wired|a11y)="1"/g, "")
     .replace(/\b\d+ of \d+ abbreviations shown\b/, "<COUNT> abbreviations shown")
+    /* "Case of the day" rotates on the day index (Date.now()/86400000), so its
+       title and hook change with the calendar, not with the app. Keep the card
+       and its affordances in the hash; drop only the day's payload. */
+    .replace(/(<div class="card-title">Case of the day<\/div>)<p><strong>[^<]*<\/strong><\/p><p class="note">[^<]*<\/p>/, "$1<CASE-OF-THE-DAY>")
+    /* The follicle form defaults its scan date to today, so the echoed line
+       under the form changes at midnight even with every input pinned. */
+    .replace(/This scan: \d{1,2} [A-Z][a-z]+ \d{4}/, "This scan: <DATE>")
     .replace(/\s+/g, " ")
     .trim();
 }
@@ -68,6 +75,11 @@ function normalise(s) {
       const put = (id, v) => { const el = d.getElementById(id); if (el) { el.value = v; el.dispatchEvent(new w.Event("input", { bubbles: true })); el.dispatchEvent(new w.Event("change", { bubbles: true })); } };
       put("d-lmp", "2026-03-02"); put("b-bpd", "8.4"); put("b-hc", "30.2"); put("b-ac", "28.9"); put("b-fl", "6.5");
       put("dp-wk", "32"); put("dp-uapi", "1.1"); put("dp-mcapi", "1.6"); put("dp-mcapsv", "55");
+      /* The scan date defaults to today, which moves EDD, GA-at-scan and the
+         follicle "This scan:" line every midnight — the drift that used to
+         make a correct build fail the day after it was baselined. Pin it the
+         same way LMP is pinned: a fixed input, not a masked output. */
+      put("ex-date", "2026-12-14"); put("d-scandate", "2026-12-14"); put("f-scan-date", "2026-12-14");
       w.eval("if (typeof SNAP_IDS !== 'undefined') 0;");
     } catch (e) {}
   };
