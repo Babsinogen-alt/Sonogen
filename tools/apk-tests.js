@@ -202,6 +202,10 @@ ok(/id="install-android"[^>]*href="sonogen\.apk"/.test(pageHtml), "the page link
 ok(!/install\.hidden = true/.test(pageHtml), "the link is never unconditionally hidden");
 ok(/html\[data-in-apk\]\s+#install-android\s*,\s*html\[data-in-apk\]\s+#apk-note\s*\{\s*display:\s*none\s*!important/.test(pageHtml),
    "the download is hidden only when the page is running inside the APK container");
+ok(/html\[data-in-apk\]\s+#install-pwa\s*\{\s*display:\s*none\s*!important/.test(pageHtml),
+   "the browser Install button is hidden inside the APK container too");
+ok(/#install-pwa\[hidden\]\s*\{\s*display:\s*none\s*!important/.test(pageHtml),
+   "the Install button honours [hidden] over the button style");
 ok(/location\.protocol\s*===\s*"file:"/.test(pageHtml) && /android_asset/.test(pageHtml),
    "the container is detected from the wrapper's file:///android_asset/ URL");
 ok(/uninstall it first/i.test(pageHtml), "the page warns that the 2025 install must be removed first");

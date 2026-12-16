@@ -38,5 +38,31 @@
     "productivity"
   ],
   "lang": "en",
-  "dir": "ltr"
+  "dir": "ltr",
+  "shortcuts": [
+    {
+      "name": "Continue",
+      "short_name": "Continue",
+      "url": "./index.html#home",
+      "description": "Saved visits and drafts"
+    },
+    {
+      "name": "Biometry",
+      "short_name": "Biometry",
+      "url": "./index.html#biometry",
+      "description": "Enter measurements"
+    },
+    {
+      "name": "Anomaly scan",
+      "short_name": "Anomaly",
+      "url": "./index.html#anomaly",
+      "description": "Anatomy checklist and markers"
+    },
+    {
+      "name": "Report",
+      "short_name": "Report",
+      "url": "./index.html#report",
+      "description": "Read and print the report"
+    }
+  ]
 }

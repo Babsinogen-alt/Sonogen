@@ -1785,6 +1785,93 @@ function eq(a, b, name) { ok(a === b, name, { got: a, want: b }); }
     w.localStorage.removeItem("babsinogen.draft.v1");
   }
 
+  /* ---------- 3.62.0: twin NT parity, PWA install, draft-trim notice ---------- */
+  {
+    const setv = (id, v) => {
+      const el = d.getElementById(id);
+      if (!el) return false;
+      if (el.type === "checkbox") { el.checked = !!v; el.dispatchEvent(new w.Event("change", { bubbles: true })); }
+      else { el.value = v; el.dispatchEvent(new w.Event(el.tagName === "SELECT" ? "change" : "input", { bubbles: true })); }
+      return true;
+    };
+
+    /* Twin NT — the twin slots read NT but never classified it. */
+    w.__showTab("exam"); await sleep(150);
+    w.setPregnancyCount(2); await sleep(200);
+    ok(!!d.getElementById("twA-nt"), "twin slots render when the count is 2");
+    setv("twA-nt", "3.8");
+    let f = w.readOneFetus(0);
+    ok(!!f, "readOneFetus reads fetus A");
+    let ntNote = f ? w.__fetusStructureNotes(f, 13).find((n) => /nuchal translucency 3\.8/.test(n.text)) : null;
+    ok(!!ntNote && ntNote.level === "warn", "twin NT 3.8 classifies as warn", ntNote && ntNote.text);
+    setv("twA-nt", "8.6");
+    f = w.readOneFetus(0);
+    ntNote = f ? w.__fetusStructureNotes(f, 13).find((n) => /nuchal translucency 8\.6/.test(n.text)) : null;
+    ok(!!ntNote && ntNote.level === "danger", "twin NT 8.6 classifies as danger", ntNote && ntNote.text);
+    setv("twA-nt", "2.2");
+    f = w.readOneFetus(0);
+    ntNote = f ? w.__fetusStructureNotes(f, 13).find((n) => /nuchal translucency/.test(n.text)) : null;
+    ok(!ntNote, "a normal twin NT produces no note");
+    w.setPregnancyCount(1); await sleep(150);
+
+    /* PWA shortcuts — every target must be a real panel. */
+    const manifest = JSON.parse(require("fs").readFileSync(require("path").join(__dirname, "..", "manifest.json"), "utf8"));
+    ok(Array.isArray(manifest.shortcuts) && manifest.shortcuts.length === 4, "the manifest offers four shortcuts",
+      manifest.shortcuts && manifest.shortcuts.length);
+    (manifest.shortcuts || []).forEach((sc) => {
+      const tab = String(sc.url || "").split("#")[1] || "";
+      ok(!!d.getElementById("view-" + tab), "shortcut target is a real panel: " + tab);
+    });
+    /* Deep links already route through hashchange — prove it end to end. */
+    w.location.hash = "#organ"; await sleep(120);
+    eq(w.__currentTab, "organ", "a hash deep link switches panels");
+    w.location.hash = "#home"; await sleep(100);
+
+    /* Install button — appears only when the browser offers a prompt. */
+    const ipw = d.getElementById("install-pwa");
+    ok(!!ipw && ipw.hidden === true, "the install button starts hidden");
+    let prompted = false;
+    const ev = new w.Event("beforeinstallprompt", { cancelable: true });
+    ev.prompt = () => { prompted = true; return Promise.resolve({ outcome: "accepted" }); };
+    w.dispatchEvent(ev);
+    await sleep(50);
+    ok(ipw && ipw.hidden === false, "the install button appears when a prompt is offered");
+    if (ipw) ipw.click();
+    await sleep(80);
+    ok(prompted, "clicking Install calls prompt()");
+    ok(ipw && ipw.hidden === true, "the install button hides after use");
+    w.dispatchEvent(new w.Event("appinstalled"));
+    await sleep(30);
+    ok(ipw && ipw.hidden === true, "the install button stays hidden after appinstalled");
+
+    /* Draft trim — capped at 12, but never silently. */
+    const seed = [];
+    for (let i = 1; i <= 12; i++) {
+      seed.push({ _draftId: "dt" + i, _draftAt: "2026-12-0" + (i < 10 ? "1" : "2") + "T09:00:00.000Z", status: "draft", pid: "P" + i, indication: "trim probe" });
+    }
+    w.localStorage.setItem("babsinogen.drafts.v1", JSON.stringify(seed));
+    w.localStorage.removeItem("babsinogen.drafts-trim.v1");
+    const pidEl = d.getElementById("ex-pid");
+    if (pidEl) pidEl.value = "TRIM-1";
+    w.__saveDraftNow(); await sleep(60);
+    const pile = JSON.parse(w.localStorage.getItem("babsinogen.drafts.v1") || "[]");
+    eq(pile.length, 12, "the draft pile stays capped at 12", pile.length);
+    ok(!pile.some((r) => r._draftId === "dt1"), "the oldest draft was the one dropped");
+    ok(!!w.localStorage.getItem("babsinogen.drafts-trim.v1"), "the trim is recorded for Home");
+    w.__showTab("home"); await sleep(180);
+    const trimNote = d.getElementById("draft-trim-note");
+    ok(!!trimNote && /newest 12/.test(trimNote.textContent), "Home shows the draft-trim notice", trimNote && trimNote.textContent.slice(0, 80));
+    const trimDismiss = d.getElementById("draft-trim-dismiss");
+    ok(!!trimDismiss, "the notice offers a Dismiss button");
+    if (trimDismiss) {
+      trimDismiss.click(); await sleep(50);
+      ok(!d.getElementById("draft-trim-note"), "dismiss removes the notice");
+      ok(!w.localStorage.getItem("babsinogen.drafts-trim.v1"), "dismiss clears the recorded trim");
+    }
+    w.localStorage.removeItem("babsinogen.drafts.v1");
+    w.localStorage.removeItem("babsinogen.draft.v1");
+  }
+
     const real = errs.filter((e) => !/scrollTo|createObjectURL|Not implemented: Window's prompt/.test(e));
   ok(real.length === 0, "no runtime errors across the audit flows", real.slice(0, 5));
 

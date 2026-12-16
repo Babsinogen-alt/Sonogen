@@ -122,6 +122,8 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
   /* Inside the APK's WebView this page IS the app: never offer the APK for
      download from inside itself. The website keeps both. */
   html[data-in-apk] #install-android, html[data-in-apk] #apk-note { display: none !important; }
+  html[data-in-apk] #install-pwa { display: none !important; }
+  #install-pwa[hidden] { display: none !important; }
   #undo-toast.show { opacity: 1; transform: translate(-50%, 0); }
   #undo-toast .undo-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #undo-toast button {
@@ -912,9 +914,10 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
     <button type="button" class="btn-primary" id="new-exam">New examination</button>
     <div class="btn-row" id="home-utility">
       <a class="btn-ghost" id="install-android" href="sonogen.apk" download="Sonogen.apk" aria-describedby="apk-note" style="display:inline-flex;align-items:center;text-decoration:none">Download the Android app (.apk)</a>
-      <p class="note" id="apk-note" style="margin:8px 0 0;">This APK is the same version you are reading now, and it works offline. Open the file after downloading and allow installs from your browser when Android asks. If you already have any Sonogen older than 3.61.0, uninstall it first — this build was signed with a fresh key, so Android refuses to update over an older signature (a signature mismatch, not a corrupt file). Exports you saved before uninstalling stay in your downloads. Builds from 3.61.0 on share one key and will update normally. Prefer not to sideload? <strong>Add to Home screen</strong> in Chrome always follows the live site.</p>
+      <p class="note" id="apk-note" style="margin:8px 0 0;">This APK is the same version you are reading now, and it works offline. Open the file after downloading and allow installs from your browser when Android asks. If Android refuses to install it over an existing Sonogen, uninstall it first — that is a signature mismatch, not a corrupt file, and the old app goes with it. Exports you saved before uninstalling stay in your downloads. Prefer not to sideload? <strong>Add to Home screen</strong> in Chrome always follows the live site.</p>
       <button type="button" class="btn-ghost" id="home-backup">Export backup</button>
       <button type="button" class="btn-ghost" id="home-search">Search</button>
+      <button type="button" class="btn-ghost" id="install-pwa" hidden>Install app</button>
     </div>
     <p class="note" id="home-stats" style="margin:8px 2px 14px"></p>
     <div id="home-body"></div>
@@ -2237,7 +2240,8 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
     <p class="disclaimer">MEDICAL DISCLAIMER: Sonogen is decision support for qualified healthcare professionals. It does not replace clinical judgement, institutional protocol, or direct patient evaluation. It is not FDA-cleared or CE-marked as a medical device. Reference ranges come from published literature and may not fit every population. Verify critical measurements before acting. Use at professional risk.</p>
     <p>Sources for every formula and threshold live in the References section. No accounts, no tracking, no cloud — data stay on this device (HIPAA/GDPR-minded: clearing site data deletes them).</p>
     
-    <p class="note">Sonogen 3.61.0 · Clinical sonography companion. This release fixes the app's memory of your findings: organ measurements survive switching sections, saved records and drafts keep every anomaly and organ section you filled instead of only the one on screen, those edits autosave into the draft, and the report carries every section you completed. Liver echotexture and fatty change, kidney SFU hydronephrosis grade, and scrotal varicocele / Valsalva reflux grading were added as descriptive fields. No formula, threshold or reference range changed.</p>
+    <p class="note">Sonogen 3.62.0 · Clinical sonography companion. This release completes the twins: nuchal translucency now gets the same cited call for each fetus that it always had for a singleton. The site adds one-tap home-screen shortcuts (Continue, Biometry, Anomaly, Report) and an Install button when the browser offers one, and the draft list now says so instead of quietly dropping the oldest beyond twelve. No formula, threshold or reference range changed.</p>
+    <p class="note" hidden>Sonogen 3.61.0 · Clinical sonography companion. This release fixes the app's memory of your findings: organ measurements survive switching sections, saved records and drafts keep every anomaly and organ section you filled instead of only the one on screen, those edits autosave into the draft, and the report carries every section you completed. Liver echotexture and fatty change, kidney SFU hydronephrosis grade, and scrotal varicocele / Valsalva reflux grading were added as descriptive fields. No formula, threshold or reference range changed.</p>
     <p class="note" hidden>Sonogen 3.59.0 · Clinical sonography companion. This release fixes what the Android app actually ships: the installed app now really contains the teaching banks and the folliculometry folder editor the build had been dropping on the floor, the formula self-test waits for those banks instead of dying when they are slow or absent, the offline cache includes the privacy page and the browser is asked to keep this device's stored data. Nothing else about a formula, a threshold or a reference range changed.</p>
     <p class="note" hidden>Sonogen 3.58.0 · Clinical sonography companion. This release makes the Android app behave like the site: the download button no longer appears inside the installed app, every delete and restore now asks in a dialog drawn by the page itself (the old browser prompt was silently cancelled inside the app, so nothing deleted), and mean sac diameter dates a pregnancy again when there is no crown-rump length — it still yields to a CRL whenever one is present. Nothing else about a formula, a threshold or a reference range changed.</p>
     <p class="note" hidden>Sonogen 3.56.0 · Clinical sonography companion. A white page, a version history removed, and four fields added where the app was asking a clinician to hold something in their head. Nothing about a formula, a threshold or a reference range changed.</p>
@@ -2282,7 +2286,7 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
   /* If the device report says the script did not run, this line is what makes
      that provable: it is reached once the whole 1.1 MB body has parsed. */
   window.__sonogenScriptRan = true;
-  window.__BUILD = "3.61.0";
+  window.__BUILD = "3.62.0";
   /* "Icons not responding" is, mechanically, "this control has no listener".
      Record which nodes ever received one, so the device report can say how
      many controls were actually connected on the machine that is failing
@@ -3282,6 +3286,13 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
       if (f.lemon) parts.push("lemon sign");
       if (f.spine) parts.push("spinal defect");
       add("danger", parts.join(" + ") + ". Pattern associated with Chiari II and an open spinal defect. Not a complete spine report.");
+    }
+    /* Twin NT parity (3.62.0): the singleton path has always classified NT
+       with the cited bands; the twin slots read NT but dropped it here. Only
+       non-ok calls become notes, matching how this function treats the rest. */
+    if (f.nt != null && isFinite(f.nt)) {
+      var ntc = classifyNT(f.nt);
+      if (ntc.cls !== "ok") add(ntc.cls === "danger" ? "danger" : "warn", "nuchal translucency " + f.nt.toFixed(1) + " mm \u2014 " + ntc.label + ".");
     }
     if (f.nasal === "absent" || f.nasal === "hypoplastic") add("warn", "nasal bone " + f.nasal + ". A marker, not a diagnosis.");
     if (f.nf != null && isFinite(f.nf) && f.nf >= 6) {
@@ -13184,7 +13195,17 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
     return loadList(DRAFTS_KEY);
   }
   function saveDrafts(rows) {
-    try { localStorage.setItem(DRAFTS_KEY, JSON.stringify((rows || []).slice(-12))); return true; }
+    rows = rows || [];
+    var keep = rows.slice(-12);
+    if (rows.length > keep.length) {
+      /* The cap protects storage, but dropping drafts quietly loses work
+         (3.62.0): record the trim, announce it, and let Home show it. */
+      try {
+        localStorage.setItem("babsinogen.drafts-trim.v1", JSON.stringify({ n: rows.length - keep.length, at: new Date().toISOString() }));
+      } catch (eT) {}
+      announce("Draft list keeps the newest 12. " + (rows.length - keep.length) + " older draft" + (rows.length - keep.length === 1 ? " was" : "s were") + " removed \u2014 export a backup to keep everything.");
+    }
+    try { localStorage.setItem(DRAFTS_KEY, JSON.stringify(keep)); return true; }
     catch (e) { storageFailed("drafts"); return false; }
   }
   function nextRevision(prev) {
@@ -15485,6 +15506,13 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
     var blurbs = HOME_GROUPS;
     var focus = window.__homeOpen || "";
     var html = "";
+    /* Draft-trim notice (3.62.0): set by saveDrafts when the 12-draft cap
+       dropped rows, so the loss is visible where the drafts are listed. */
+    var trimInfo = null;
+    try { trimInfo = JSON.parse(localStorage.getItem("babsinogen.drafts-trim.v1") || "null"); } catch (eTrim) {}
+    if (trimInfo && trimInfo.n) {
+      html += '<p class="note" id="draft-trim-note">Keeping the newest 12 drafts \u2014 ' + trimInfo.n + ' older draft' + (trimInfo.n === 1 ? " was" : "s were") + ' removed. Export a backup to keep everything. <button type="button" class="btn-ghost" id="draft-trim-dismiss" style="display:inline-flex;padding:2px 10px;font-size:12px;margin-left:6px;">Dismiss</button></p>';
+    }
     var device = "";
     var recents = loadExamStore().slice(-4).reverse();
     if (recents.length) {
@@ -15581,6 +15609,12 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
       '<p class="note">Not a medical device. Decision support only: it organises measurements against cited ranges and does not diagnose. Every threshold carries its source under About \u2192 References, and the review ledger states what was re-read and when.</p>' +
       '</details>';
     set("home-body", html);
+    var trimBtn = document.getElementById("draft-trim-dismiss");
+    if (trimBtn) trimBtn.addEventListener("click", function () {
+      try { localStorage.removeItem("babsinogen.drafts-trim.v1"); } catch (eTd) {}
+      var n = document.getElementById("draft-trim-note");
+      if (n && n.parentNode) n.parentNode.removeChild(n);
+    });
     document.querySelectorAll("#home-body [data-exam]").forEach(function (b) {
       b.addEventListener("click", function () { startExam(b.getAttribute("data-exam")); });
     });
@@ -17919,6 +17953,7 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
     window.__buildReportSections = buildReportSections;
     window.__organStoreRef = function () { return organStore; };
     window.__anomalyStoreRef = function () { return anomalyStore; };
+    window.__fetusStructureNotes = fetusStructureNotes;
     window.__protoViewItems = protoViewItems;
     window.__surveyHtml = surveyHtml;
     window.__interpretQ = interpretMeasureQuery;
@@ -18185,7 +18220,7 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", function () {
     if (window.self !== window.top) return;
-    var reg = function () { navigator.serviceWorker.register("sw.js?v=107").catch(function () {}); };
+    var reg = function () { navigator.serviceWorker.register("sw.js?v=108").catch(function () {}); };
     if ("requestIdleCallback" in window) requestIdleCallback(reg, { timeout: 2500 });
     else setTimeout(reg, 800);
   });
@@ -18233,6 +18268,40 @@ if ("serviceWorker" in navigator) {
   setTimeout(hide, 1600);
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", afterPaint);
   else afterPaint();
+})();
+
+/* =========================================================================
+   INSTALL PROMPT (3.62.0)
+   Chrome/Edge offer a one-tap install when the manifest qualifies. Capture
+   the prompt instead of letting it pass, show an Install button on Home, and
+   stay out of the way everywhere it never fires (iOS, the APK itself).
+   ========================================================================= */
+(function () {
+  var btn = document.getElementById("install-pwa");
+  if (!btn) return;
+  var deferred = null;
+  window.addEventListener("beforeinstallprompt", function (e) {
+    try { e.preventDefault(); } catch (eP) {}
+    deferred = e;
+    btn.hidden = false;
+  });
+  btn.addEventListener("click", function () {
+    if (!deferred) return;
+    var p = null;
+    try { p = deferred.prompt(); } catch (ePr) {}
+    deferred = null;
+    btn.hidden = true;
+    if (p && typeof p.then === "function") {
+      p.then(function (ch) {
+        try { announce(ch && ch.outcome === "accepted" ? "Installing Sonogen." : "Install dismissed."); } catch (eA) {}
+      }).catch(function () {});
+    }
+  });
+  window.addEventListener("appinstalled", function () {
+    deferred = null;
+    btn.hidden = true;
+    try { announce("Sonogen installed."); } catch (eAi) {}
+  });
 })();
 
 /* =========================================================================
