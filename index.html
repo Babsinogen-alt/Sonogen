@@ -802,6 +802,103 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
     .cert-wrap .cert-name { font-size: 22px; margin: 18px 0 8px; }
     .jump-overlay, .boot-splash, .crit-bar, #exam-bar { display: none !important; }
   }
+
+  /* ============================================================
+     3.63.0 visual pass — presentational only. All colours come from
+     the token palettes; the global reduced-motion block above still
+     cuts every transition added here.
+     ============================================================ */
+
+  /* Header on narrow screens: the name keeps its own line instead of
+     the tagline being squeezed between the logo and the status chip. */
+  @media (max-width: 560px) {
+    .title-row { flex-wrap: wrap; row-gap: 8px; }
+    .title-row > div:first-of-type { flex: 1 1 55% !important; }
+    #net-chip { margin-left: auto; }
+  }
+  .header { margin-bottom: 16px; }
+
+  /* The search control draws its own icon — no emoji font required. */
+  #jump-open { display: inline-flex; align-items: center; gap: 7px; }
+  #jump-open .jump-ico { width: 15px; height: 15px; flex: 0 0 auto; }
+
+  /* The dock floats as a rounded instrument bar; the current tab wears
+     the solid brand fill (on-accent on accent-fill measures 5.12:1 light
+     / 15.7:1 dark, both AA). */
+  .dock {
+    left: 10px; right: 10px; bottom: 10px;
+    border: 1px solid var(--line); border-radius: 22px;
+    box-shadow: 0 12px 34px rgba(26, 39, 68, 0.16), 0 2px 8px rgba(26, 39, 68, 0.08);
+    gap: 4px; padding: 6px;
+    padding-bottom: calc(6px + env(safe-area-inset-bottom));
+  }
+  .dock button {
+    border-radius: 16px; font-size: 11.5px;
+    transition: background 160ms var(--ease), color 160ms var(--ease), transform 120ms var(--ease);
+  }
+  .dock button:active { transform: scale(0.95); }
+  .dock button.on {
+    color: var(--on-accent); background: var(--accent-fill);
+    box-shadow: 0 4px 14px color-mix(in srgb, var(--accent-fill) 34%, transparent);
+  }
+
+  /* On a wide screen the dock centres itself as a floating bar instead
+     of stretching the full viewport. (After the base override above so
+     left/right win the cascade.) */
+  @media (min-width: 721px) {
+    .dock {
+      left: 50%; right: auto;
+      width: min(760px, calc(100% - 40px));
+      transform: translateX(-50%);
+    }
+  }
+
+  /* The APK download note keeps every pinned word but reads as a tidy
+     footnote: smaller, panelled, hairlined — not a wall of prose. */
+  #apk-note {
+    font-size: 12px; line-height: 1.55;
+    background: var(--panel2); border: 1px solid var(--line);
+    border-radius: 14px; padding: 10px 12px;
+  }
+
+  /* Launcher rows: accent chevron, deeper hover shadow (ring kept). */
+  .launch-chev { color: var(--accent); }
+  .launch-row:hover {
+    box-shadow: 0 0 0 1px rgba(26, 39, 68, 0.05), 0 14px 30px rgba(26, 39, 68, 0.12);
+  }
+
+  /* Buttons gain depth: a lifted gradient on the primary, a tinted
+     edge on ghost actions. */
+  .btn-primary {
+    background: linear-gradient(180deg,
+      color-mix(in srgb, var(--accent-fill) 90%, var(--paper)), var(--accent-fill));
+    box-shadow: 0 6px 18px color-mix(in srgb, var(--accent-fill) 30%, transparent),
+      inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  }
+  @media (hover: hover) {
+    .btn-primary:hover { filter: brightness(1.06); }
+    .btn-ghost:hover {
+      background: color-mix(in srgb, var(--accent) 6%, var(--panel));
+      border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+    }
+  }
+  .btn-ghost {
+    border: 1px solid var(--line);
+    transition: background 160ms var(--ease), border-color 160ms var(--ease);
+  }
+
+  /* Section kickers breathe a little more. */
+  .home-kicker { letter-spacing: 0.14em; }
+
+  /* Selection and the scrollbar take the house accent. */
+  ::selection { background: color-mix(in srgb, var(--accent) 26%, transparent); }
+  html { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--accent) 38%, transparent) transparent; }
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb {
+    background: color-mix(in srgb, var(--accent) 32%, transparent);
+    border-radius: 999px; border: 2px solid transparent; background-clip: padding-box;
+  }
 </style>
 </head>
 <body>
@@ -895,7 +992,7 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
         <button type="button" class="icon-btn" id="fs-down" aria-label="Smaller text" title="Smaller text">A−</button>
         <button type="button" class="icon-btn" id="fs-up" aria-label="Larger text" title="Larger text">A+</button>
       </div>
-      <button type="button" class="icon-btn" id="jump-open" aria-label="Search modules, patients, saved visits, and measurements" title="Search (press /)" aria-haspopup="dialog" aria-controls="jump-overlay" aria-expanded="false"><span aria-hidden="true">🔍</span> <span class="jump-open-text">Search</span></button>
+      <button type="button" class="icon-btn" id="jump-open" aria-label="Search modules, patients, saved visits, and measurements" title="Search (press /)" aria-haspopup="dialog" aria-controls="jump-overlay" aria-expanded="false"><svg class="jump-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.4 15.4 21 21"/></svg><span class="jump-open-text">Search</span></button>
     </div>
   </header>
 
@@ -2240,7 +2337,8 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
     <p class="disclaimer">MEDICAL DISCLAIMER: Sonogen is decision support for qualified healthcare professionals. It does not replace clinical judgement, institutional protocol, or direct patient evaluation. It is not FDA-cleared or CE-marked as a medical device. Reference ranges come from published literature and may not fit every population. Verify critical measurements before acting. Use at professional risk.</p>
     <p>Sources for every formula and threshold live in the References section. No accounts, no tracking, no cloud — data stay on this device (HIPAA/GDPR-minded: clearing site data deletes them).</p>
     
-    <p class="note">Sonogen 3.62.0 · Clinical sonography companion. This release completes the twins: nuchal translucency now gets the same cited call for each fetus that it always had for a singleton. The site adds one-tap home-screen shortcuts (Continue, Biometry, Anomaly, Report) and an Install button when the browser offers one, and the draft list now says so instead of quietly dropping the oldest beyond twelve. No formula, threshold or reference range changed.</p>
+    <p class="note">Sonogen 3.63.0 · Clinical sonography companion. This release is about how the app looks: on a phone the header no longer squeezes the tagline between the logo and the status chip, the bottom bar floats as a rounded dock with a solid accent on the current tab, the download note reads as a tidy footnote instead of a wall of text, exam rows gain an accent chevron and a deeper hover, buttons gain depth, and the search control draws its own icon instead of borrowing an emoji. No formula, threshold or reference range changed.</p>
+    <p class="note" hidden>Sonogen 3.62.0 · Clinical sonography companion. This release completes the twins: nuchal translucency now gets the same cited call for each fetus that it always had for a singleton. The site adds one-tap home-screen shortcuts (Continue, Biometry, Anomaly, Report) and an Install button when the browser offers one, and the draft list now says so instead of quietly dropping the oldest beyond twelve. No formula, threshold or reference range changed.</p>
     <p class="note" hidden>Sonogen 3.61.0 · Clinical sonography companion. This release fixes the app's memory of your findings: organ measurements survive switching sections, saved records and drafts keep every anomaly and organ section you filled instead of only the one on screen, those edits autosave into the draft, and the report carries every section you completed. Liver echotexture and fatty change, kidney SFU hydronephrosis grade, and scrotal varicocele / Valsalva reflux grading were added as descriptive fields. No formula, threshold or reference range changed.</p>
     <p class="note" hidden>Sonogen 3.59.0 · Clinical sonography companion. This release fixes what the Android app actually ships: the installed app now really contains the teaching banks and the folliculometry folder editor the build had been dropping on the floor, the formula self-test waits for those banks instead of dying when they are slow or absent, the offline cache includes the privacy page and the browser is asked to keep this device's stored data. Nothing else about a formula, a threshold or a reference range changed.</p>
     <p class="note" hidden>Sonogen 3.58.0 · Clinical sonography companion. This release makes the Android app behave like the site: the download button no longer appears inside the installed app, every delete and restore now asks in a dialog drawn by the page itself (the old browser prompt was silently cancelled inside the app, so nothing deleted), and mean sac diameter dates a pregnancy again when there is no crown-rump length — it still yields to a CRL whenever one is present. Nothing else about a formula, a threshold or a reference range changed.</p>
@@ -2286,7 +2384,7 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
   /* If the device report says the script did not run, this line is what makes
      that provable: it is reached once the whole 1.1 MB body has parsed. */
   window.__sonogenScriptRan = true;
-  window.__BUILD = "3.62.0";
+  window.__BUILD = "3.63.0";
   /* "Icons not responding" is, mechanically, "this control has no listener".
      Record which nodes ever received one, so the device report can say how
      many controls were actually connected on the machine that is failing
@@ -18220,7 +18318,7 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", function () {
     if (window.self !== window.top) return;
-    var reg = function () { navigator.serviceWorker.register("sw.js?v=108").catch(function () {}); };
+    var reg = function () { navigator.serviceWorker.register("sw.js?v=109").catch(function () {}); };
     if ("requestIdleCallback" in window) requestIdleCallback(reg, { timeout: 2500 });
     else setTimeout(reg, 800);
   });
