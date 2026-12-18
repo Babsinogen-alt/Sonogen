@@ -113,14 +113,17 @@ checks.push({
   extra: filled.length ? filled.length + " occurrence(s)" : undefined
 });
 
-/* The page is white, at the operator's request (3.56.0). A cream page is the
-   thing that was asked out, and three warm radial pools over a cream base are
-   how it was cream, so all of it is asserted rather than described. */
+/* The page is warm paper, at the operator's request (3.64.0): a cream stock
+   (#F8F4EF) under pure-white cards, the way a fine medical textbook sits on a
+   desk. The white page of 3.56.0 was ordered by the same authority that has
+   now retired it, so the new intent is pinned just as tightly — including the
+   no-gradient rule, which keeps the warmth in the token instead of a wash. */
 {
-  checks.push({ ok: light.bg === "#FFFFFF", name: "light page background is white, not cream (" + light.bg + ")" });
-  checks.push({ ok: dark.bg !== "#FFFFFF", name: "dark theme keeps its own background (" + dark.bg + ")" });
+  checks.push({ ok: light.bg === "#F8F4EF", name: "light page background is the warm paper token (" + light.bg + ")" });
+  checks.push({ ok: light.panel === "#FFFFFF", name: "cards stay pure white on the cream page (" + light.panel + ")" });
+  checks.push({ ok: dark.bg !== "#F8F4EF" && dark.bg !== "#FFFFFF", name: "dark theme keeps its own background (" + dark.bg + ")" });
   const bodyRule = css.slice(css.indexOf("html, body {"), css.indexOf("}", css.indexOf("html, body {")));
-  checks.push({ ok: /background:\s*var\(--ink-page\)/.test(bodyRule), name: "the page paints the white token" });
+  checks.push({ ok: /background:\s*var\(--ink-page\)/.test(bodyRule), name: "the page paints the paper token" });
   const bodyStart = css.indexOf("  body {");
   const bodyBlock = bodyStart < 0 ? "" : css.slice(bodyStart, css.indexOf("\n  }", bodyStart));
   checks.push({
@@ -128,20 +131,14 @@ checks.push({
     name: "no page wash: the body carries no radial gradient",
     extra: (bodyBlock.match(/radial-gradient[^;]*/g) || []).slice(0, 2).join(" / ") || undefined
   });
-  /* A cream is a warm off-white: high red, lower blue, and not pure white.
-     White itself, neutral greys and the tinted label colour are not cream. */
-  const cream = Object.entries(light)
-    .filter(([, v]) => typeof v === "string" && /^#[0-9A-F]{6}$/i.test(v))
-    .filter(([, v]) => {
-      const r = parseInt(v.slice(1, 3), 16), b = parseInt(v.slice(5, 7), 16);
-      return v.toUpperCase() !== "#FFFFFF" && r > 240 && r - b >= 8;
-    })
-    .map(([k, v]) => k + ":" + v);
-  checks.push({
-    ok: cream.length === 0,
-    name: "no light palette token is still a warm cream",
-    extra: cream.join(" ") || undefined
-  });
+  /* The paper is warm — high red, lower blue. The card is not: it is the
+     white sheet laid on the stock and must stay neutral. */
+  const warm = (v) => {
+    const r = parseInt(v.slice(1, 3), 16), b = parseInt(v.slice(5, 7), 16);
+    return r > 240 && r - b >= 8;
+  };
+  checks.push({ ok: warm(light.bg), name: "the page token reads as warm paper" });
+  checks.push({ ok: !warm(light.panel), name: "the card token stays neutral white" });
 }
 
 const fails = checks.filter((c) => !c.ok);
