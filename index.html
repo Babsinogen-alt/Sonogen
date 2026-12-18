@@ -24,33 +24,33 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
 <meta name="apple-mobile-web-app-title" content="Sonogen">
 <style>
   :root {
-    /* The page is white. A card is a half-step off it so an edge reads as an
-       edge without the shadow doing all the work. Splash and status bar are
-       white too (manifest.json), or the app opens cream and turns white. */
+    /* The page is warm paper (3.64.0): a cream stock under pure-white cards,
+       the way a fine medical textbook sits on a desk. Splash and status bar
+       follow the same token (manifest.json) so the app never flashes white. */
     /* Native widgets (scrollbars, fields, select menus) follow the PAGE's
-       theme, not the operating system's: the app is white by default and
+       theme, not the operating system's: the app is warm by default and
        flips deliberately, so a dark OS setting must not paint the controls
-       dark under a white page. */
+       dark under a paper page. */
     color-scheme: light;
-    --bg: #FFFFFF;
-    --ink-page: #FFFFFF;
+    --bg: #F8F4EF;
+    --ink-page: #F8F4EF;
     --ink: #1A2744;
     --panel: #FFFFFF;
-    --panel2: #F4F6F8;
-    --line: #E2E6EA;
+    --panel2: #F3EEE6;
+    --line: #E6DED2;
     --phosphor: #C45C4A;
     /* --accent is the brand colour and is used for FILLS, BORDERS and large
        display numerals, where 3:1 is the requirement. Text at 11–14 px needs
        4.5:1, which #C45C4A does not reach on this paper (3.68 on the page,
-       4.10 on a card), so small text uses --accent-text. Measured values are
+       4.10 on a card, 3.87 on the cream page), so small text uses --accent-text. Measured values are
        in the comment so a future edit cannot quietly undo the contrast. */
     --accent: #C45C4A;
-    --accent-text: #A8473A;      /* 5.05 on page, 5.62 on card — WCAG AA */
+    --accent-text: #A8473A;      /* 5.30 on cream, 5.79 on card — WCAG AA */
     --accent-fill: #B34F3D;      /* filled buttons: 4.87 with --on-accent */
     --accent-2: #355F6B;
     --accent2: #355F6B;
     --signal: #B56A2B;           /* borders/marks only */
-    --signal-text: #96551C;      /* 5.08 on page, 5.64 on card — WCAG AA */
+    --signal-text: #96551C;      /* 5.32 on cream, 5.64 on card — WCAG AA */
     --danger: #B42318;
     --ok: #2F6F4E;
     --paper: #1A2744;
@@ -61,12 +61,16 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
     --fetus-2: #355F6B;
     --fetus-3: #1A2744;
     --fetus-4: #8C6239;
-    --shadow: 0 0 0 1px rgba(26, 39, 68, 0.06), 0 1px 2px rgba(26, 39, 68, 0.04), 0 10px 28px rgba(26, 39, 68, 0.06);
-    --mono: ui-monospace, "SF Mono", "Cascadia Code", "Roboto Mono", Menlo, Consolas, monospace;
-    --sans: "Segoe UI", "Avenir Next", "Helvetica Neue", -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
-    --display: Palatino, "Palatino Linotype", "Iowan Old Style", "Times New Roman", serif;
-    --radius-card: 20px;
-    --radius-control: 10px;
+    --shadow: 0 0 0 1px rgba(64, 48, 32, 0.05), 0 1px 2px rgba(64, 48, 32, 0.05), 0 12px 30px rgba(64, 48, 32, 0.07);
+    /* One typeface at every level (3.64.0): Times New Roman for body,
+       headings, labels, buttons, inputs, tables and the printed report.
+       The three role vars stay distinct so size, weight, case and tracking
+       keep carrying the hierarchy — never a second family. */
+    --mono: "Times New Roman", Times, "Liberation Serif", serif;
+    --sans: "Times New Roman", Times, "Liberation Serif", serif;
+    --display: "Times New Roman", Times, "Liberation Serif", serif;
+    --radius-card: 10px;
+    --radius-control: 8px;
     --motion-fast: 180ms;
     --ease: cubic-bezier(0.22, 1, 0.36, 1);
   }
@@ -147,7 +151,8 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
   #live-region { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   html, body { margin: 0; padding: 0; background: var(--ink-page); }
   body {
-    font-family: var(--sans); color: var(--paper); padding: 22px 16px 112px;
+    font-family: var(--sans); color: var(--paper); font-size: 15.5px; line-height: 1.62;
+    padding: 22px 16px 112px;
     /* viewport-fit=cover lets the page run under the sensor housing; hand
        that space back so the logo never sits behind a notch or camera
        cutout. env() is 0 wherever there is nothing to avoid, and a browser
@@ -155,14 +160,17 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
     padding-top: calc(22px + env(safe-area-inset-top, 0px));
     -webkit-text-size-adjust: 100%;
     -webkit-font-smoothing: antialiased;
-    /* No page wash. On white the three warm pools read as tinted paper, which
-       is exactly what this release removed. Colour is carried by the marks,
-       the type and the cards instead. */
+    /* No page wash. The warmth comes from the paper token itself, never
+       from gradients. Colour is carried by the marks, the type and the
+       cards laid on the stock. */
     background: var(--ink-page);
     background-attachment: fixed;
   }
   h1, h2, h3, p { margin: 0; }
-  h1, h2, h3 { text-wrap: balance; }
+  h1, h2, h3 {
+    text-wrap: balance; font-family: var(--display); font-weight: 700;
+    letter-spacing: -0.012em; line-height: 1.24;
+  }
   p { text-wrap: pretty; }
   button, input, select { font-family: inherit; }
   button:not(:disabled), [role="button"]:not(:disabled) { cursor: pointer; }
@@ -898,6 +906,75 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
   ::-webkit-scrollbar-thumb {
     background: color-mix(in srgb, var(--accent) 32%, transparent);
     border-radius: 999px; border: 2px solid transparent; background-clip: padding-box;
+  }
+
+  /* ============================================================
+     3.64.0 design system — the scholarly pass. One typeface (Times
+     New Roman) at every level, warm paper under white cards, an 8/10px
+     radius scale, and a calmer rhythm. Motion stays opacity + transform
+     under the global reduced-motion switch above.
+     ============================================================ */
+
+  /* Radius system: 10px surfaces, 8px controls, pills stay pills. */
+  .logo-mark { border-radius: 10px; }
+  .skip-link { border-radius: 8px; }
+  .launch-row { border-radius: 10px; padding: 18px; }
+  .log-entry { border-radius: 10px; }
+  .jump-box { border-radius: 10px; }
+  .crit-bar { border-radius: 10px; }
+  .btn-primary, .btn-ghost, .btn-danger, .icon-btn,
+  .sheet-grid button, .quiz-option, .quiz-nav button { border-radius: 8px; }
+  .quiz-option { padding: 15px 16px; }
+  .glance-row > div { border-radius: 8px; }
+  .bpp-item { border-radius: 8px; }
+  .f-chart svg { border-radius: 8px; }
+  .impression { border-radius: 0 8px 8px 0; }
+  .dock { border-radius: 16px; }
+  .dock button { border-radius: 10px; font-size: 12.5px; }
+
+  /* Spacing rhythm: 4/8-based, generous between sections. */
+  .card { padding: 24px; }
+  .field { margin-bottom: 16px; }
+  .field label { font-size: 13.5px; margin-bottom: 6px; }
+  .launch-list { gap: 12px; }
+  .home-kicker { font-size: 12px; letter-spacing: 0.16em; margin: 10px 0 12px; }
+  .btn-row { gap: 10px; }
+  .header { margin-bottom: 20px; }
+
+  /* Type scale for Times: it runs small on the x-height, so labels and
+     metadata sit a half-step larger than they did in the sans. */
+  .card-title { font-size: 14px; letter-spacing: 0.06em; font-weight: 700; }
+  .home-title { font-weight: 700; letter-spacing: -0.012em; line-height: 1.18; }
+  .title-row h1 { font-weight: 700; }
+  .launch-row strong { font-weight: 700; }
+  .chip { font-size: 12px; }
+  .badge { font-size: 13px; }
+  .note { font-size: 13.5px; }
+  .empty { font-size: 14px; font-style: italic; text-align: center; padding: 16px 4px; }
+  .tagline { font-size: 15.5px; }
+  .footer { font-size: 13.5px; }
+  .unit-toggle button { font-size: 12.5px; }
+  .more-group > summary { font-size: 11.5px; }
+  .sheet-head, .help-where { font-size: 11.5px; }
+  table.ref { font-size: 13px; }
+  table.ref th { font-size: 11.5px; letter-spacing: 0.08em; }
+  table.ref th, table.ref td { padding: 9px 10px; }
+
+  /* Buttons and results speak with confidence. */
+  .btn-primary { font-size: 15px; font-weight: 700; padding: 13px 16px; letter-spacing: 0.01em; }
+  .btn-ghost { font-weight: 700; }
+  .result-num { font-weight: 700; letter-spacing: -0.015em; }
+  .bpp-score { font-weight: 700; }
+
+  /* Focus: the accent underline firms up under the field, on top of the
+     global outline the a11y suite checks. */
+  .field .row:focus-within { border-bottom-color: var(--accent); box-shadow: 0 1px 0 0 var(--accent); }
+
+  /* Calm, consistent micro-motion on the small controls. */
+  .chip, .badge, .unit-toggle button, .icon-btn, .f-chip, .launch-row {
+    transition: background var(--motion-fast) var(--ease), color var(--motion-fast) var(--ease),
+      border-color var(--motion-fast) var(--ease), transform var(--motion-fast) var(--ease),
+      box-shadow var(--motion-fast) var(--ease);
   }
 </style>
 </head>
@@ -2337,7 +2414,8 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
     <p class="disclaimer">MEDICAL DISCLAIMER: Sonogen is decision support for qualified healthcare professionals. It does not replace clinical judgement, institutional protocol, or direct patient evaluation. It is not FDA-cleared or CE-marked as a medical device. Reference ranges come from published literature and may not fit every population. Verify critical measurements before acting. Use at professional risk.</p>
     <p>Sources for every formula and threshold live in the References section. No accounts, no tracking, no cloud — data stay on this device (HIPAA/GDPR-minded: clearing site data deletes them).</p>
     
-    <p class="note">Sonogen 3.63.0 · Clinical sonography companion. This release is about how the app looks: on a phone the header no longer squeezes the tagline between the logo and the status chip, the bottom bar floats as a rounded dock with a solid accent on the current tab, the download note reads as a tidy footnote instead of a wall of text, exam rows gain an accent chevron and a deeper hover, buttons gain depth, and the search control draws its own icon instead of borrowing an emoji. No formula, threshold or reference range changed.</p>
+    <p class="note">Sonogen 3.64.0 · Clinical sonography companion. This release re-types the whole app in Times New Roman on warm paper: white cards on a cream page, a tighter 8/10-pixel corner scale, calmer spacing and line height, and one typeface from the home screen to the printed report. No formula, threshold or reference range changed.</p>
+    <p class="note" hidden>Sonogen 3.63.0 · Clinical sonography companion. This release is about how the app looks: on a phone the header no longer squeezes the tagline between the logo and the status chip, the bottom bar floats as a rounded dock with a solid accent on the current tab, the download note reads as a tidy footnote instead of a wall of text, exam rows gain an accent chevron and a deeper hover, buttons gain depth, and the search control draws its own icon instead of borrowing an emoji. No formula, threshold or reference range changed.</p>
     <p class="note" hidden>Sonogen 3.62.0 · Clinical sonography companion. This release completes the twins: nuchal translucency now gets the same cited call for each fetus that it always had for a singleton. The site adds one-tap home-screen shortcuts (Continue, Biometry, Anomaly, Report) and an Install button when the browser offers one, and the draft list now says so instead of quietly dropping the oldest beyond twelve. No formula, threshold or reference range changed.</p>
     <p class="note" hidden>Sonogen 3.61.0 · Clinical sonography companion. This release fixes the app's memory of your findings: organ measurements survive switching sections, saved records and drafts keep every anomaly and organ section you filled instead of only the one on screen, those edits autosave into the draft, and the report carries every section you completed. Liver echotexture and fatty change, kidney SFU hydronephrosis grade, and scrotal varicocele / Valsalva reflux grading were added as descriptive fields. No formula, threshold or reference range changed.</p>
     <p class="note" hidden>Sonogen 3.59.0 · Clinical sonography companion. This release fixes what the Android app actually ships: the installed app now really contains the teaching banks and the folliculometry folder editor the build had been dropping on the floor, the formula self-test waits for those banks instead of dying when they are slow or absent, the offline cache includes the privacy page and the browser is asked to keep this device's stored data. Nothing else about a formula, a threshold or a reference range changed.</p>
@@ -2384,7 +2462,7 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
   /* If the device report says the script did not run, this line is what makes
      that provable: it is reached once the whole 1.1 MB body has parsed. */
   window.__sonogenScriptRan = true;
-  window.__BUILD = "3.63.0";
+  window.__BUILD = "3.64.0";
   /* "Icons not responding" is, mechanically, "this control has no listener".
      Record which nodes ever received one, so the device report can say how
      many controls were actually connected on the machine that is failing
@@ -18318,7 +18396,7 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", function () {
     if (window.self !== window.top) return;
-    var reg = function () { navigator.serviceWorker.register("sw.js?v=109").catch(function () {}); };
+    var reg = function () { navigator.serviceWorker.register("sw.js?v=110").catch(function () {}); };
     if ("requestIdleCallback" in window) requestIdleCallback(reg, { timeout: 2500 });
     else setTimeout(reg, 800);
   });
