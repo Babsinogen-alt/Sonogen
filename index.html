@@ -1134,6 +1134,25 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
     font-size: 15px;
   }
   .quiz-option, .help-item summary { font-size: 12.5px; }
+
+  /* ============================================================
+     3.67.0 — the shredding fix #module-map already had, given to
+     every table in a card. The card's overflow-wrap: anywhere (a
+     no-horizontal-overflow guarantee) collapses a table column's
+     min-content to a single character, so the label column of the
+     interpretation-rules tables printed "Baseline" as "Base/line"
+     and "OVARY" as "OVA/RY" — the jammed labels reported on the
+     folliculometry and impression sections. Inside tables words
+     now wrap normally and break only as a last resort, and the
+     label|description rules tables keep a real label column
+     beside their contents. Presentation only: no label text,
+     rule text, value or threshold changed, and no background
+     changed — cards and the report sheet stay white.
+     ============================================================ */
+  .card table th, .card table td { overflow-wrap: break-word; word-break: normal; }
+  .rules-table { table-layout: fixed; }
+  .rules-table th:first-child, .rules-table td:first-child { width: 34%; }
+  .foll-table th:first-child { white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -2572,7 +2591,8 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
     <p class="disclaimer">MEDICAL DISCLAIMER: Sonogen is decision support for qualified healthcare professionals. It does not replace clinical judgement, institutional protocol, or direct patient evaluation. It is not FDA-cleared or CE-marked as a medical device. Reference ranges come from published literature and may not fit every population. Verify critical measurements before acting. Use at professional risk.</p>
     <p>Sources for every formula and threshold live in the References section. No accounts, no tracking, no cloud — data stay on this device (HIPAA/GDPR-minded: clearing site data deletes them).</p>
     
-    <p class="note">Sonogen 3.66.0 · Clinical sonography companion. This release gives the serial-scan rows room to breathe, sets every running text to the download note's exact typesetting — one size, one rhythm, one typeface from the home screen down — and rebuilds the generated report as a typeset clinical document with ruled section heads and a marked impression. No formula, threshold or reference range changed.</p>
+    <p class="note">Sonogen 3.67.0 · Clinical sonography companion. This release stops the reference tables shredding their labels: every table in the app now wraps words normally instead of breaking them mid-letter, and the label columns keep a real width beside their contents, so "Baseline" reads as "Baseline" again. Cards, the page and the report sheet keep their backgrounds exactly as they were. No formula, threshold or reference range changed.</p>
+    <p class="note" hidden>Sonogen 3.66.0 · Clinical sonography companion. This release gives the serial-scan rows room to breathe, sets every running text to the download note's exact typesetting — one size, one rhythm, one typeface from the home screen down — and rebuilds the generated report as a typeset clinical document with ruled section heads and a marked impression. No formula, threshold or reference range changed.</p>
     <p class="note" hidden>Sonogen 3.65.0 · Clinical sonography companion. This release is pure typography: a textbook masthead over the header, a chapter rule under every section kicker, roman numerals on the examination list, tracked capitals on the dock, italic units on results, and hairline sheets for every card. No formula, threshold or reference range changed.</p>
     <p class="note" hidden>Sonogen 3.64.0 · Clinical sonography companion. This release re-types the whole app in Times New Roman on warm paper: white cards on a cream page, a tighter 8/10-pixel corner scale, calmer spacing and line height, and one typeface from the home screen to the printed report. No formula, threshold or reference range changed.</p>
     <p class="note" hidden>Sonogen 3.63.0 · Clinical sonography companion. This release is about how the app looks: on a phone the header no longer squeezes the tagline between the logo and the status chip, the bottom bar floats as a rounded dock with a solid accent on the current tab, the download note reads as a tidy footnote instead of a wall of text, exam rows gain an accent chevron and a deeper hover, buttons gain depth, and the search control draws its own icon instead of borrowing an emoji. No formula, threshold or reference range changed.</p>
@@ -2622,7 +2642,7 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
   /* If the device report says the script did not run, this line is what makes
      that provable: it is reached once the whole 1.1 MB body has parsed. */
   window.__sonogenScriptRan = true;
-  window.__BUILD = "3.66.0";
+  window.__BUILD = "3.67.0";
   /* "Icons not responding" is, mechanically, "this control has no listener".
      Record which nodes ever received one, so the device report can say how
      many controls were actually connected on the machine that is failing
@@ -18560,7 +18580,7 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", function () {
     if (window.self !== window.top) return;
-    var reg = function () { navigator.serviceWorker.register("sw.js?v=112").catch(function () {}); };
+    var reg = function () { navigator.serviceWorker.register("sw.js?v=113").catch(function () {}); };
     if ("requestIdleCallback" in window) requestIdleCallback(reg, { timeout: 2500 });
     else setTimeout(reg, 800);
   });
