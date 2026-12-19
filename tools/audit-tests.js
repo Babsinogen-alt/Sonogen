@@ -1092,6 +1092,14 @@ function eq(a, b, name) { ok(a === b, name, { got: a, want: b }); }
       ok(!/--bg:\s*#F4EFE6/i.test(sheet), "the old cream page token is gone");
       ok(!/rgba\(196, 92, 74, 0\.18\)/.test(sheet), "the warm page wash is gone from the stylesheet");
 
+      /* The table-shredding fix (3.67.0, hardened3.69.0): the card's
+         overflow-wrap: anywhere collapses a table column's min-content to
+         one character, so every card table must override it and the
+         label|description rules tables must keep a real label column.
+         Byte-pinned so a future edit cannot quietly restore the shreds. */
+      ok(/\.card table th, \.card table td \{ overflow-wrap: break-word; word-break: normal; \}/.test(sheet), "card tables wrap words normally (no mid-letter shreds)");
+      ok(/\.rules-table th:first-child, \.rules-table td:first-child \{ width: 37%; \}/.test(sheet), "the rules-table label column keeps a real width");
+
       /* 2. No changelog anywhere the reader can reach. */
       ok(!d.getElementById("changelog-card"), "there is no changelog card");
       ok(!/Changelog/.test(d.body.textContent), "the word Changelog appears nowhere in the rendered page");
