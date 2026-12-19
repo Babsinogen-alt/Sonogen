@@ -976,6 +976,83 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
       border-color var(--motion-fast) var(--ease), transform var(--motion-fast) var(--ease),
       box-shadow var(--motion-fast) var(--ease);
   }
+
+  /* ============================================================
+     3.65.0 — the connoisseur pass. Pure typography and editorial
+     detail, still one typeface: a textbook masthead, chapter rules,
+     roman numerals, tracked capitals, italic units. No text content
+     changes — counters are CSS-only, so the snapshot baselines
+     stay honest.
+     ============================================================ */
+
+  /* Masthead: hairline rule under the header, a larger wordmark, and
+     the deck set in italic the way a journal masthead sets it. */
+  .header { border-bottom: 1px solid var(--line); padding-bottom: 14px; }
+  .title-row h1 { font-size: 33px; letter-spacing: -0.025em; }
+  .tagline { font-style: italic; letter-spacing: 0.01em; }
+
+  /* Chapter rule: every section kicker leads into a hairline, the way
+     a printed chapter head does. */
+  .home-kicker { display: flex; align-items: center; gap: 14px; }
+  .home-kicker::after {
+    content: ""; flex: 1 1 auto; height: 1px;
+    background: color-mix(in srgb, var(--accent) 34%, transparent);
+  }
+
+  /* Sheets: cards and launch rows carry a hairline edge on the cream
+     page, so every surface reads as paper laid on paper. */
+  .card { border: 1px solid var(--line); }
+  .launch-row { border: 1px solid var(--line); }
+
+  /* Chapter numerals on the examination list — absolute-positioned so
+     the two-item flex layout (text, chevron) is untouched. */
+  .launch-list .launch-row { position: relative; padding-left: 46px; }
+  .launch-list .launch-row::before {
+    counter-increment: examrow;
+    content: counter(examrow, upper-roman) ".";
+    position: absolute; left: 17px; top: 50%; transform: translateY(-50%);
+    font-family: var(--display); font-weight: 700; font-size: 15px;
+    color: var(--accent); letter-spacing: 0.02em;
+  }
+  .launch-list { counter-reset: examrow; }
+
+  /* The download note reads as an editorial aside: accent rule at the
+     left edge (the L124 pinned rule above is never touched). */
+  #apk-note { border-left: 3px solid var(--accent); }
+
+  /* Dock labels set like an instrument panel: tracked capitals. */
+  .dock button { text-transform: uppercase; letter-spacing: 0.07em; font-size: 11.5px; }
+
+  /* Results: a larger, more confident figure; the unit set in italic,
+     the way units are set in print. */
+  .result-num { font-size: 44px; letter-spacing: -0.02em; }
+  .result-unit { font-style: italic; }
+
+  /* Buttons lift on hover and settle on press. */
+  @media (hover: hover) {
+    .btn-primary:hover, .btn-ghost:hover { transform: translateY(-1px); }
+  }
+  .btn-primary:active { transform: translateY(0) scale(0.98); }
+
+  /* Scholarly italics where print uses them. Separate rule: the contrast
+     suite pins the original .footer .disclaimer declaration verbatim. */
+  .footer .disclaimer { font-style: italic; }
+
+  /* The search sheet dims and softens the page behind it. */
+  .jump-overlay { backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+
+  /* Group pages get a slightly larger chapter heading. */
+  .home-title { font-size: 30px; }
+
+  /* The report view's inline kicker joins the chapter-rule motif
+     (attribute selector on its inline style — no markup change). */
+  #view-report p[style*="text-transform:uppercase"] {
+    display: flex; align-items: center; gap: 14px;
+  }
+  #view-report p[style*="text-transform:uppercase"]::after {
+    content: ""; flex: 1 1 auto; height: 1px;
+    background: color-mix(in srgb, var(--accent) 34%, transparent);
+  }
 </style>
 </head>
 <body>
@@ -2414,7 +2491,8 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
     <p class="disclaimer">MEDICAL DISCLAIMER: Sonogen is decision support for qualified healthcare professionals. It does not replace clinical judgement, institutional protocol, or direct patient evaluation. It is not FDA-cleared or CE-marked as a medical device. Reference ranges come from published literature and may not fit every population. Verify critical measurements before acting. Use at professional risk.</p>
     <p>Sources for every formula and threshold live in the References section. No accounts, no tracking, no cloud — data stay on this device (HIPAA/GDPR-minded: clearing site data deletes them).</p>
     
-    <p class="note">Sonogen 3.64.0 · Clinical sonography companion. This release re-types the whole app in Times New Roman on warm paper: white cards on a cream page, a tighter 8/10-pixel corner scale, calmer spacing and line height, and one typeface from the home screen to the printed report. No formula, threshold or reference range changed.</p>
+    <p class="note">Sonogen 3.65.0 · Clinical sonography companion. This release is pure typography: a textbook masthead over the header, a chapter rule under every section kicker, roman numerals on the examination list, tracked capitals on the dock, italic units on results, and hairline sheets for every card. No formula, threshold or reference range changed.</p>
+    <p class="note" hidden>Sonogen 3.64.0 · Clinical sonography companion. This release re-types the whole app in Times New Roman on warm paper: white cards on a cream page, a tighter 8/10-pixel corner scale, calmer spacing and line height, and one typeface from the home screen to the printed report. No formula, threshold or reference range changed.</p>
     <p class="note" hidden>Sonogen 3.63.0 · Clinical sonography companion. This release is about how the app looks: on a phone the header no longer squeezes the tagline between the logo and the status chip, the bottom bar floats as a rounded dock with a solid accent on the current tab, the download note reads as a tidy footnote instead of a wall of text, exam rows gain an accent chevron and a deeper hover, buttons gain depth, and the search control draws its own icon instead of borrowing an emoji. No formula, threshold or reference range changed.</p>
     <p class="note" hidden>Sonogen 3.62.0 · Clinical sonography companion. This release completes the twins: nuchal translucency now gets the same cited call for each fetus that it always had for a singleton. The site adds one-tap home-screen shortcuts (Continue, Biometry, Anomaly, Report) and an Install button when the browser offers one, and the draft list now says so instead of quietly dropping the oldest beyond twelve. No formula, threshold or reference range changed.</p>
     <p class="note" hidden>Sonogen 3.61.0 · Clinical sonography companion. This release fixes the app's memory of your findings: organ measurements survive switching sections, saved records and drafts keep every anomaly and organ section you filled instead of only the one on screen, those edits autosave into the draft, and the report carries every section you completed. Liver echotexture and fatty change, kidney SFU hydronephrosis grade, and scrotal varicocele / Valsalva reflux grading were added as descriptive fields. No formula, threshold or reference range changed.</p>
@@ -2462,7 +2540,7 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
   /* If the device report says the script did not run, this line is what makes
      that provable: it is reached once the whole 1.1 MB body has parsed. */
   window.__sonogenScriptRan = true;
-  window.__BUILD = "3.64.0";
+  window.__BUILD = "3.65.0";
   /* "Icons not responding" is, mechanically, "this control has no listener".
      Record which nodes ever received one, so the device report can say how
      many controls were actually connected on the machine that is failing
@@ -18396,7 +18474,7 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", function () {
     if (window.self !== window.top) return;
-    var reg = function () { navigator.serviceWorker.register("sw.js?v=110").catch(function () {}); };
+    var reg = function () { navigator.serviceWorker.register("sw.js?v=111").catch(function () {}); };
     if ("requestIdleCallback" in window) requestIdleCallback(reg, { timeout: 2500 });
     else setTimeout(reg, 800);
   });
