@@ -773,20 +773,42 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
 
   #report-view { display: none; }
   /* On-screen report preview: shows exactly what will print, instead of a
-     print-only element the clinician cannot see before printing. */
+     print-only element the clinician cannot see before printing. 3.66.0 —
+     typeset as a clinical document: ruled section heads, leader-dotted
+     findings, a marked impression, the note's exact 12px/1.55 setting. */
   #report-preview {
-    background: #fff; color: #111; font-family: Georgia, "Times New Roman", serif;
-    border-radius: 14px; padding: 18px; margin-top: 14px; border: 1px solid var(--line);
-    max-height: 60vh; overflow: auto;
+    background: #fff; color: #111; font-family: var(--sans); font-size: 12px; line-height: 1.55;
+    border-radius: 12px; padding: 22px 20px; margin-top: 14px;
+    border: 1px solid var(--line); box-shadow: var(--shadow);
+    max-height: 64vh; overflow: auto;
   }
   #report-preview:empty { display: none; }
-  #report-preview .report-title { font-size: 18px; font-weight: 700; color: #111; }
-  #report-preview .report-meta { font-size: 12px; color: #444; margin: 4px 0 10px; }
-  #report-preview h3 { font-size: 13.5px; border-bottom: 1px solid #ccc; padding-bottom: 4px; margin: 14px 0 6px; color: #111; }
-  #report-preview .rline { display: flex; justify-content: space-between; gap: 12px; font-size: 12.5px; padding: 3px 0; border-bottom: 1px dotted #ddd; }
-  #report-preview .rflag { font-size: 12px; padding: 4px 0; color: #900; }
-  #report-preview p { font-size: 12.5px; line-height: 1.55; }
-  #report-preview .note { color: #555; }
+  #report-preview .report-title {
+    font-size: 17px; font-weight: 700; letter-spacing: -0.01em; color: #111;
+    padding-bottom: 9px; border-bottom: 2px solid #111;
+  }
+  #report-preview .report-meta { font-size: 11px; color: #555; margin: 7px 0 2px; }
+  #report-preview h3 {
+    font-size: 11.5px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+    color: #5A5248; margin: 18px 0 7px; padding-bottom: 4px; border-bottom: 1px solid #D9D2C7;
+  }
+  #report-preview h3.rh-lead { color: #B0402F; border-bottom-color: #E7CFC4; }
+  #report-preview .report-meta + h3, #report-preview .report-meta + .rsec > h3 { margin-top: 8px; }
+  #report-preview .rsec { page-break-inside: avoid; }
+  #report-preview .rline {
+    display: flex; justify-content: space-between; gap: 14px;
+    font-size: 12px; padding: 4px 0; border-bottom: 1px dotted #D9D2C7;
+  }
+  #report-preview .rline > span:first-child { color: #6B6257; flex: 0 0 auto; }
+  #report-preview .rline > span:last-child { color: #111; text-align: right; }
+  #report-preview .rflag {
+    font-size: 11.5px; padding: 5px 0 5px 9px; color: #9A2B1C;
+    border-left: 2px solid #C45C4A; background: #FBF3F0; border-radius: 0 6px 6px 0; margin: 6px 0;
+  }
+  #report-preview p { font-size: 12px; line-height: 1.6; margin: 6px 0; }
+  #report-preview ul { margin: 6px 0; padding-left: 19px; }
+  #report-preview li { font-size: 12px; line-height: 1.6; margin: 4px 0; }
+  #report-preview .note { color: #6B6257; font-size: 11.5px; }
   @media print {
     #report-preview { display: none !important; }
   }
@@ -794,20 +816,42 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
     body { background: #fff; padding: 0; }
     .app { display: none !important; }
     .boot-splash { display: none !important; }
+    /* 3.66.0 — the printed report is a typeset clinical document: ruled
+       section heads that never orphan from their text, leader-dotted
+       findings, a marked impression, the note's 12px/1.55 setting. */
     #report-view {
-      display: block; background: #fff; color: #111; font-family: Georgia, "Times New Roman", serif;
-      padding: 24px; max-width: 720px; margin: 0 auto;
+      display: block; background: #fff; color: #111; font-family: var(--sans);
+      font-size: 12px; line-height: 1.55;
+      padding: 16mm 15mm; max-width: 720px; margin: 0 auto;
     }
-    .report-header { border-bottom: 2px solid #111; padding-bottom: 10px; margin-bottom: 16px; }
-    .report-title { font-size: 20px; font-weight: 700; }
-    .report-meta { font-size: 12px; color: #444; margin-top: 4px; }
-    #report-body h3 { font-size: 14px; border-bottom: 1px solid #ccc; padding-bottom: 4px; margin: 18px 0 8px; }
-    #report-body .rline { display: flex; justify-content: space-between; font-size: 12.5px; padding: 3px 0; border-bottom: 1px dotted #ddd; }
-    #report-body .rflag { font-size: 12px; padding: 4px 0; color: #900; }
-    .report-footer { margin-top: 24px; padding-top: 10px; border-top: 1px solid #ccc; font-size: 10px; color: #666; }
-    .cert-wrap { text-align: center; padding: 28px 12px; border: 3px double #C45C4A; }
-    .cert-wrap h1 { font-size: 28px; margin: 8px 0; color: #C45C4A; }
-    .cert-wrap .cert-name { font-size: 22px; margin: 18px 0 8px; }
+    .report-header { border-bottom: 2px solid #111; padding-bottom: 10px; margin-bottom: 5mm; }
+    .report-title { font-size: 19px; font-weight: 700; letter-spacing: -0.01em; }
+    .report-meta { font-size: 11px; color: #555; margin-top: 4px; }
+    #report-body h3 {
+      font-size: 11.5px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+      color: #5A5248; margin: 6mm 0 2.5mm; padding-bottom: 2mm;
+      border-bottom: 1px solid #CCC; page-break-after: avoid;
+    }
+    #report-body h3.rh-lead { color: #B0402F; border-bottom-color: #E3CCC2; }
+    #report-body .rsec { page-break-inside: avoid; }
+    #report-body .rline {
+      display: flex; justify-content: space-between; gap: 8mm;
+      font-size: 12px; padding: 1.2mm 0; border-bottom: 1px dotted #D5D0C8;
+      page-break-inside: avoid;
+    }
+    #report-body .rline > span:first-child { color: #666; flex: 0 0 auto; }
+    #report-body .rline > span:last-child { text-align: right; }
+    #report-body .rflag {
+      font-size: 11.5px; padding: 1mm 0 1mm 2.5mm; color: #9A2B1C;
+      border-left: 2px solid #C45C4A; margin: 1.5mm 0;
+    }
+    #report-body p { font-size: 12px; line-height: 1.6; margin: 1.5mm 0; }
+    #report-body ul { margin: 1.5mm 0; padding-left: 6mm; }
+    #report-body li { font-size: 12px; line-height: 1.6; margin: 1mm 0; }
+    .report-footer { margin-top: 8mm; padding-top: 3mm; border-top: 1px solid #CCC; font-size: 9.5px; color: #666; }
+    .cert-wrap { text-align: center; padding: 10mm 4mm; border: 3px double #C45C4A; page-break-inside: avoid; }
+    .cert-wrap h1 { font-size: 26px; margin: 8px 0; color: #C45C4A; letter-spacing: 0.02em; }
+    .cert-wrap .cert-name { font-size: 21px; margin: 16px 0 8px; }
     .jump-overlay, .boot-splash, .crit-bar, #exam-bar { display: none !important; }
   }
 
@@ -1053,6 +1097,43 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
     content: ""; flex: 1 1 auto; height: 1px;
     background: color-mix(in srgb, var(--accent) 34%, transparent);
   }
+
+  /* ============================================================
+     3.66.0 — three presentation fixes in one pass. (1) The serial
+     scan rows and the glance strip stop jamming: the day column
+     releases the body text on narrow screens and every pill is
+     legible. (2) One typesetting everywhere: the #apk-note's exact
+     setting — 12px / 1.55 — now carries every running body text in
+     the app; entry fields sit at 15px and controls, navigation and
+     display type keep their functional sizes, all in the same
+     typeface. (3) The generated report is typeset as a clinical
+     document (section heads above). No label text, value, formula
+     or threshold changed.
+     ============================================================ */
+
+  /* --- Folliculometry: room for the label and its contents --- */
+  @media (max-width: 560px) {
+    .tl-row { grid-template-columns: 1fr; gap: 3px; padding: 12px 0; }
+  }
+  .tl-body { font-size: 12px; line-height: 1.6; }
+  .tl-body strong { font-size: 12.5px; }
+  .glance-row > div strong { font-size: 14px !important; line-height: 1.35; }
+  .glance-row span { font-size: 10.5px; }
+  .f-tag { font-size: 10.5px; padding: 2px 7px; }
+
+  /* --- The note's typesetting, throughout the running content --- */
+  body { font-size: 12px; line-height: 1.55; }
+  .note, .subhead, .empty, .result-sub, .check-row, .compare-label,
+  .imp-list li, .ref-block li, .topic-card p, .impression p,
+  .digest-row, .field .row label, .field label,
+  .bpp-item label, .footer .disclaimer {
+    font-size: 12px; line-height: 1.55;
+  }
+  table.ref td, table.ref th { font-size: 12px; }
+  .field input, .field select, textarea, .foll-table input, .foll-table select {
+    font-size: 15px;
+  }
+  .quiz-option, .help-item summary { font-size: 12.5px; }
 </style>
 </head>
 <body>
@@ -2491,7 +2572,8 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
     <p class="disclaimer">MEDICAL DISCLAIMER: Sonogen is decision support for qualified healthcare professionals. It does not replace clinical judgement, institutional protocol, or direct patient evaluation. It is not FDA-cleared or CE-marked as a medical device. Reference ranges come from published literature and may not fit every population. Verify critical measurements before acting. Use at professional risk.</p>
     <p>Sources for every formula and threshold live in the References section. No accounts, no tracking, no cloud — data stay on this device (HIPAA/GDPR-minded: clearing site data deletes them).</p>
     
-    <p class="note">Sonogen 3.65.0 · Clinical sonography companion. This release is pure typography: a textbook masthead over the header, a chapter rule under every section kicker, roman numerals on the examination list, tracked capitals on the dock, italic units on results, and hairline sheets for every card. No formula, threshold or reference range changed.</p>
+    <p class="note">Sonogen 3.66.0 · Clinical sonography companion. This release gives the serial-scan rows room to breathe, sets every running text to the download note's exact typesetting — one size, one rhythm, one typeface from the home screen down — and rebuilds the generated report as a typeset clinical document with ruled section heads and a marked impression. No formula, threshold or reference range changed.</p>
+    <p class="note" hidden>Sonogen 3.65.0 · Clinical sonography companion. This release is pure typography: a textbook masthead over the header, a chapter rule under every section kicker, roman numerals on the examination list, tracked capitals on the dock, italic units on results, and hairline sheets for every card. No formula, threshold or reference range changed.</p>
     <p class="note" hidden>Sonogen 3.64.0 · Clinical sonography companion. This release re-types the whole app in Times New Roman on warm paper: white cards on a cream page, a tighter 8/10-pixel corner scale, calmer spacing and line height, and one typeface from the home screen to the printed report. No formula, threshold or reference range changed.</p>
     <p class="note" hidden>Sonogen 3.63.0 · Clinical sonography companion. This release is about how the app looks: on a phone the header no longer squeezes the tagline between the logo and the status chip, the bottom bar floats as a rounded dock with a solid accent on the current tab, the download note reads as a tidy footnote instead of a wall of text, exam rows gain an accent chevron and a deeper hover, buttons gain depth, and the search control draws its own icon instead of borrowing an emoji. No formula, threshold or reference range changed.</p>
     <p class="note" hidden>Sonogen 3.62.0 · Clinical sonography companion. This release completes the twins: nuchal translucency now gets the same cited call for each fetus that it always had for a singleton. The site adds one-tap home-screen shortcuts (Continue, Biometry, Anomaly, Report) and an Install button when the browser offers one, and the draft list now says so instead of quietly dropping the oldest beyond twelve. No formula, threshold or reference range changed.</p>
@@ -2540,7 +2622,7 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
   /* If the device report says the script did not run, this line is what makes
      that provable: it is reached once the whole 1.1 MB body has parsed. */
   window.__sonogenScriptRan = true;
-  window.__BUILD = "3.65.0";
+  window.__BUILD = "3.66.0";
   /* "Icons not responding" is, mechanically, "this control has no listener".
      Record which nodes ever received one, so the device report can say how
      many controls were actually connected on the machine that is failing
@@ -11535,7 +11617,11 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
   function reportHtmlFromSections(sections) {
     if (!sections.length) return '<p style="font-size:13px;color:#666;">Nothing entered yet on the other tabs \u2014 fill in measurements first, then generate the report.</p>';
     return sections.map(function (s) {
-      return '<h3>' + s.title + '</h3><div>' + s.html + '</div>';
+      /* Presentation only: titles and html pass through byte-identical — the
+         wrapper is markup for the stylesheet's section rule and the marked
+         impression to hang on. */
+      var lead = s.title === "Impression" ? " rh-lead" : "";
+      return '<section class="rsec' + lead + '"><h3>' + s.title + '</h3><div class="rbody">' + s.html + '</div></section>';
     }).join("");
   }
 
@@ -11556,7 +11642,7 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
       if (snap.presentation) body += "<div class='rline'><span>Presentation</span><span>" + fEsc(snap.presentation) + "</span></div>";
       if (snap.placOs) body += "<div class='rline'><span>Placenta / os</span><span>" + fEsc(snap.placOs) + "</span></div>";
       if (snap.placGrade) body += "<div class='rline'><span>Placental grade</span><span>" + fEsc(snap.placGrade) + " (Grannum)</span></div>";
-      body += "<h3>Impression</h3><p>" + fEsc(val("ex-impression") || suggestedImpression(snap)) + "</p>";
+      body += "<h3 class=\"rh-lead\">Impression</h3><p>" + fEsc(val("ex-impression") || suggestedImpression(snap)) + "</p>";
       var ddxFlags = findingDdxList(snap);
       if (ddxFlags.length) {
         body += "<h3>Differentials considered (not a diagnosis)</h3><ul>";
@@ -18474,7 +18560,7 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", function () {
     if (window.self !== window.top) return;
-    var reg = function () { navigator.serviceWorker.register("sw.js?v=111").catch(function () {}); };
+    var reg = function () { navigator.serviceWorker.register("sw.js?v=112").catch(function () {}); };
     if ("requestIdleCallback" in window) requestIdleCallback(reg, { timeout: 2500 });
     else setTimeout(reg, 800);
   });
