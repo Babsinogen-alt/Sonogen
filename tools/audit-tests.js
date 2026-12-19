@@ -1084,10 +1084,11 @@ function eq(a, b, name) { ok(a === b, name, { got: a, want: b }); }
 
     /* ---------- white page, no changelog, habitus and history (3.56.0) ----- */
     {
-      /* 1. The page is warm paper (3.64.0). The palette assertion lives in
+      /* 1. The page is white (3.68.0). The palette assertion lives in
          tools/contrast.js; this one checks the rendered app carries it. */
       const sheet = [...d.querySelectorAll("style")].map((n) => n.textContent).join("\n");
-      ok(/--bg:\s*#F8F4EF/i.test(sheet), "the light palette page token is warm paper");
+      ok(/--bg:\s*#FFFFFF/i.test(sheet), "the light palette page token is white");
+      ok(!/--bg:\s*#F8F4EF/i.test(sheet), "the cream page token is gone");
       ok(!/--bg:\s*#F4EFE6/i.test(sheet), "the old cream page token is gone");
       ok(!/rgba\(196, 92, 74, 0\.18\)/.test(sheet), "the warm page wash is gone from the stylesheet");
 

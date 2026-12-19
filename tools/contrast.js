@@ -113,17 +113,21 @@ checks.push({
   extra: filled.length ? filled.length + " occurrence(s)" : undefined
 });
 
-/* The page is warm paper, at the operator's request (3.64.0): a cream stock
-   (#F8F4EF) under pure-white cards, the way a fine medical textbook sits on a
-   desk. The white page of 3.56.0 was ordered by the same authority that has
-   now retired it, so the new intent is pinned just as tightly — including the
-   no-gradient rule, which keeps the warmth in the token instead of a wash. */
+/* The page is white, at the operator's request (3.68.0): the cream stock of
+   3.64.0 is retired and every surface — page, cards, note boxes, hairlines —
+   reads neutral, separated by borders. This intent is pinned exactly as
+   tightly as the cream was: exact hex on page, card and ink page; a neutral
+   hue with no warmth left in any of the four surface tokens; the body still
+   painting --ink-page; no gradient wash; and the dark theme keeping its own
+   background. (History: white in 3.56.0, cream in 3.64.0, white again now —
+   each reversal re-pinned with equal rigour.) */
 {
-  checks.push({ ok: light.bg === "#F8F4EF", name: "light page background is the warm paper token (" + light.bg + ")" });
-  checks.push({ ok: light.panel === "#FFFFFF", name: "cards stay pure white on the cream page (" + light.panel + ")" });
+  checks.push({ ok: light.bg === "#FFFFFF", name: "light page background is white (" + light.bg + ")" });
+  checks.push({ ok: light.panel === "#FFFFFF", name: "cards stay pure white (" + light.panel + ")" });
+  checks.push({ ok: light["ink-page"] === "#FFFFFF", name: "the ink page token is white (" + light["ink-page"] + ")" });
   checks.push({ ok: dark.bg !== "#F8F4EF" && dark.bg !== "#FFFFFF", name: "dark theme keeps its own background (" + dark.bg + ")" });
   const bodyRule = css.slice(css.indexOf("html, body {"), css.indexOf("}", css.indexOf("html, body {")));
-  checks.push({ ok: /background:\s*var\(--ink-page\)/.test(bodyRule), name: "the page paints the paper token" });
+  checks.push({ ok: /background:\s*var\(--ink-page\)/.test(bodyRule), name: "the page paints the page token" });
   const bodyStart = css.indexOf("  body {");
   const bodyBlock = bodyStart < 0 ? "" : css.slice(bodyStart, css.indexOf("\n  }", bodyStart));
   checks.push({
@@ -131,14 +135,17 @@ checks.push({
     name: "no page wash: the body carries no radial gradient",
     extra: (bodyBlock.match(/radial-gradient[^;]*/g) || []).slice(0, 2).join(" / ") || undefined
   });
-  /* The paper is warm — high red, lower blue. The card is not: it is the
-     white sheet laid on the stock and must stay neutral. */
-  const warm = (v) => {
-    const r = parseInt(v.slice(1, 3), 16), b = parseInt(v.slice(5, 7), 16);
-    return r > 240 && r - b >= 8;
+  /* Neither the page, the card, the secondary surface nor the hairline may
+     carry warmth: high red at the expense of blue is the cream this release
+     retired. Every surface token must read as a neutral grey or white. */
+  const neutral = (v) => {
+    const r = parseInt(v.slice(1, 3), 16), g = parseInt(v.slice(3, 5), 16), b = parseInt(v.slice(5, 7), 16);
+    return Math.abs(r - g) <= 4 && Math.abs(g - b) <= 4 && Math.abs(r - b) <= 6;
   };
-  checks.push({ ok: warm(light.bg), name: "the page token reads as warm paper" });
-  checks.push({ ok: !warm(light.panel), name: "the card token stays neutral white" });
+  checks.push({ ok: neutral(light.bg), name: "the page token is neutral (no cream tint)" });
+  checks.push({ ok: neutral(light.panel), name: "the card token is neutral white" });
+  checks.push({ ok: neutral(light.panel2), name: "the secondary surface token is neutral" });
+  checks.push({ ok: neutral(light.line), name: "the hairline token is neutral" });
 }
 
 const fails = checks.filter((c) => !c.ok);
