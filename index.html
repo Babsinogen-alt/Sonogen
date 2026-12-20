@@ -963,7 +963,7 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
   /* Radius system: 10px surfaces, 8px controls, pills stay pills. */
   .logo-mark { border-radius: 10px; }
   .skip-link { border-radius: 8px; }
-  .launch-row { border-radius: 10px; padding: 18px; }
+  .launch-row { border-radius: 10px; padding: 16px; }
   .log-entry { border-radius: 10px; }
   .jump-box { border-radius: 10px; }
   .crit-bar { border-radius: 10px; }
@@ -981,7 +981,7 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
   .card { padding: 24px; }
   .field { margin-bottom: 16px; }
   .field label { font-size: 13.5px; margin-bottom: 6px; }
-  .launch-list { gap: 12px; }
+  .launch-list { gap: 8px; }
   .home-kicker { font-size: 12px; letter-spacing: 0.16em; margin: 10px 0 12px; }
   .btn-row { gap: 10px; }
   .header { margin-bottom: 20px; }
@@ -2488,6 +2488,16 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
       <p class="note" style="margin-top:0;">“Microsomia” is not standard terminology — use SGA or FGR. AEDF/REDF override UA-PI numbers. CPR <1.0 is a qualitative brain-sparing flag. Paediatric kidney values are means, not pass/fail cutoffs. Recheck bladder wall on a distended bladder. Uterine-artery PI here is not MoM-adjusted. Folliculometry series stay in localStorage; the patient log uses IndexedDB and is off until per-episode consent is ticked. Nothing leaves this device. This app is not FDA-cleared. EFW error is typically ±10–15%. Doppler assumes angle correction <30°. Cycle-adjusted dating is used only when you enter cycle length.</p>
     </div>
     <div class="card ref-block">
+      <h2>Free fluid — ascites &amp; pleural effusion</h2>
+      <ul>
+        <li><strong>Ascites Index.</strong> Szkodziak P, et al. Ascites Index — an attempt to objectify the assessment of ascites. <em>J Ultrason</em> 2018 (method paper; also <em>Ginekologia Polska</em> 2018;89:182–188): supine, convex probe, the deepest free pocket in each of the four external quadrants, each depth measured perpendicular to the abdominal wall; the four depths sum to the AsI. In the published OHSS and ovarian-carcinoma series, paracentesis was undertaken at a median AsI ≈29–31 cm and dyspnea was not reported below 21.6 cm — series context, not a universal trigger.</li>
+        <li><strong>Ascites depth grade.</strong> G1 &lt;3 cm, G2 3–10 cm, G3 &gt;10 cm ultrasound depth — Chinese guidelines, <em>Hepatology International</em> 2024; clinical descriptors (fluid detectable only on ultrasound / symmetrical abdominal distension / marked abdominal distension) per the International Ascites Club. This app grades from the largest single quadrant depth and reports the four-quadrant sum separately.</li>
+        <li><strong>Pleural volume.</strong> Balik E, et al. Ultrasound estimation of volume of pleural fluid in mechanically ventilated patients. <em>Intensive Care Med</em> 2006;32:318–321 — V (mL) = 20 × maximum interpleural separation (mm): supine with the trunk raised ~15°, transverse probe at the lung base, measured at end-expiration. Mean prediction error ≈158 ± 161 mL; most reliable roughly 200–1500 mL; free-flowing collections only.</li>
+        <li><strong>Large effusion sign &amp; size bands.</strong> Roch A, et al. <em>Chest</em> 2005;127:224–232 — a supine separation &gt;50 mm reliably indicates a large effusion (≈500–800 mL drained in that cohort) and prompts consideration of drainage in clinical context. The small (&lt;25 mm) / moderate (25–50 mm) / large (&gt;50 mm) bands used here follow the Balik equation at the usual clinical volume cut points (≈500 and ≈1000 mL).</li>
+        <li><strong>Not used here.</strong> Eibenberger (<em>Radiology</em> 1994;191:681–684, V = 47.6×C − 837 at maximum inspiration, invalid below ~18 mm), Goecke (erect, ×90) and Usta (16×D) formulas also exist; no consensus formula is preferred, and Balik was chosen for one input and bedside simplicity.</li>
+      </ul>
+    </div>
+    <div class="card ref-block">
       <h2>Limitations & safety</h2>
       <ul>
         <li>International charts (Hadlock, INTERGROWTH-21st, SRU) may not match every local population.</li>
@@ -2596,7 +2606,8 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
     <p class="disclaimer">MEDICAL DISCLAIMER: Sonogen is decision support for qualified healthcare professionals. It does not replace clinical judgement, institutional protocol, or direct patient evaluation. It is not FDA-cleared or CE-marked as a medical device. Reference ranges come from published literature and may not fit every population. Verify critical measurements before acting. Use at professional risk.</p>
     <p>Sources for every formula and threshold live in the References section. No accounts, no tracking, no cloud — data stay on this device (HIPAA/GDPR-minded: clearing site data deletes them).</p>
     
-    <p class="note">Sonogen 3.69.0 · Clinical sonography companion. This release finishes the white-page pass: the last shredding label in the reference tables gets the width it needs, the exam jump links gain tapping room, and two byte-pins now hold the no-shred table rules in place. No formula, threshold or reference range changed.</p>
+    <p class="note">Sonogen 3.70.0 · Clinical sonography companion. This release adds a Free fluid section to the organ panel: the four-quadrant Ascites Index with G1–G3 depth grading, pleural separation to estimated volume with the Balik equation and small/moderate/large grading, and step-by-step technique guidance for measuring both. No existing calculation, threshold or report line changed.</p>
+    <p class="note" hidden>Sonogen 3.69.0 · Clinical sonography companion. This release finishes the white-page pass: the last shredding label in the reference tables gets the width it needs, the exam jump links gain tapping room, and two byte-pins now hold the no-shred table rules in place. No formula, threshold or reference range changed.</p>
     <p class="note" hidden>Sonogen 3.68.0 · Clinical sonography companion. This release turns the page white at the operator's request: the cream stock of 3.64.0 is retired, cards, note boxes, glance cells and hairlines all read neutral, and the palette tests pin the white page with the same rigour they pinned the cream. No formula, threshold or reference range changed.</p>
     <p class="note" hidden>Sonogen 3.67.0 · Clinical sonography companion. This release stops the reference tables shredding their labels: every table in the app now wraps words normally instead of breaking them mid-letter, and the label columns keep a real width beside their contents, so "Baseline" reads as "Baseline" again. Cards, the page and the report sheet keep their backgrounds exactly as they were. No formula, threshold or reference range changed.</p>
     <p class="note" hidden>Sonogen 3.66.0 · Clinical sonography companion. This release gives the serial-scan rows room to breathe, sets every running text to the download note's exact typesetting — one size, one rhythm, one typeface from the home screen down — and rebuilds the generated report as a typeset clinical document with ruled section heads and a marked impression. No formula, threshold or reference range changed.</p>
@@ -2649,7 +2660,7 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
   /* If the device report says the script did not run, this line is what makes
      that provable: it is reached once the whole 1.1 MB body has parsed. */
   window.__sonogenScriptRan = true;
-  window.__BUILD = "3.69.0";
+  window.__BUILD = "3.70.0";
   /* "Icons not responding" is, mechanically, "this control has no listener".
      Record which nodes ever received one, so the device report can say how
      many controls were actually connected on the machine that is failing
@@ -5623,7 +5634,8 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
     { id: "spleen", label: "Spleen" }, { id: "liver", label: "Liver" }, { id: "kidney", label: "Kidney" },
     { id: "pancreas", label: "Pancreas" }, { id: "bowel", label: "Bowel & Appendix" }, { id: "bladder", label: "Bladder" },
     { id: "prostate", label: "Prostate" }, { id: "uterus", label: "Uterus & Endometrium" }, { id: "ovary", label: "Ovary" },
-    { id: "vessels", label: "Abdominal Vessels" }, { id: "scrotal", label: "Scrotal" }, { id: "carotid", label: "Carotid (SRU)" }, { id: "tirads", label: "Thyroid (TI-RADS)" }, { id: "bosniak", label: "Renal cyst (Bosniak)" }, { id: "birads", label: "Breast (BI-RADS US)" }
+    { id: "vessels", label: "Abdominal Vessels" }, { id: "scrotal", label: "Scrotal" }, { id: "carotid", label: "Carotid (SRU)" }, { id: "tirads", label: "Thyroid (TI-RADS)" }, { id: "bosniak", label: "Renal cyst (Bosniak)" }, { id: "birads", label: "Breast (BI-RADS US)" },
+    { id: "freefluid", label: "Free fluid" }
   ];
 
   /* Ovary — mean volume reproductive age 6.11mL, prepubertal 1.67mL (SIGO/SIE consensus, Raffone et al. 2022).
@@ -6233,6 +6245,26 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
       }
       if (brTypeSel) brTypeSel.addEventListener("change", syncBrType);
       syncBrType();
+    } else if (organSection === "freefluid") {
+      /* 3.70.0 — free fluid: four-quadrant ascites depths (Ascites Index +
+         depth grade) and pleural separation (Balik volume + size grade).
+         Every technique note sits with the fields it governs, so the how-to
+         measure is never more than a glance from the number it explains. */
+      html = '<div class="card-title">Free fluid &mdash; ascites &amp; pleural effusion</div>' +
+        '<p class="subhead">Ascites: four quadrant depths in cm &rarr; Ascites Index (sum) and G1&ndash;G3 grade (largest single pocket).</p>' +
+        '<div class="field"><div class="row af-grid">' +
+          '<div class="af-cell"><label>RUQ</label><input id="asc-ru" type="number" inputMode="decimal" step="0.1" min="0" placeholder="\\u2014"></div>' +
+          '<div class="af-cell"><label>LUQ</label><input id="asc-lu" type="number" inputMode="decimal" step="0.1" min="0" placeholder="\\u2014"></div>' +
+          '<div class="af-cell"><label>RLQ</label><input id="asc-rl" type="number" inputMode="decimal" step="0.1" min="0" placeholder="\\u2014"></div>' +
+          '<div class="af-cell"><label>LLQ</label><input id="asc-ll" type="number" inputMode="decimal" step="0.1" min="0" placeholder="\\u2014"></div>' +
+        '</div></div>' +
+        '<div class="note"><strong>How to measure (ascites).</strong> Patient supine, convex probe, no preparation. In each of the four external quadrants find the <em>deepest free pocket</em>: upper right over the diaphragmatic surface of the right liver, upper left over the spleen, lower right and lower left in the iliac fossae between the pelvic wall and colon. Measure each depth <em>perpendicular to the abdominal wall</em>, not along it, and enter 0 where no fluid is seen. The four depths sum to the Ascites Index (Szkodziak et al., <em>J Ultrason</em> 2018); the grade follows the largest single depth &mdash; G1 &lt;3 cm, G2 3&ndash;10 cm, G3 &gt;10 cm.</div>' +
+        '<p class="subhead">Pleural effusion: maximum interpleural separation in mm &rarr; estimated volume (Balik) and size grade.</p>' +
+        '<div class="field"><label>Side</label><div class="row"><select id="pl-side"><option value="">\\u2014 side \\u2014</option><option value="right">Right</option><option value="left">Left</option></select></div></div>' +
+        '<div class="field"><label>Max interpleural separation (largest free pocket)</label><div class="row"><input id="pl-sep" type="number" inputMode="decimal" step="1" min="0" placeholder="\\u2014"><span class="suffix">mm</span></div></div>' +
+        '<div class="note"><strong>How to measure (pleural).</strong> Patient supine with the trunk raised about 15&deg;, transverse probe on the posterior (dorsolateral) chest wall at the lung base &mdash; fluid layers dependently, so the lateral wall alone under-calls it. Fan for the <em>largest free pocket</em>, measure the maximum distance between parietal and visceral pleura at <em>end-expiration</em>, and record the side and position with the number; repeat per side when bilateral. V (mL) = 20 &times; separation (mm) (Balik et al., <em>Intensive Care Med</em> 2006). Free-flowing fluid only &mdash; loculated or organized collections are described, not calculated.</div>';
+      set("organ-inputs", html);
+      wireOrganInputs(["asc-ru", "asc-lu", "asc-rl", "asc-ll", "pl-side", "pl-sep"]);
     }
     restoreOrgan(); /* materialise this section's stored values before reading them */
     renderOrganResult();
@@ -6904,6 +6936,50 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
         }
         html += '<div class="note">Grant EG et al. Radiology 2003;229:340-346 (SRU consensus, NASCET). Gray-scale plaque and waveform quality outrank a single PSV. Not a stroke-risk score and not an operative indication.</div>';
       }
+    } else if (organSection === "freefluid") {
+      /* 3.70.0 — ascites: four quadrant depths → Ascites Index (sum, Szkodziak
+         2018) + depth grade from the largest pocket (G1 <3 / G2 3–10 / G3 >10 cm,
+         Hepatology International 2024). Pleural: separation → Balik V = 20 × mm
+         with size bands from the equation itself (25 mm ≈ 500 mL, 50 mm ≈ 1000 mL)
+         and Roch's >50 mm supine large-effusion sign. Both blocks carry their
+         cautions here so the interpretation never travels without them. */
+      var ffTouched = false;
+      var aIds = [["asc-ru", "RUQ"], ["asc-lu", "LUQ"], ["asc-rl", "RLQ"], ["asc-ll", "LLQ"]];
+      var aVals = [], aSum = 0, aMax = null, aN = 0;
+      aIds.forEach(function (p) {
+        var v = num(val(p[0]));
+        if (v != null && v >= 0) { aN++; aSum += v; if (aMax == null || v > aMax) aMax = v; aVals.push([p[1], v]); }
+      });
+      if (aN > 0) {
+        ffTouched = true;
+        html += '<div class="card-title">Ascites</div>';
+        aVals.forEach(function (p) { html += organRow(p[0] + " depth", p[1].toFixed(1) + " cm", ""); });
+        html += organRow("Ascites Index (sum)", aSum.toFixed(1) + " cm", aN === 4 ? "four quadrants entered" : "partial — " + aN + " of 4 quadrants entered");
+        if (aMax > 0) {
+          var aGrade = aMax < 3 ? 1 : (aMax <= 10 ? 2 : 3);
+          if (aGrade === 1) html += '<div class="badge warn">Grade 1 (mild) — largest pocket ' + aMax.toFixed(1) + ' cm: fluid detectable on ultrasound only, no clinical distension</div>';
+          else if (aGrade === 2) html += '<div class="badge warn">Grade 2 (moderate) — largest pocket ' + aMax.toFixed(1) + ' cm: symmetrical abdominal distension</div>';
+          else html += '<div class="badge danger">Grade 3 (large) — largest pocket ' + aMax.toFixed(1) + ' cm: marked abdominal distension</div>';
+        } else if (aN === 4) {
+          html += '<div class="badge ok">No free-fluid pocket seen in any quadrant</div>';
+        }
+        html += '<div class="note">Depth grade: G1 &lt;3 cm, G2 3&ndash;10 cm, G3 &gt;10 cm ultrasound depth (Hepatology International 2024), with the clinical descriptors of the International Ascites Club. The Ascites Index is a four-quadrant depth sum in centimetres &mdash; an AFI-style index, not a volume. Ultrasound detects fluid far below what the examination can (tens of millilitres versus about 1.5 L), and a trace can be physiological. Size is not cause: sampling or clinical context decides that. Decision support only.</div>';
+      }
+      var pSep = num(val("pl-sep")), pSide = val("pl-side");
+      if (pSep != null && pSep >= 0) {
+        ffTouched = true;
+        var pVol = 20 * pSep;
+        var pSideLabel = pSide === "right" ? " (right)" : (pSide === "left" ? " (left)" : "");
+        html += '<div class="card-title">Pleural effusion</div>';
+        html += organRow("Max separation" + pSideLabel, pSep.toFixed(0) + " mm", "largest free pocket, end-expiration");
+        html += organRow("Estimated volume (Balik)", pVol.toFixed(0) + " mL", "V = 20 × " + pSep.toFixed(0) + " mm — error ≈ ±160 mL");
+        var pGrade = pSep < 25 ? "small" : (pSep <= 50 ? "moderate" : "large");
+        if (pGrade === "small") html += '<div class="badge warn">Small — under ≈500 mL by the Balik equation</div>';
+        else if (pGrade === "moderate") html += '<div class="badge warn">Moderate — ≈500–1000 mL by the Balik equation</div>';
+        else html += '<div class="badge danger">Large — over ≈1000 mL; ' + pSep.toFixed(0) + ' mm also clears the &gt;50 mm supine sign for a large effusion (Roch et al., Chest 2005)</div>';
+        html += '<div class="note">Size bands follow the Balik equation itself (25 mm ≈ 500 mL, 50 mm ≈ 1000 mL) at the usual clinical cut points; the mean prediction error in the Balik series was ≈158 mL and very large effusions are under-estimated. Record position and respiratory phase with the number &mdash; the constant changes with both. Free-flowing fluid only: loculated, organized or post-surgical collections are described, not calculated. A separation of about 15 mm is commonly cited as the depth at which ultrasound-guided diagnostic thoracentesis is feasible &mdash; a procedural decision, not a grade here. Decision support only.</div>';
+      }
+      if (!ffTouched) html += '<p class="empty">Enter the four ascites quadrant depths (0 where no fluid is seen) and/or the pleural separation. The how-to-measure notes sit with the inputs.</p>';
     }
 
     set("organ-result", html);
@@ -13692,6 +13768,10 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
     "ex-order-n","bio-order","d-x-twins","multi-chorion","multi-pair",
     "bk-class","bk-size","vs-portal","vs-aorta","an-afval","an-afmethod","an-afq-ru","an-afq-rl","an-afq-lu","an-afq-ll","an-atrium","an-cistmag","an-nt","imp-fca","imp-location",
     "rmi-multi","rmi-solid","rmi-bilat","rmi-ascites","rmi-mets",
+    /* 3.70.0 — free fluid: the four ascites quadrant depths and the pleural
+       side/separation are user-entered. The computed Ascites Index and Balik
+       volume stay out, like an-afq-sum — no user-typed value lives there. */
+    "asc-ru","asc-lu","asc-rl","asc-ll","pl-side","pl-sep",
     /* 3.61.0 — everything the audit found missing: without these ids a saved
        record or draft kept only the section that happened to be on screen
        (audit G2). Computed containers (an-afpockets, an-afq-sum,
@@ -18587,7 +18667,7 @@ try{var inApk=location.protocol==="file:"&&/\/android_asset\//i.test(location.pa
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", function () {
     if (window.self !== window.top) return;
-    var reg = function () { navigator.serviceWorker.register("sw.js?v=115").catch(function () {}); };
+    var reg = function () { navigator.serviceWorker.register("sw.js?v=116").catch(function () {}); };
     if ("requestIdleCallback" in window) requestIdleCallback(reg, { timeout: 2500 });
     else setTimeout(reg, 800);
   });

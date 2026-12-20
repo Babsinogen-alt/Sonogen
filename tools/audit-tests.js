@@ -70,6 +70,62 @@ function eq(a, b, name) { ok(a === b, name, { got: a, want: b }); }
     ok(cat.filter((e) => e.group).length === cat.length, "every exam carries a home group");
   }
 
+  /* ---------- free fluid: ascites index + pleural volume (3.70.0) ---------- */
+  {
+    w.__showTab("organ"); await sleep(150);
+    const ffBtn = [...d.querySelectorAll("#organ-picker button")].find((b) => b.getAttribute("data-section") === "freefluid");
+    ok(!!ffBtn, "the organ picker offers the free-fluid section");
+    ffBtn.click(); await sleep(200);
+    const setf = (id, v) => {
+      const el = d.getElementById(id);
+      ok(!!el, "free-fluid field " + id + " exists");
+      if (!el) return;
+      el.value = v;
+      el.dispatchEvent(new w.Event(el.tagName === "SELECT" ? "change" : "input", { bubbles: true }));
+    };
+    const outf = () => (d.getElementById("organ-result").textContent || "").replace(/\s+/g, " ");
+    const inf = () => (d.getElementById("organ-inputs").textContent || "").replace(/\s+/g, " ");
+
+    /* Guidance lives with the fields (requirement: the app must teach the
+       measurement, not just grade it). */
+    ok(inf().indexOf("How to measure (ascites)") !== -1, "ascites technique guidance sits with the inputs");
+    ok(inf().indexOf("perpendicular to the abdominal wall") !== -1, "the ascites note states the measurement plane");
+    ok(inf().indexOf("end-expiration") !== -1, "the pleural note names the respiratory phase");
+    ok(inf().indexOf("How to measure (pleural)") !== -1, "pleural technique guidance sits with the inputs");
+
+    /* Ascites: four quadrant depths → sum + depth grade from the largest pocket. */
+    setf("asc-ru", "2"); setf("asc-lu", "0"); setf("asc-rl", "4"); setf("asc-ll", "1");
+    ok(outf().indexOf("Ascites Index") !== -1, "the ascites result names the index");
+    ok(outf().indexOf("7.0 cm") !== -1, "the four quadrant depths sum to the Ascites Index (2+0+4+1)", outf().slice(0, 300));
+    ok(outf().indexOf("Grade 2") !== -1, "a 4 cm largest pocket grades G2 (3-10 cm)");
+    setf("asc-ru", "12");
+    ok(outf().indexOf("Grade 3") !== -1, "a 12 cm largest pocket grades G3 (>10 cm)");
+
+    /* Pleural: separation → Balik volume + size grade. */
+    setf("pl-side", "right"); setf("pl-sep", "40");
+    ok(outf().indexOf("800 mL") !== -1, "Balik volume: 20 x 40 mm = 800 mL");
+    ok(outf().indexOf("Moderate") !== -1, "40 mm separates as moderate (25-50 mm)");
+    setf("pl-sep", "60");
+    ok(outf().indexOf("Large") !== -1, "60 mm separates as large (>50 mm)");
+    ok(outf().indexOf("Decision support") !== -1, "the free-fluid result carries the decision-support caution");
+
+    /* G2 — leaving the section must keep the values, and collectSnapFields
+       must capture them while the section is off-screen. */
+    const spleenBtn = [...d.querySelectorAll("#organ-picker button")].find((b) => b.getAttribute("data-section") === "spleen");
+    spleenBtn.click(); await sleep(150);
+    const cf = w.__collectSnapFields();
+    eq(cf["asc-ru"], "12", "G2: ascites quadrant captured while the section is off-screen");
+    eq(cf["asc-ll"], "1", "G2: all four quadrants captured");
+    eq(cf["pl-sep"], "60", "G2: pleural separation captured");
+    eq(cf["pl-side"], "right", "G2: pleural side captured");
+    /* G1 — round-trip back into the section restores every field. */
+    ffBtn.click(); await sleep(150);
+    eq(d.getElementById("asc-ru").value, "12", "G1: ascites quadrant survives a section round-trip");
+    eq(d.getElementById("asc-ll").value, "1", "G1: fourth quadrant survives a section round-trip");
+    eq(d.getElementById("pl-sep").value, "60", "G1: pleural separation survives a section round-trip");
+    eq(d.getElementById("pl-side").value, "right", "G1: pleural side survives a section round-trip");
+  }
+
   /* ---------- advanced quiz pack (3.53.0) ---------- */
   {
     /* The advanced bank is merged from data/quiz-pack/*.js by

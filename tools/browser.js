@@ -97,8 +97,13 @@ function ok(c, name, extra) { checks.push({ ok: !!c, name, extra: extra === unde
         if (el.closest("[hidden]")) return;
         const r = el.getBoundingClientRect();
         if (r.width < 2 || r.height < 2) return;                    // deliberately hidden
-        if (r.bottom < 0 || r.top > innerHeight) return;             // scrolled out of the viewport
-        const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+        /* The point we probe is the centre, so a control whose centre sits
+           off-screen has nothing to probe — it is skipped with the fully
+           scrolled-out ones. Anything with its centre on screen is still
+           hit-tested exactly as before (a centre behind the dock still fails). */
+        const cy = r.top + r.height / 2;
+        if (cy < 0 || cy > innerHeight) return;
+        const hit = document.elementFromPoint(r.left + r.width / 2, cy);
         if (!hit) { bad.push((el.id || el.className || el.tagName) + " :: nothing at point"); return; }
         if (hit !== el && !el.contains(hit) && !hit.contains(el)) {
           bad.push((el.id || el.className || el.tagName) + " :: covered by " + (hit.id || hit.className || hit.tagName));
